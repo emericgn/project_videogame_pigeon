@@ -4,16 +4,16 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## P0 Foundation
 
-- [ ] Create ADR `0001` choosing the browser game engine and architecture.
-- [ ] Define the first playable spec: scope, controls, camera, win condition,
+- [x] Create ADR `0001` choosing the browser game engine and architecture.
+- [x] Define the first playable spec: scope, controls, camera, win condition,
   and one Paris city quest.
-- [ ] Initialize the private GitHub repo workflow: branches, PR template, issue
+- [x] Initialize the private GitHub repo workflow: branches, PR template, issue
   labels, CODEOWNERS if useful.
-- [ ] Add project stack after ADR: package manager, dev server, build, tests,
+- [x] Add project stack after ADR: package manager, dev server, build, tests,
   lint, typecheck, and CI.
-- [ ] Create base docs: `README.md`, `docs/specs/`, `docs/adr/`, asset policy,
+- [x] Create base docs: `README.md`, `docs/specs/`, `docs/adr/`, asset policy,
   and contribution workflow.
-- [ ] Define data contracts for content packs, visual themes, audio themes,
+- [x] Define data contracts for content packs, visual themes, audio themes,
   player customization, equipment, and save files.
 
 ## P1 Core Prototype
@@ -58,4 +58,3 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [ ] Add release packaging and deployment workflow after an ADR.
 - [ ] Build a content authoring guide for future agent-created stories, themes,
   zones, equipment, and music.
-
