@@ -24,6 +24,13 @@ export interface ParisPigeonDebugState {
   } | null;
   interactables?: DebugInteractable[];
   completed?: boolean;
+  settings?: {
+    language: string;
+    masterVolume: number;
+    muted: boolean;
+    reducedMotion: boolean;
+    subtitles: boolean;
+  };
   updatedAt: number;
 }
 

@@ -46,7 +46,7 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
   responsive input.
 - [x] Add audio polish: main theme, zone ambience, interaction sounds, and
   quest stingers.
-- [ ] Add settings: controls, volume, subtitles, language, and reduced motion.
+- [x] Add settings: controls, volume, subtitles, language, and reduced motion.
 
 ## P4 Production
 
