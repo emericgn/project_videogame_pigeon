@@ -22,6 +22,8 @@ checklists, see [`../content-authoring-guide.md`](../content-authoring-guide.md)
   palettes, presets, and saveable appearance selections.
 - `equipment.schema.json`: equipment slots, item definitions, wearable/usable
   behavior, inventory state, and loadouts.
+- `localization.schema.json`: message catalogs for story/dialogue, UI, and
+  item/equipment text keyed by stable message IDs.
 - `save-file.schema.json`: persisted player, quest, dialogue, world, inventory,
   equipment, appearance, and compatibility metadata.
 
