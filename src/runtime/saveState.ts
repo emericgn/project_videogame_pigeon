@@ -5,6 +5,7 @@ import {
   createInitialQuestState,
   normalizeCrumbCourierQuestState,
 } from '../game/questState';
+import { DEFAULT_AUDIO_THEME_ID } from '../audio/defaultAudioTheme';
 import { DEFAULT_VISUAL_THEME_ID } from '../themes/defaultVisualTheme';
 
 export const SAVE_SCHEMA_VERSION = '0.1.0';
@@ -176,7 +177,7 @@ const defaultContent = {
   contentPackVersion: SAVE_SCHEMA_VERSION,
   visualThemeId: DEFAULT_VISUAL_THEME_ID,
   visualThemeVersion: SAVE_SCHEMA_VERSION,
-  audioThemeId: 'placeholder_audio',
+  audioThemeId: DEFAULT_AUDIO_THEME_ID,
   audioThemeVersion: SAVE_SCHEMA_VERSION,
   equipmentCatalogIds: [FIRST_PLAYABLE_EQUIPMENT_CATALOG_ID],
   appearanceCatalogIds: [FIRST_PLAYABLE_APPEARANCE_CATALOG_ID],
