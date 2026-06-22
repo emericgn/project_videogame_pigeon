@@ -54,6 +54,15 @@ import {
   type PlayerInputAction,
 } from '../runtime/inputMapping';
 import {
+  calculateCameraLookahead,
+  calculateDepthFactor,
+  calculateMovementCueState,
+  calculatePlayerDepthScale,
+  defaultMovementPolishTuning,
+  resolveMovementFrame,
+  type MovementVector,
+} from '../runtime/movementPolish';
+import {
   adjustSettingsVolume,
   cycleSettingsLanguage,
   getEffectiveAudioVolume,
@@ -74,6 +83,12 @@ import type {
 import { defaultVisualTheme } from '../themes/defaultVisualTheme';
 
 type ActionKeys = Record<PlayerInputAction, Phaser.Input.Keyboard.Key[]>;
+interface MovementCollisionResult {
+  readonly moved: boolean;
+  readonly blockedX: boolean;
+  readonly blockedY: boolean;
+}
+
 type ActiveInteraction =
   | {
       readonly kind: 'interactable';
@@ -94,9 +109,10 @@ interface InventoryDisplayEntry {
   readonly equippedSlotNames: readonly string[];
 }
 
-const PLAYER_SPEED = 170;
-const HOP_FLAP_SPEED = 260;
 const HOP_FLAP_DURATION_MS = 260;
+const MOVEMENT_TUNING = defaultMovementPolishTuning;
+const PLAYER_CAMERA_OFFSET_Y = 80;
+const BLOCKED_FEEDBACK_MS = 140;
 const VIEWPORT_WIDTH = 960;
 const VIEWPORT_HEIGHT = 540;
 const UI_DEPTH = 10_000;
@@ -104,9 +120,23 @@ const PLAYER_FOOTPRINT = {
   width: 34,
   height: 24,
 } as const;
+const CAMERA_LOOKAHEAD = {
+  maxSpeed: MOVEMENT_TUNING.hopSpeed,
+  maxX: 54,
+  maxY: 30,
+} as const;
 const CAMERA_FOLLOW_LERP = 0.12;
 const POSITION_SAVE_INTERVAL_MS = 500;
 const SETTINGS_VOLUME_STEP = 0.1;
+const PLAYER_PART_BASE_Y = {
+  beak: -14,
+  beret: -31,
+  body: 0,
+  eye: -19,
+  head: -14,
+  shadow: 24,
+  wing: 6,
+} as const;
 const questStatusOrder: readonly CrumbCourierQuestStatus[] = [
   'not_started',
   'accepted',
@@ -134,7 +164,10 @@ export class BootScene extends Phaser.Scene {
   private playerBody!: Phaser.GameObjects.Ellipse;
   private playerHead!: Phaser.GameObjects.Ellipse;
   private playerWing!: Phaser.GameObjects.Ellipse;
+  private playerBeak!: Phaser.GameObjects.Triangle;
+  private playerEye!: Phaser.GameObjects.Arc;
   private playerBeret!: Phaser.GameObjects.Ellipse;
+  private cameraTarget!: Phaser.GameObjects.Zone;
   private chalkTag: Phaser.GameObjects.Container | undefined;
   private dialogueTimer?: Phaser.Time.TimerEvent;
   private objectiveText!: Phaser.GameObjects.Text;
@@ -170,12 +203,15 @@ export class BootScene extends Phaser.Scene {
   private facing: FacingDirection = firstPlayableContent.playerStart.facing;
   private hopFlapUntil = 0;
   private lastSavedAt = 0;
+  private blockedFeedbackUntil = 0;
   private activePanel: UiPanelId | undefined;
   private mapScale = 1;
   private mapOriginX = 0;
   private mapOriginY = 0;
   private paused = false;
   private settings!: GameSettings;
+  private movementVelocity: MovementVector = { x: 0, y: 0 };
+  private movementSpeedRatio = 0;
   private readonly pendingTapActions = new Set<PlayerInputAction>();
   private questState!: CrumbCourierRuntimeState;
   private visualState: PlayerVisualState = 'idle';
@@ -217,8 +253,10 @@ export class BootScene extends Phaser.Scene {
       this.currentZone.height,
     );
 
+    const playerStart = this.getInitialPlayerPosition(snapshot);
     this.renderZone(this.currentZone);
-    this.createPlayer(this.getInitialPlayerPosition(snapshot));
+    this.createPlayer(playerStart);
+    this.createCameraTarget(playerStart);
     this.createHud();
     this.applySettings();
     this.dispatchZoneEnter(this.currentZone);
@@ -228,15 +266,18 @@ export class BootScene extends Phaser.Scene {
     this.publishSceneDebugState();
 
     const cameraFollowLerp = this.getCameraFollowLerp();
+    this.updateCameraFocus();
+    this.cameras.main.roundPixels = true;
     this.cameras.main.startFollow(
-      this.player,
+      this.cameraTarget,
       false,
       cameraFollowLerp,
       cameraFollowLerp,
       0,
-      80,
+      PLAYER_CAMERA_OFFSET_Y,
     );
-    this.cameras.main.setDeadzone(170, 120);
+    this.cameras.main.setDeadzone(150, 112);
+    this.cameras.main.fadeIn(280, 21, 32, 51);
   }
 
   update(_time: number, delta: number): void {
@@ -249,6 +290,8 @@ export class BootScene extends Phaser.Scene {
 
     if (!this.isUiBlocking() && !this.isCompleted()) {
       this.updateMovement(delta);
+    } else {
+      this.settleMovement(delta);
     }
 
     this.updateInteractionPrompt();
@@ -257,6 +300,7 @@ export class BootScene extends Phaser.Scene {
       this.useActiveInteraction();
     }
 
+    this.updateCameraFocus();
     this.updateMapPanel();
     this.updatePlayerDepth();
     this.updatePlayerVisuals();
@@ -291,6 +335,7 @@ export class BootScene extends Phaser.Scene {
         )
         .setDepth(0),
     );
+    this.createParallaxDepthCues(zone);
 
     zone.decorativeRects.forEach((rect) => {
       this.addWorldRect(rect, false);
@@ -302,12 +347,84 @@ export class BootScene extends Phaser.Scene {
     this.createInteractables(zone);
   }
 
+  private createParallaxDepthCues(zone: FirstPlayableZone): void {
+    const shadowColor = this.visualTheme.player.shadowColor;
+    const skylineColor = this.hexThemeColor('panel');
+    const highlightColor = this.hexThemeColor('overlayPanel');
+    const accentColor = this.hexThemeColor('accent');
+    const distantBlocks = [
+      { x: zone.width * 0.08, y: 136, width: 170, height: 92 },
+      { x: zone.width * 0.24, y: 118, width: 210, height: 118 },
+      { x: zone.width * 0.42, y: 140, width: 160, height: 96 },
+      { x: zone.width * 0.58, y: 122, width: 220, height: 122 },
+      { x: zone.width * 0.76, y: 138, width: 190, height: 104 },
+    ] as const;
+
+    this.addWorldObject(
+      this.add
+        .rectangle(zone.width / 2, 208, zone.width, 78, shadowColor, 0.1)
+        .setScrollFactor(0.52, 0.74)
+        .setDepth(1),
+    );
+
+    distantBlocks.forEach((block, index) => {
+      this.addWorldObject(
+        this.add
+          .rectangle(
+            block.x,
+            block.y,
+            block.width,
+            block.height,
+            skylineColor,
+            0.12,
+          )
+          .setOrigin(0)
+          .setScrollFactor(0.42 + index * 0.03, 0.7)
+          .setDepth(1),
+      );
+      this.addWorldObject(
+        this.add
+          .rectangle(
+            block.x + 14,
+            block.y + 18,
+            block.width - 28,
+            8,
+            highlightColor,
+            0.12,
+          )
+          .setOrigin(0)
+          .setScrollFactor(0.42 + index * 0.03, 0.7)
+          .setDepth(1.1),
+      );
+    });
+
+    this.addWorldObject(
+      this.add
+        .rectangle(zone.width / 2, zone.height - 54, zone.width, 42, shadowColor, 0.08)
+        .setDepth(7)
+        .setScrollFactor(1.04, 1),
+    );
+    this.addWorldObject(
+      this.add
+        .rectangle(zone.width / 2, 500, zone.width, 10, highlightColor, 0.18)
+        .setDepth(3.2),
+    );
+    this.addWorldObject(
+      this.add
+        .rectangle(zone.width / 2, zone.height - 186, zone.width, 8, accentColor, 0.1)
+        .setDepth(4.5),
+    );
+  }
+
   private addWorldRect(rect: RectSpec, hasStroke: boolean): void {
+    const depth = rect.depthY ?? rect.y + rect.height;
+    this.addWorldRectShadow(rect, depth, hasStroke);
+
     const rectangle = this.addWorldObject(
       this.add
         .rectangle(rect.x, rect.y, rect.width, rect.height, rect.color)
         .setOrigin(0)
-        .setDepth(rect.depthY ?? rect.y + rect.height),
+        .setDepth(depth),
     );
 
     if (hasStroke || rect.strokeColor) {
@@ -324,9 +441,39 @@ export class BootScene extends Phaser.Scene {
             fontStyle: 'bold',
           })
           .setOrigin(0.5)
-          .setDepth((rect.depthY ?? rect.y + rect.height) + 1),
+          .setDepth(depth + 1),
       );
     }
+  }
+
+  private addWorldRectShadow(
+    rect: RectSpec,
+    depth: number,
+    hasStroke: boolean,
+  ): void {
+    const shouldDrawShadow =
+      hasStroke &&
+      rect.width <= 520 &&
+      rect.height <= 260 &&
+      rect.y > 70 &&
+      rect.y + rect.height < this.currentZone.height - 70;
+
+    if (!shouldDrawShadow) {
+      return;
+    }
+
+    this.addWorldObject(
+      this.add
+        .ellipse(
+          rect.x + rect.width / 2,
+          rect.y + rect.height + 8,
+          Math.min(rect.width * 0.9, 300),
+          Math.max(Math.min(rect.height * 0.2, 46), 16),
+          this.visualTheme.player.shadowColor,
+          0.16,
+        )
+        .setDepth(depth - 1),
+    );
   }
 
   private createExitMarkers(zone: FirstPlayableZone): void {
@@ -484,7 +631,7 @@ export class BootScene extends Phaser.Scene {
     );
     this.playerBody = this.add.ellipse(0, 0, 56, 38, player.bodyColor);
     this.playerHead = this.add.ellipse(27, -14, 34, 28, player.headColor);
-    const beak = this.add.triangle(
+    this.playerBeak = this.add.triangle(
       48,
       -14,
       0,
@@ -495,7 +642,7 @@ export class BootScene extends Phaser.Scene {
       16,
       visualPlayer.beakColor,
     );
-    const eye = this.add.circle(34, -19, 3, visualPlayer.eyeColor);
+    this.playerEye = this.add.circle(34, -19, 3, visualPlayer.eyeColor);
     this.playerWing = this.add.ellipse(-6, 6, 34, 18, player.wingColor, 0.88);
     const leftLeg = this.add
       .line(-13, 26, 0, 0, -8, 18, visualPlayer.legColor)
@@ -510,13 +657,17 @@ export class BootScene extends Phaser.Scene {
       this.playerBody,
       this.playerWing,
       this.playerHead,
-      beak,
-      eye,
+      this.playerBeak,
+      this.playerEye,
       leftLeg,
       rightLeg,
       this.playerBeret,
     ]);
     this.updatePlayerDepth();
+  }
+
+  private createCameraTarget(position: Vector3State): void {
+    this.cameraTarget = this.add.zone(position.x, position.y, 1, 1);
   }
 
   private createHud(): void {
@@ -1022,12 +1173,15 @@ export class BootScene extends Phaser.Scene {
 
     if (this.settings.reducedMotion) {
       this.hopFlapUntil = 0;
+      this.movementVelocity = { x: 0, y: 0 };
+      this.movementSpeedRatio = 0;
     }
 
     this.cameras.main.setLerp(
       this.getCameraFollowLerp(),
       this.getCameraFollowLerp(),
     );
+    this.updateCameraFocus();
   }
 
   private updateSettings(settings: GameSettings): void {
@@ -1090,41 +1244,94 @@ export class BootScene extends Phaser.Scene {
       this.hopFlapUntil = this.time.now + HOP_FLAP_DURATION_MS;
     }
 
-    const movement = new Phaser.Math.Vector2(
-      Number(this.isActionDown('moveRight')) -
-        Number(this.isActionDown('moveLeft')),
-      Number(this.isActionDown('moveDown')) -
-        Number(this.isActionDown('moveUp')),
-    );
+    const frame = resolveMovementFrame({
+      currentVelocity: this.movementVelocity,
+      deltaMs: delta,
+      hopActive: this.isHopFlapping(),
+      input: {
+        down: this.isActionDown('moveDown'),
+        left: this.isActionDown('moveLeft'),
+        right: this.isActionDown('moveRight'),
+        up: this.isActionDown('moveUp'),
+      },
+      tuning: MOVEMENT_TUNING,
+    });
 
-    if (movement.lengthSq() > 0) {
-      movement.normalize();
-      this.updateFacing(movement);
-      const speed = this.isHopFlapping() ? HOP_FLAP_SPEED : PLAYER_SPEED;
-      this.movePlayer(movement.x * speed * (delta / 1000), 0);
-      this.movePlayer(0, movement.y * speed * (delta / 1000));
+    this.movementVelocity = frame.velocity;
+    this.movementSpeedRatio = frame.speedRatio;
+
+    if (frame.intent.facing) {
+      this.updateFacing(frame.intent.facing);
+    }
+
+    const movement = this.movePlayer(frame.delta.x, frame.delta.y);
+    if (frame.intent.isMoving && (movement.blockedX || movement.blockedY)) {
+      this.blockedFeedbackUntil = this.time.now + BLOCKED_FEEDBACK_MS;
+    }
+
+    if (frame.isMoving) {
       this.visualState = this.isHopFlapping() ? 'fly-hop' : 'walk';
       return;
     }
 
-    this.visualState = this.isHopFlapping() ? 'fly-hop' : 'idle';
+    this.visualState = 'idle';
   }
 
-  private movePlayer(deltaX: number, deltaY: number): void {
-    const nextX = Phaser.Math.Clamp(
-      this.player.x + deltaX,
-      PLAYER_FOOTPRINT.width / 2,
-      this.currentZone.width - PLAYER_FOOTPRINT.width / 2,
-    );
-    const nextY = Phaser.Math.Clamp(
-      this.player.y + deltaY,
-      PLAYER_FOOTPRINT.height / 2,
-      this.currentZone.height - PLAYER_FOOTPRINT.height / 2,
-    );
+  private settleMovement(delta: number): void {
+    const frame = resolveMovementFrame({
+      currentVelocity: this.movementVelocity,
+      deltaMs: delta,
+      hopActive: false,
+      input: {
+        down: false,
+        left: false,
+        right: false,
+        up: false,
+      },
+      tuning: MOVEMENT_TUNING,
+    });
 
-    if (!this.wouldCollide(nextX, nextY)) {
-      this.player.setPosition(nextX, nextY);
+    this.movementVelocity = frame.velocity;
+    this.movementSpeedRatio = frame.speedRatio;
+    this.visualState = frame.isMoving ? this.visualState : 'idle';
+  }
+
+  private movePlayer(deltaX: number, deltaY: number): MovementCollisionResult {
+    let moved = false;
+    let blockedX = false;
+    let blockedY = false;
+
+    if (deltaX !== 0) {
+      const nextX = Phaser.Math.Clamp(
+        this.player.x + deltaX,
+        PLAYER_FOOTPRINT.width / 2,
+        this.currentZone.width - PLAYER_FOOTPRINT.width / 2,
+      );
+
+      if (nextX !== this.player.x && !this.wouldCollide(nextX, this.player.y)) {
+        this.player.setX(nextX);
+        moved = true;
+      } else {
+        blockedX = true;
+      }
     }
+
+    if (deltaY !== 0) {
+      const nextY = Phaser.Math.Clamp(
+        this.player.y + deltaY,
+        PLAYER_FOOTPRINT.height / 2,
+        this.currentZone.height - PLAYER_FOOTPRINT.height / 2,
+      );
+
+      if (nextY !== this.player.y && !this.wouldCollide(this.player.x, nextY)) {
+        this.player.setY(nextY);
+        moved = true;
+      } else {
+        blockedY = true;
+      }
+    }
+
+    return { blockedX, blockedY, moved };
   }
 
   private wouldCollide(x: number, y: number): boolean {
@@ -1140,14 +1347,8 @@ export class BootScene extends Phaser.Scene {
     );
   }
 
-  private updateFacing(movement: Phaser.Math.Vector2): void {
-    if (Math.abs(movement.x) > Math.abs(movement.y)) {
-      this.facing = movement.x > 0 ? 'east' : 'west';
-      this.player.setScale(this.facing === 'west' ? -1 : 1, 1);
-      return;
-    }
-
-    this.facing = movement.y > 0 ? 'south' : 'north';
+  private updateFacing(facing: FacingDirection): void {
+    this.facing = facing;
   }
 
   private updateInteractionPrompt(): void {
@@ -1319,12 +1520,16 @@ export class BootScene extends Phaser.Scene {
       transition.targetSpawn.position.x,
       transition.targetSpawn.position.y,
     );
-    this.facing = transition.targetSpawn.facing;
-    this.player.setScale(this.facing === 'west' ? -1 : 1, 1);
+    this.updateFacing(transition.targetSpawn.facing);
+    this.movementVelocity = { x: 0, y: 0 };
+    this.movementSpeedRatio = 0;
     this.dialoguePanel.setVisible(false);
     this.hudZoneText?.setText(transition.targetZone.displayName);
     this.rebuildMapPanel();
+    this.updateCameraFocus();
     this.updatePlayerDepth();
+    this.updatePlayerVisuals();
+    this.cameras.main.fadeIn(220, 21, 32, 51);
     this.dispatchZoneEnter(transition.targetZone);
     this.persistSnapshot();
   }
@@ -1646,6 +1851,17 @@ export class BootScene extends Phaser.Scene {
     );
   }
 
+  private updateCameraFocus(): void {
+    const lookahead = this.settings.reducedMotion
+      ? { x: 0, y: 0 }
+      : calculateCameraLookahead(this.movementVelocity, CAMERA_LOOKAHEAD);
+
+    this.cameraTarget.setPosition(
+      Phaser.Math.Clamp(this.player.x + lookahead.x, 0, this.currentZone.width),
+      Phaser.Math.Clamp(this.player.y + lookahead.y, 0, this.currentZone.height),
+    );
+  }
+
   private mapPointFor(point: { readonly x: number; readonly y: number }): {
     readonly x: number;
     readonly y: number;
@@ -1784,34 +2000,68 @@ export class BootScene extends Phaser.Scene {
 
   private updatePlayerVisuals(): void {
     if (this.settings.reducedMotion) {
-      this.playerBody.setY(0);
+      this.player.setScale(this.getFacingScaleX(1), 1);
+      this.playerBody.setY(PLAYER_PART_BASE_Y.body);
+      this.playerHead.setY(PLAYER_PART_BASE_Y.head);
+      this.playerBeak.setY(PLAYER_PART_BASE_Y.beak);
+      this.playerEye.setY(PLAYER_PART_BASE_Y.eye);
+      this.playerBeret.setY(PLAYER_PART_BASE_Y.beret);
       this.playerWing
+        .setY(PLAYER_PART_BASE_Y.wing)
         .setAngle(0)
         .setFillStyle(this.appearanceStyle.wingColor, 0.88);
-      this.playerShadow.setScale(1, 1);
+      this.playerShadow
+        .setPosition(0, PLAYER_PART_BASE_Y.shadow)
+        .setAlpha(0.28)
+        .setScale(1, 1);
       return;
     }
 
-    const hop = this.isHopFlapping();
-    const walkPulse =
-      this.visualState === 'walk' ? Math.sin(this.time.now / 90) * 2 : 0;
+    const depthFactor = calculateDepthFactor(this.player.y, this.currentZone.height);
+    const depthScale = calculatePlayerDepthScale(depthFactor);
+    const cues = calculateMovementCueState({
+      blockedPulse: Math.max(
+        0,
+        (this.blockedFeedbackUntil - this.time.now) / BLOCKED_FEEDBACK_MS,
+      ),
+      depthFactor,
+      hopProgress: this.getHopProgress(),
+      speedRatio: this.movementSpeedRatio,
+      velocity: this.movementVelocity,
+    });
+    const lift = cues.bodyLift;
 
-    this.playerBody.setY(hop ? -10 : walkPulse);
+    this.player.setScale(this.getFacingScaleX(depthScale), depthScale);
+    this.playerBody.setY(PLAYER_PART_BASE_Y.body + lift);
+    this.playerHead.setY(PLAYER_PART_BASE_Y.head + lift * 0.55);
+    this.playerBeak.setY(PLAYER_PART_BASE_Y.beak + lift * 0.55);
+    this.playerEye.setY(PLAYER_PART_BASE_Y.eye + lift * 0.55);
+    this.playerBeret.setY(PLAYER_PART_BASE_Y.beret + lift * 0.55);
     this.playerWing
-      .setAngle(
-        this.visualState === 'fly-hop'
-          ? -22
-          : this.visualState === 'walk'
-            ? -8
-            : 0,
-      )
+      .setY(PLAYER_PART_BASE_Y.wing + lift * 0.35)
+      .setAngle(cues.wingAngle)
       .setFillStyle(
-        hop
+        this.isHopFlapping()
           ? this.appearanceStyle.wingHopColor
           : this.appearanceStyle.wingColor,
         0.88,
       );
-    this.playerShadow.setScale(hop ? 0.76 : 1, hop ? 0.76 : 1);
+    this.playerShadow
+      .setPosition(cues.shadowOffsetX, cues.shadowOffsetY)
+      .setAlpha(cues.shadowAlpha)
+      .setScale(cues.shadowScaleX, cues.shadowScaleY);
+  }
+
+  private getFacingScaleX(scale: number): number {
+    return this.facing === 'west' ? -scale : scale;
+  }
+
+  private getHopProgress(): number {
+    if (!this.isHopFlapping()) {
+      return 0;
+    }
+
+    return 1 - (this.hopFlapUntil - this.time.now) / HOP_FLAP_DURATION_MS;
   }
 
   private persistPositionPeriodically(): void {
