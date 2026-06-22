@@ -77,24 +77,24 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## P5 Adventure And Quest Design
 
-- [ ] Build a Paris quest bible for future content packs covering Bois de
+- [x] Build a Paris quest bible for future content packs covering Bois de
   Vincennes free party techno/dub, the Catacombes, a Le Marais cafe with
   fashionistas and an art gallery, les quais de Seine with a fanfare band,
   Stalingrad metro station with crackheads, Le Metro with RATP controllers,
   Parisian streets with restaurants and cafe terrasses, and a large French
   strike against the president.
-- [ ] Define a repeatable quest outline for agents: arrival, player goal,
+- [x] Define a repeatable quest outline for agents: arrival, player goal,
   visible obstacle, active challenge, clue or hint, reward or world-state
   change, and next hook.
-- [ ] Design each quest around one philosophical question, such as the meaning
+- [x] Design each quest around one philosophical question, such as the meaning
   of life, freedom, good and bad, truth, justice, death, success, or what can
   really be known.
-- [ ] Keep Paris writing specific and lived-in without relying on postcard
+- [x] Keep Paris writing specific and lived-in without relying on postcard
   cliches; comedy should come from pigeon-scale misunderstandings, local
   absurdity, social rituals, and surprising consequences.
-- [ ] Require short-session quest designs with clear objectives, readable
+- [x] Require short-session quest designs with clear objectives, readable
   interaction targets, limited backtracking, and visible feedback after every
   important action.
-- [ ] Add a quest review checklist for content packs covering tone, active
+- [x] Add a quest review checklist for content packs covering tone, active
   gameplay, clue quality, world-state changes, localization readiness, and
   validation against the content-pack contracts.

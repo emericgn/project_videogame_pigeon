@@ -107,7 +107,7 @@ Do not delete old ADRs. If a decision changes, supersede it with a new ADR.
 
 ## Adventure And Quest Design
 
-- Follow ADR `0006` for durable adventure and quest design guidance.
+- Follow ADR `0007` for durable adventure and quest design guidance.
 - Keep quests funny, story-led, pigeon-scale, and grounded in specific Paris
   places rather than postcard cliches.
 - Author quest text, NPCs, location references, rewards, music cues, and story
