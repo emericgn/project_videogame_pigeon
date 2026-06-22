@@ -43,8 +43,20 @@ import {
 } from '../runtime/firstPlayableSave';
 import {
   getKeyboardCodes,
+  playerInputActions,
   type PlayerInputAction,
 } from '../runtime/inputMapping';
+import {
+  adjustSettingsVolume,
+  cycleSettingsLanguage,
+  getEffectiveAudioVolume,
+  loadGameSettings,
+  saveGameSettings,
+  toggleSettingsMuted,
+  toggleSettingsReducedMotion,
+  toggleSettingsSubtitles,
+  type GameSettings,
+} from '../runtime/settingsState';
 import type {
   AppearanceState,
   EquipmentLoadoutState,
@@ -64,17 +76,9 @@ const PLAYER_FOOTPRINT = {
   width: 34,
   height: 24,
 } as const;
+const CAMERA_FOLLOW_LERP = 0.12;
 const POSITION_SAVE_INTERVAL_MS = 500;
-const inputActions: readonly PlayerInputAction[] = [
-  'moveLeft',
-  'moveRight',
-  'moveUp',
-  'moveDown',
-  'interact',
-  'hopFlap',
-  'pause',
-  'restart',
-];
+const SETTINGS_VOLUME_STEP = 0.1;
 
 export class BootScene extends Phaser.Scene {
   private readonly visualTheme = defaultVisualTheme;
@@ -93,6 +97,7 @@ export class BootScene extends Phaser.Scene {
   private dialoguePanel!: Phaser.GameObjects.Container;
   private dialogueSpeaker!: Phaser.GameObjects.Text;
   private dialogueText!: Phaser.GameObjects.Text;
+  private settingsText!: Phaser.GameObjects.Text;
   private completionOverlay!: Phaser.GameObjects.Container;
   private pauseOverlay!: Phaser.GameObjects.Container;
   private appearanceStyle!: AppearanceRenderStyle;
@@ -105,6 +110,7 @@ export class BootScene extends Phaser.Scene {
   private hopFlapUntil = 0;
   private lastSavedAt = 0;
   private paused = false;
+  private settings!: GameSettings;
   private readonly pendingTapActions = new Set<PlayerInputAction>();
   private questState!: CrumbCourierRuntimeState;
   private visualState: PlayerVisualState = 'idle';
@@ -114,6 +120,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.settings = loadGameSettings();
     const snapshot = loadFirstPlayableSnapshot();
 
     this.questState = snapshot.questState;
@@ -156,13 +163,22 @@ export class BootScene extends Phaser.Scene {
     this.createInteractables();
     this.createPlayer(snapshot.position);
     this.createHud();
-    this.audioThemeRuntime.dispatchEvent(audioEventIds.zoneEnterRueDesMiettes);
+    this.applySettings();
+    this.dispatchAudioEvent(audioEventIds.zoneEnterRueDesMiettes);
     this.updateQuestUi();
     this.updateChalkVisibility();
     this.updateBeretVisibility();
     this.publishSceneDebugState();
 
-    this.cameras.main.startFollow(this.player, false, 0.12, 0.12, 0, 80);
+    const cameraFollowLerp = this.getCameraFollowLerp();
+    this.cameras.main.startFollow(
+      this.player,
+      false,
+      cameraFollowLerp,
+      cameraFollowLerp,
+      0,
+      80,
+    );
     this.cameras.main.setDeadzone(170, 120);
   }
 
@@ -173,9 +189,8 @@ export class BootScene extends Phaser.Scene {
     }
 
     if (this.wasActionJustDown('pause')) {
-      this.paused = !this.paused;
-      this.pauseOverlay.setVisible(this.paused);
-      this.audioThemeRuntime.dispatchEvent(
+      this.setPaused(!this.paused);
+      this.dispatchAudioEvent(
         this.paused ? audioEventIds.pauseOpened : audioEventIds.pauseClosed,
       );
     }
@@ -472,10 +487,7 @@ export class BootScene extends Phaser.Scene {
       'Madame Brioche declares you an accredited crumb courier. Press R to restart.',
     ).setVisible(this.isCompleted());
 
-    this.pauseOverlay = this.createOverlay(
-      'Paused',
-      'Press Escape to resume.',
-    ).setVisible(false);
+    this.pauseOverlay = this.createPauseSettingsOverlay().setVisible(false);
   }
 
   private createOverlay(
@@ -513,6 +525,43 @@ export class BootScene extends Phaser.Scene {
     return overlay;
   }
 
+  private createPauseSettingsOverlay(): Phaser.GameObjects.Container {
+    const { uiSkin } = this.visualTheme;
+    const overlay = this.add
+      .container(480, 270)
+      .setScrollFactor(0)
+      .setDepth(10_010);
+
+    this.settingsText = this.add.text(-300, -88, '', {
+      color: uiSkin.colors.overlayText,
+      fixedWidth: 600,
+      fontFamily: uiSkin.fontFamilies.body,
+      fontSize: '17px',
+      lineSpacing: 7,
+      wordWrap: { width: 600 },
+    });
+
+    overlay.add([
+      this.add.rectangle(0, 0, 960, 540, this.hexThemeColor('overlayBackdrop'), 0.72),
+      this.add
+        .rectangle(0, 0, 690, 340, this.hexThemeColor('overlayPanel'), 0.96)
+        .setStrokeStyle(4, this.hexThemeColor('panel')),
+      this.add.text(0, -132, 'Paused', {
+        align: 'center',
+        color: uiSkin.colors.panel,
+        fixedWidth: 600,
+        fontFamily: uiSkin.fontFamilies.heading,
+        fontSize: '30px',
+        fontStyle: 'bold',
+      }).setOrigin(0.5),
+      this.settingsText,
+    ]);
+
+    this.updateSettingsUi();
+
+    return overlay;
+  }
+
   private hexThemeColor(colorId: string): number {
     const color = this.visualTheme.uiSkin.colors[colorId];
 
@@ -523,8 +572,85 @@ export class BootScene extends Phaser.Scene {
     return Number.parseInt(color.replace('#', '').slice(0, 6), 16);
   }
 
+  private setPaused(paused: boolean): void {
+    this.paused = paused;
+    this.pauseOverlay.setVisible(this.paused);
+    this.updateSettingsUi();
+  }
+
+  private applySettings(): void {
+    this.updateSettingsUi();
+
+    if (!this.settings.subtitles) {
+      this.dialoguePanel.setVisible(false);
+    }
+
+    if (this.settings.reducedMotion) {
+      this.hopFlapUntil = 0;
+    }
+
+    this.cameras.main.setLerp(
+      this.getCameraFollowLerp(),
+      this.getCameraFollowLerp(),
+    );
+  }
+
+  private updateSettings(settings: GameSettings): void {
+    this.settings = saveGameSettings(settings);
+    this.applySettings();
+  }
+
+  private updateSettingsUi(): void {
+    if (!this.settingsText) {
+      return;
+    }
+
+    const volumeText = this.settings.volume.muted
+      ? 'Muted'
+      : `${Math.round(this.settings.volume.master * 100)}%`;
+    const subtitlesText = this.settings.subtitles ? 'On' : 'Off';
+    const reducedMotionText = this.settings.reducedMotion ? 'On' : 'Off';
+
+    this.settingsText.setText(
+      [
+        `Volume: ${volumeText}  [ / ]`,
+        `Subtitles: ${subtitlesText}  T`,
+        `Language: ${this.getLanguageLabel()}  L`,
+        `Reduced motion: ${reducedMotionText}  M`,
+        `Mute: ${this.settings.volume.muted ? 'On' : 'Off'}  V`,
+        '',
+        `Move: ${this.formatActionControls('moveUp')} / ${this.formatActionControls('moveLeft')} / ${this.formatActionControls('moveDown')} / ${this.formatActionControls('moveRight')}`,
+        `Interact: ${this.formatActionControls('interact')}`,
+        `Hop-flap: ${this.formatActionControls('hopFlap')}`,
+        `Pause: ${this.formatActionControls('pause')}    Restart: ${this.formatActionControls('restart')}`,
+      ].join('\n'),
+    );
+  }
+
+  private getLanguageLabel(): string {
+    return this.settings.language === 'fr' ? 'French' : 'English';
+  }
+
+  private formatActionControls(action: PlayerInputAction): string {
+    return getKeyboardCodes(action, this.settings.controls.keyboard).join('/');
+  }
+
+  private getCameraFollowLerp(): number {
+    return this.settings.reducedMotion ? 1 : CAMERA_FOLLOW_LERP;
+  }
+
+  private dispatchAudioEvent(eventId: string): void {
+    const hasAudibleCue = this.audioThemeRuntime
+      .resolveCuesForEvent(eventId)
+      .some((event) => getEffectiveAudioVolume(this.settings, event.bus.kind) > 0);
+
+    if (hasAudibleCue) {
+      this.audioThemeRuntime.dispatchEvent(eventId);
+    }
+  }
+
   private updateMovement(delta: number): void {
-    if (this.wasActionJustDown('hopFlap')) {
+    if (!this.settings.reducedMotion && this.wasActionJustDown('hopFlap')) {
       this.hopFlapUntil = this.time.now + HOP_FLAP_DURATION_MS;
     }
 
@@ -603,7 +729,7 @@ export class BootScene extends Phaser.Scene {
       .setVisible(true);
 
     if (activeInteractable.id !== previousInteractableId) {
-      this.audioThemeRuntime.dispatchEvent(audioEventIds.interactionPrompt);
+      this.dispatchAudioEvent(audioEventIds.interactionPrompt);
     }
   }
 
@@ -670,7 +796,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
-    this.audioThemeRuntime.dispatchEvent(audioEventIds.interactionConfirm);
+    this.dispatchAudioEvent(audioEventIds.interactionConfirm);
 
     if (this.activeInteractable.id === 'npc_cafe_owner') {
       this.useCafeOwnerInteraction();
@@ -683,7 +809,7 @@ export class BootScene extends Phaser.Scene {
     }
 
     if (this.activeInteractable.id === 'prop_fountain') {
-      this.audioThemeRuntime.dispatchEvent(audioEventIds.fountainInspected);
+      this.dispatchAudioEvent(audioEventIds.fountainInspected);
     }
 
     this.showDialogue(this.getInteractableDialogue(this.activeInteractable));
@@ -693,7 +819,7 @@ export class BootScene extends Phaser.Scene {
     if (this.questState.status === 'not_started') {
       this.questState = advanceCrumbCourier(this.questState, 'accept');
       this.showDialogue(firstPlayableContent.dialogue.cafeIntro);
-      this.audioThemeRuntime.dispatchEvent(audioEventIds.crumbCourierAccepted);
+      this.dispatchAudioEvent(audioEventIds.crumbCourierAccepted);
       this.persistSnapshot();
       this.updateQuestUi();
       return;
@@ -715,7 +841,7 @@ export class BootScene extends Phaser.Scene {
       );
       this.equipment = this.equipBeret(this.inventory, this.equipment);
       this.showDialogue(firstPlayableContent.dialogue.cafeComplete);
-      this.audioThemeRuntime.dispatchEvent(audioEventIds.crumbCourierCompleted);
+      this.dispatchAudioEvent(audioEventIds.crumbCourierCompleted);
       this.persistSnapshot();
       this.updateQuestUi();
       this.updateBeretVisibility();
@@ -734,7 +860,7 @@ export class BootScene extends Phaser.Scene {
 
     this.questState = advanceCrumbCourier(this.questState, 'collect_tag');
     this.showDialogue(firstPlayableContent.dialogue.chalkCollected);
-    this.audioThemeRuntime.dispatchEvent(audioEventIds.chalkTagCollected);
+    this.dispatchAudioEvent(audioEventIds.chalkTagCollected);
     this.updateChalkVisibility();
     this.persistSnapshot();
     this.updateQuestUi();
@@ -762,7 +888,12 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
-    this.audioThemeRuntime.dispatchEvent(audioEventIds.dialogueOpen);
+    this.dispatchAudioEvent(audioEventIds.dialogueOpen);
+
+    if (!this.settings.subtitles) {
+      this.dialoguePanel.setVisible(false);
+      return;
+    }
     this.dialogueSpeaker.setText(line.speaker);
     this.dialogueText.setText(line.text);
     this.dialoguePanel.setVisible(true);
@@ -817,6 +948,15 @@ export class BootScene extends Phaser.Scene {
   }
 
   private updatePlayerVisuals(): void {
+    if (this.settings.reducedMotion) {
+      this.playerBody.setY(0);
+      this.playerWing
+        .setAngle(0)
+        .setFillStyle(this.appearanceStyle.wingColor, 0.88);
+      this.playerShadow.setScale(1, 1);
+      return;
+    }
+
     const hop = this.isHopFlapping();
     const walkPulse =
       this.visualState === 'walk' ? Math.sin(this.time.now / 90) * 2 : 0;
@@ -891,6 +1031,13 @@ export class BootScene extends Phaser.Scene {
       },
       questId: crumbCourierQuest.id,
       questState: this.questState.status,
+      settings: {
+        language: this.settings.language,
+        masterVolume: this.settings.volume.master,
+        muted: this.settings.volume.muted,
+        reducedMotion: this.settings.reducedMotion,
+        subtitles: this.settings.subtitles,
+      },
     });
   }
 
@@ -964,7 +1111,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private isHopFlapping(): boolean {
-    return this.time.now < this.hopFlapUntil;
+    return !this.settings.reducedMotion && this.time.now < this.hopFlapUntil;
   }
 
   private findInteractable(id: StreetInteractable['id']): StreetInteractable {
@@ -979,6 +1126,48 @@ export class BootScene extends Phaser.Scene {
     return interactable;
   }
 
+  private handleSettingsKeydown(event: KeyboardEvent): void {
+    if (!this.paused || event.repeat) {
+      return;
+    }
+
+    const key = event.key.toUpperCase();
+    const code = event.code.toUpperCase();
+
+    if (key === '[' || key === '-' || code === 'BRACKETLEFT') {
+      this.updateSettings(
+        adjustSettingsVolume(this.settings, 'master', -SETTINGS_VOLUME_STEP),
+      );
+      return;
+    }
+
+    if (key === ']' || key === '+' || key === '=' || code === 'BRACKETRIGHT') {
+      this.updateSettings(
+        adjustSettingsVolume(this.settings, 'master', SETTINGS_VOLUME_STEP),
+      );
+      return;
+    }
+
+    if (key === 'V') {
+      this.updateSettings(toggleSettingsMuted(this.settings));
+      return;
+    }
+
+    if (key === 'T') {
+      this.updateSettings(toggleSettingsSubtitles(this.settings));
+      return;
+    }
+
+    if (key === 'M') {
+      this.updateSettings(toggleSettingsReducedMotion(this.settings));
+      return;
+    }
+
+    if (key === 'L') {
+      this.updateSettings(cycleSettingsLanguage(this.settings));
+    }
+  }
+
   private createActionKeys(): ActionKeys {
     const keyboard = this.input.keyboard;
 
@@ -987,11 +1176,12 @@ export class BootScene extends Phaser.Scene {
     }
 
     keyboard.on('keydown', (event: KeyboardEvent) => {
-      inputActions.forEach((action) => {
+      playerInputActions.forEach((action) => {
         if (this.eventMatchesAction(event, action)) {
           this.pendingTapActions.add(action);
         }
       });
+      this.handleSettingsKeydown(event);
     });
 
     return {
@@ -1010,7 +1200,7 @@ export class BootScene extends Phaser.Scene {
     keyboard: Phaser.Input.Keyboard.KeyboardPlugin,
     action: PlayerInputAction,
   ): Phaser.Input.Keyboard.Key[] {
-    return getKeyboardCodes(action).map((code) => {
+    return getKeyboardCodes(action, this.settings.controls.keyboard).map((code) => {
       const keyCode =
         Phaser.Input.Keyboard.KeyCodes[
           code as keyof typeof Phaser.Input.Keyboard.KeyCodes
@@ -1045,7 +1235,7 @@ export class BootScene extends Phaser.Scene {
     const eventKey = event.key.toUpperCase();
     const eventCode = event.code.toUpperCase();
 
-    return getKeyboardCodes(action).some((controlCode) => {
+    return getKeyboardCodes(action, this.settings.controls.keyboard).some((controlCode) => {
       return (
         eventKey === controlCode ||
         eventCode === controlCode ||

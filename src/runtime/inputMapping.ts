@@ -8,6 +8,21 @@ export type PlayerInputAction =
   | 'pause'
   | 'restart';
 
+export type KeyboardControlMap = Readonly<
+  Record<PlayerInputAction, readonly string[]>
+>;
+
+export const playerInputActions = [
+  'moveLeft',
+  'moveRight',
+  'moveUp',
+  'moveDown',
+  'interact',
+  'hopFlap',
+  'pause',
+  'restart',
+] as const satisfies readonly PlayerInputAction[];
+
 export const defaultKeyboardControls = {
   moveLeft: ['A', 'LEFT'],
   moveRight: ['D', 'RIGHT'],
@@ -17,8 +32,51 @@ export const defaultKeyboardControls = {
   hopFlap: ['SHIFT'],
   pause: ['ESC'],
   restart: ['R'],
-} as const satisfies Record<PlayerInputAction, readonly string[]>;
+} as const satisfies KeyboardControlMap;
 
-export function getKeyboardCodes(action: PlayerInputAction): readonly string[] {
-  return defaultKeyboardControls[action];
+const supportedKeyboardCodes = new Set([
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+  'DOWN',
+  'ENTER',
+  'ESC',
+  'LEFT',
+  'RIGHT',
+  'SHIFT',
+  'SPACE',
+  'UP',
+]);
+
+export function getKeyboardCodes(
+  action: PlayerInputAction,
+  controls: KeyboardControlMap = defaultKeyboardControls,
+): readonly string[] {
+  return controls[action] ?? defaultKeyboardControls[action];
+}
+
+export function normalizeKeyboardCode(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+
+  const normalized = normalizeKeyboardAlias(value);
+
+  return supportedKeyboardCodes.has(normalized) ? normalized : undefined;
+}
+
+function normalizeKeyboardAlias(value: string): string {
+  const normalized = value.trim().toUpperCase();
+
+  if (normalized === ' ' || normalized === 'SPACEBAR') {
+    return 'SPACE';
+  }
+
+  if (normalized === 'ESCAPE') {
+    return 'ESC';
+  }
+
+  if (normalized.startsWith('ARROW')) {
+    return normalized.replace('ARROW', '');
+  }
+
+  return normalized;
 }
