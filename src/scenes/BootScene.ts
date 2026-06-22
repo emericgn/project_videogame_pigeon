@@ -30,6 +30,7 @@ import {
 import {
   firstPlayableContent,
   type DialogueLine,
+  type QuestStatusStringMap,
   type RectSpec,
   type StreetInteractable,
 } from '../content/firstPlayableContent';
@@ -86,6 +87,7 @@ export class BootScene extends Phaser.Scene {
   private playerWing!: Phaser.GameObjects.Ellipse;
   private playerBeret!: Phaser.GameObjects.Ellipse;
   private chalkTag!: Phaser.GameObjects.Container;
+  private dialogueTimer?: Phaser.Time.TimerEvent;
   private objectiveText!: Phaser.GameObjects.Text;
   private promptText!: Phaser.GameObjects.Text;
   private dialoguePanel!: Phaser.GameObjects.Container;
@@ -296,6 +298,12 @@ export class BootScene extends Phaser.Scene {
     ]);
 
     firstPlayableContent.interactables.forEach((interactable) => {
+      if (interactable.kind === 'npc' && interactable.id !== 'npc_cafe_owner') {
+        this.createNpcMarker(interactable);
+      }
+    });
+
+    firstPlayableContent.interactables.forEach((interactable) => {
       this.add
         .circle(
           interactable.position.x,
@@ -307,6 +315,43 @@ export class BootScene extends Phaser.Scene {
         .setStrokeStyle(1, this.visualTheme.scene.interactionRingColor, 0.08)
         .setDepth(interactable.position.y - 1);
     });
+  }
+
+  private createNpcMarker(interactable: StreetInteractable): void {
+    const markerColor = this.getNpcMarkerColor(interactable.id);
+    const marker = this.add
+      .container(interactable.position.x, interactable.position.y)
+      .setDepth(interactable.position.y);
+
+    marker.add([
+      this.add.ellipse(0, 18, 38, 18, 0x1d2732, 0.22),
+      this.add.ellipse(0, 8, 34, 42, markerColor),
+      this.add.circle(0, -18, 18, 0xf1c391),
+      this.add.circle(-6, -20, 2, 0x1d2732),
+      this.add.circle(6, -20, 2, 0x1d2732),
+      this.add.text(0, 13, this.getInteractableInitial(interactable), {
+        align: 'center',
+        color: '#fff8e8',
+        fixedWidth: 24,
+        fontFamily: 'Arial, Helvetica, sans-serif',
+        fontSize: '14px',
+        fontStyle: 'bold',
+      }).setOrigin(0.5),
+    ]);
+  }
+
+  private getNpcMarkerColor(interactableId: string): number {
+    const palette = [0x5f6f99, 0x7f6a52, 0x4f7f72, 0x9a5d6c] as const;
+    const charTotal = [...interactableId].reduce(
+      (total, char) => total + char.charCodeAt(0),
+      0,
+    );
+
+    return palette[charTotal % palette.length];
+  }
+
+  private getInteractableInitial(interactable: StreetInteractable): string {
+    return interactable.name.trim().slice(0, 1).toUpperCase() || '?';
   }
 
   private createPlayer(position: Vector3State): void {
@@ -597,6 +642,12 @@ export class BootScene extends Phaser.Scene {
   }
 
   private getPromptText(interactable: StreetInteractable): string {
+    const authoredPrompt = this.getQuestStatusString(interactable.promptByStatus);
+
+    if (authoredPrompt) {
+      return authoredPrompt;
+    }
+
     if (interactable.id === 'npc_cafe_owner') {
       return this.questState.status === 'tag_collected'
         ? 'deliver chalk tag'
@@ -609,7 +660,9 @@ export class BootScene extends Phaser.Scene {
         : 'inspect chalk tag';
     }
 
-    return 'inspect fountain';
+    return interactable.kind === 'npc'
+      ? `talk to ${interactable.name}`
+      : `inspect ${interactable.name.toLowerCase()}`;
   }
 
   private useActiveInteraction(): void {
@@ -629,8 +682,11 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
-    this.audioThemeRuntime.dispatchEvent(audioEventIds.fountainInspected);
-    this.showDialogue(firstPlayableContent.dialogue.fountain);
+    if (this.activeInteractable.id === 'prop_fountain') {
+      this.audioThemeRuntime.dispatchEvent(audioEventIds.fountainInspected);
+    }
+
+    this.showDialogue(this.getInteractableDialogue(this.activeInteractable));
   }
 
   private useCafeOwnerInteraction(): void {
@@ -685,7 +741,21 @@ export class BootScene extends Phaser.Scene {
   }
 
   private showDialogue(lines: readonly DialogueLine[]): void {
-    const [line] = lines;
+    this.dialogueTimer?.remove(false);
+
+    if (lines.length === 0) {
+      this.dialoguePanel.setVisible(false);
+      return;
+    }
+
+    this.showDialogueLine(lines, 0);
+  }
+
+  private showDialogueLine(
+    lines: readonly DialogueLine[],
+    lineIndex: number,
+  ): void {
+    const line = lines[lineIndex];
 
     if (!line) {
       this.dialoguePanel.setVisible(false);
@@ -696,9 +766,32 @@ export class BootScene extends Phaser.Scene {
     this.dialogueSpeaker.setText(line.speaker);
     this.dialogueText.setText(line.text);
     this.dialoguePanel.setVisible(true);
-    this.time.delayedCall(3600, () => {
+
+    const nextLineIndex = lineIndex + 1;
+    const delayMs = nextLineIndex < lines.length ? 2800 : 3600;
+
+    this.dialogueTimer = this.time.delayedCall(delayMs, () => {
+      if (nextLineIndex < lines.length) {
+        this.showDialogueLine(lines, nextLineIndex);
+        return;
+      }
+
       this.dialoguePanel.setVisible(false);
     });
+  }
+
+  private getInteractableDialogue(
+    interactable: StreetInteractable,
+  ): readonly DialogueLine[] {
+    const dialogueId = this.getQuestStatusString(interactable.dialogueByStatus);
+
+    return dialogueId ? firstPlayableContent.dialogue[dialogueId] ?? [] : [];
+  }
+
+  private getQuestStatusString(
+    valuesByStatus: QuestStatusStringMap | undefined,
+  ): string | undefined {
+    return valuesByStatus?.[this.questState.status] ?? valuesByStatus?.default;
   }
 
   private updateQuestUi(): void {

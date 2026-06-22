@@ -37,6 +37,38 @@ describe('first playable content pack', () => {
     });
   });
 
+  it('loads the expanded Crumb Courier story arc metadata', () => {
+    const [storyArc] = firstPlayableContent.storyArcs;
+
+    expect(storyArc).toBeDefined();
+
+    if (!storyArc) {
+      throw new Error('Expected first playable story arc.');
+    }
+
+    expect(storyArc).toMatchObject({
+      id: 'arc_crumb_courier_paris',
+      questIds: [CRUMB_COURIER_QUEST_ID],
+    });
+    expect(storyArc.recurringJokes.map((joke) => joke.id)).toEqual([
+      'joke_ministry_of_crumbs',
+      'joke_left_facing_croissant',
+      'joke_serious_soup',
+    ]);
+    expect(storyArc.stakes.map((stake) => stake.status)).toEqual([
+      'not_started',
+      'accepted',
+      'tag_collected',
+      'completed',
+    ]);
+    expect(storyArc.memorableNpcs.map((npc) => npc.interactableId)).toEqual([
+      'npc_cafe_owner',
+      'npc_kiosk_poet',
+      'npc_terrace_critic',
+      'npc_pigeon_elder',
+    ]);
+  });
+
   it('rejects a malformed start zone before scene creation', () => {
     const malformed = {
       ...firstPlayablePack,
@@ -69,6 +101,59 @@ describe('first playable content pack', () => {
         "Duplicate zone id 'rue_des_miettes'.",
         `Quest '${CRUMB_COURIER_QUEST_ID}' references missing actor 'prop_fountain'.`,
       ]),
+    );
+  });
+
+  it('reports broken expanded story dialogue references', () => {
+    const [storyArc] = firstPlayablePack.storyArcs;
+    const malformed = {
+      ...firstPlayablePack,
+      storyArcs: [
+        {
+          ...storyArc,
+          dialogueBeatIds: [
+            ...storyArc.dialogueBeatIds,
+            'missing_dialogue',
+          ],
+          memorableNpcs: [
+            ...storyArc.memorableNpcs,
+            {
+              ...storyArc.memorableNpcs[0],
+              interactableId: 'npc_missing_critic',
+              dialogueIds: ['missing_npc_dialogue'],
+            },
+          ],
+        },
+      ],
+    } satisfies ContentPackData;
+
+    expect(validateContentPack(malformed).errors).toEqual(
+      expect.arrayContaining([
+        "Story arc 'arc_crumb_courier_paris' references missing dialogue 'missing_dialogue'.",
+        "Story arc 'arc_crumb_courier_paris' references missing NPC 'npc_missing_critic'.",
+        "Story arc 'arc_crumb_courier_paris' NPC 'npc_missing_critic' references missing dialogue 'missing_npc_dialogue'.",
+      ]),
+    );
+  });
+
+  it('reports broken status dialogue references on interactables', () => {
+    const malformed = {
+      ...firstPlayablePack,
+      interactables: firstPlayablePack.interactables.map((interactable) =>
+        interactable.id === 'npc_kiosk_poet'
+          ? {
+              ...interactable,
+              dialogueByStatus: {
+                ...interactable.dialogueByStatus,
+                accepted: 'missing_kiosk_dialogue',
+              },
+            }
+          : interactable,
+      ),
+    } satisfies ContentPackData;
+
+    expect(validateContentPack(malformed).errors).toContain(
+      "Interactable 'npc_kiosk_poet' references missing dialogue 'missing_kiosk_dialogue'.",
     );
   });
 });
