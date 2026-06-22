@@ -1,10 +1,23 @@
-export const CRUMB_COURIER_QUEST_ID = 'crumb_courier';
-export const CRUMB_COURIER_TAG_ID = 'item_chalk_tag';
-export const CRUMB_COURIER_REWARD_ID = 'reward_tiny_beret';
+import { crumbCourierQuestContent } from '../content/firstPlayableContent';
+import {
+  CRUMB_COURIER_QUEST_ID,
+  CRUMB_COURIER_REWARD_ID,
+  CRUMB_COURIER_TAG_ID,
+  type CrumbCourierProgressTagId,
+  type CrumbCourierQuestId,
+  type CrumbCourierRewardId,
+} from '../content/firstPlayableIds';
 
-export type CrumbCourierQuestId = typeof CRUMB_COURIER_QUEST_ID;
-export type CrumbCourierProgressTagId = typeof CRUMB_COURIER_TAG_ID;
-export type CrumbCourierRewardId = typeof CRUMB_COURIER_REWARD_ID;
+export {
+  CRUMB_COURIER_QUEST_ID,
+  CRUMB_COURIER_REWARD_ID,
+  CRUMB_COURIER_TAG_ID,
+};
+export type {
+  CrumbCourierProgressTagId,
+  CrumbCourierQuestId,
+  CrumbCourierRewardId,
+};
 
 export type CrumbCourierQuestStatus =
   | 'not_started'
@@ -24,40 +37,6 @@ export type CrumbCourierQuestAction =
   | { type: 'return_tag' }
   | { type: 'complete' };
 
-export interface QuestObjectiveDefinition {
-  readonly status: CrumbCourierQuestStatus;
-  readonly text: string;
-}
-
-export interface QuestDialogueDefinition {
-  readonly speakerId: string;
-  readonly lines: readonly string[];
-}
-
-export interface QuestRewardDefinition {
-  readonly id: CrumbCourierRewardId;
-  readonly kind: 'cosmetic';
-  readonly name: string;
-}
-
-export interface CrumbCourierQuestDefinition {
-  readonly id: CrumbCourierQuestId;
-  readonly title: string;
-  readonly premise: string;
-  readonly actors: {
-    readonly questGiverId: string;
-    readonly pickupId: CrumbCourierProgressTagId;
-    readonly flavorPropId: string;
-  };
-  readonly objectives: readonly QuestObjectiveDefinition[];
-  readonly dialogue: {
-    readonly offer: QuestDialogueDefinition;
-    readonly accepted: QuestDialogueDefinition;
-    readonly completed: QuestDialogueDefinition;
-  };
-  readonly rewards: readonly QuestRewardDefinition[];
-}
-
 export interface QuestRewardGrant {
   readonly id: CrumbCourierRewardId;
   readonly sourceQuestId: CrumbCourierQuestId;
@@ -71,62 +50,7 @@ export interface CrumbCourierRuntimeState {
   readonly rewards: readonly QuestRewardGrant[];
 }
 
-export const crumbCourierQuest = {
-  id: CRUMB_COURIER_QUEST_ID,
-  title: 'Crumb Courier',
-  premise:
-    'A cafe owner lost the chalk tag for today\'s special, and only a pigeon can retrieve it before the terrace blames a suspiciously organized flock.',
-  actors: {
-    questGiverId: 'npc_cafe_owner',
-    pickupId: CRUMB_COURIER_TAG_ID,
-    flavorPropId: 'prop_fountain',
-  },
-  objectives: [
-    {
-      status: 'not_started',
-      text: 'Talk to the cafe owner on Rue des Miettes.',
-    },
-    {
-      status: 'accepted',
-      text: 'Find the missing chalk tag near the newspaper kiosk.',
-    },
-    {
-      status: 'tag_collected',
-      text: 'Return the chalk tag to the cafe owner.',
-    },
-    {
-      status: 'completed',
-      text: 'First playable complete.',
-    },
-  ],
-  dialogue: {
-    offer: {
-      speakerId: 'npc_cafe_owner',
-      lines: [
-        'Petit pigeon, emergency. The chalk tag has escaped.',
-        'Bring it back before the lunch crowd invents a conspiracy.',
-      ],
-    },
-    accepted: {
-      speakerId: 'npc_cafe_owner',
-      lines: ['Merci. It blew toward the newspaper kiosk, very dramatically.'],
-    },
-    completed: {
-      speakerId: 'npc_cafe_owner',
-      lines: [
-        'A triumph of feathers and logistics.',
-        'Please accept this tiny beret. It is mostly ceremonial.',
-      ],
-    },
-  },
-  rewards: [
-    {
-      id: CRUMB_COURIER_REWARD_ID,
-      kind: 'cosmetic',
-      name: 'Tiny Beret',
-    },
-  ],
-} as const satisfies CrumbCourierQuestDefinition;
+export const crumbCourierQuest = crumbCourierQuestContent;
 
 const objectiveTextByStatus = Object.fromEntries(
   crumbCourierQuest.objectives.map((objective) => [
