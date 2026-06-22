@@ -7,7 +7,9 @@ import {
   type DialogueLine,
   type FacingDirection,
   type FirstPlayableContent,
+  type QuestStatusStringMap,
   type RectSpec,
+  type StoryArcDefinition,
   type StreetInteractable,
   type WorldPoint,
 } from './contentPack';
@@ -19,7 +21,9 @@ export type {
   DialogueLine,
   FacingDirection,
   FirstPlayableContent,
+  QuestStatusStringMap,
   RectSpec,
+  StoryArcDefinition,
   StreetInteractable,
   WorldPoint,
 };

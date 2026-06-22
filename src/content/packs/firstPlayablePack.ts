@@ -199,6 +199,16 @@ export const firstPlayablePack = {
       name: 'Madame Brioche',
       position: { x: 438, y: 408 },
       radius: 72,
+      promptByStatus: {
+        not_started: 'ask about the runaway chalk tag',
+        accepted: 'hear the terrace rumor',
+        tag_collected: 'deliver chalk tag',
+        completed: 'swap courier gossip',
+      },
+      dialogueByStatus: {
+        accepted: 'cafeReminder',
+        completed: 'cafeAfterComplete',
+      },
     },
     {
       id: CRUMB_COURIER_TAG_ID,
@@ -206,6 +216,70 @@ export const firstPlayablePack = {
       name: 'Chalk Tag',
       position: { x: 1172, y: 522 },
       radius: 58,
+      promptByStatus: {
+        default: 'inspect chalk tag',
+        accepted: 'pick up chalk tag',
+      },
+      dialogueByStatus: {
+        default: 'chalkBeforeQuest',
+      },
+    },
+    {
+      id: 'npc_kiosk_poet',
+      kind: 'npc',
+      name: 'Gaston Papier',
+      position: { x: 1364, y: 520 },
+      radius: 66,
+      promptByStatus: {
+        default: 'consult Gaston Papier',
+        accepted: 'ask Gaston about the kiosk clue',
+        tag_collected: 'report back to Gaston',
+        completed: 'collect a victory headline',
+      },
+      dialogueByStatus: {
+        not_started: 'kioskBeforeQuest',
+        accepted: 'kioskAccepted',
+        tag_collected: 'kioskTagCollected',
+        completed: 'kioskCompleted',
+      },
+    },
+    {
+      id: 'npc_terrace_critic',
+      kind: 'npc',
+      name: 'Nora Napkin',
+      position: { x: 828, y: 704 },
+      radius: 70,
+      promptByStatus: {
+        default: 'hear Nora Napkin rate the crisis',
+        accepted: 'ask Nora about the crowd',
+        tag_collected: 'show Nora the evidence',
+        completed: 'accept Nora\'s review',
+      },
+      dialogueByStatus: {
+        not_started: 'terraceBeforeQuest',
+        accepted: 'terraceAccepted',
+        tag_collected: 'terraceTagCollected',
+        completed: 'terraceCompleted',
+      },
+    },
+    {
+      id: 'npc_pigeon_elder',
+      kind: 'npc',
+      name: 'Capitaine Plumeau',
+      position: { x: 612, y: 474 },
+      radius: 62,
+      promptByStatus: {
+        default: 'receive pigeon strategy',
+        accepted: 'request courier wisdom',
+        tag_collected: 'confirm delivery protocol',
+        completed: 'debrief the captain',
+      },
+      dialogueByStatus: {
+        not_started: 'elderBeforeQuest',
+        accepted: 'elderAccepted',
+        tag_collected: 'elderTagCollected',
+        completed: 'elderCompleted',
+      },
     },
     {
       id: 'prop_fountain',
@@ -213,6 +287,18 @@ export const firstPlayablePack = {
       name: 'Fountain',
       position: { x: 1160, y: 620 },
       radius: 76,
+      promptByStatus: {
+        default: 'inspect fountain',
+        accepted: 'consult the fountain',
+        tag_collected: 'request a splash report',
+        completed: 'admire heroic reflection',
+      },
+      dialogueByStatus: {
+        not_started: 'fountain',
+        accepted: 'fountainAccepted',
+        tag_collected: 'fountainTagCollected',
+        completed: 'fountainCompleted',
+      },
     },
   ],
   quests: [
@@ -220,7 +306,8 @@ export const firstPlayablePack = {
       id: CRUMB_COURIER_QUEST_ID,
       title: 'Crumb Courier',
       premise:
-        'A cafe owner lost the chalk tag for today\'s special, and only a pigeon can retrieve it before the terrace blames a suspiciously organized flock.',
+        'A cafe owner lost the chalk tag for today\'s special, and only a pigeon can retrieve it before the terrace, kiosk, and local crumb bureaucracy turn lunch into civic theater.',
+      storyArcId: 'arc_crumb_courier_paris',
       actors: {
         questGiverId: 'npc_cafe_owner',
         pickupId: CRUMB_COURIER_TAG_ID,
@@ -233,15 +320,76 @@ export const firstPlayablePack = {
         },
         {
           status: 'accepted',
-          text: 'Find the missing chalk tag near the newspaper kiosk.',
+          text:
+            'Find the missing chalk tag near the newspaper kiosk before the lunch crowd forms opinions.',
         },
         {
           status: 'tag_collected',
-          text: 'Return the chalk tag to the cafe owner.',
+          text:
+            'Return the chalk tag before the soup loses its official lunch status.',
         },
         {
           status: 'completed',
           text: 'First playable complete.',
+        },
+      ],
+      storyBeats: [
+        {
+          id: 'beat_soup_identity_crisis',
+          status: 'not_started',
+          title: 'The soup lacks paperwork',
+          summary:
+            'Rue des Miettes treats a missing chalk tag like a tiny municipal emergency.',
+          stakeId: 'stake_soup_identity_crisis',
+          dialogueIds: [
+            'cafeIntro',
+            'kioskBeforeQuest',
+            'terraceBeforeQuest',
+            'elderBeforeQuest',
+          ],
+        },
+        {
+          id: 'beat_crowd_forms_opinions',
+          status: 'accepted',
+          title: 'The lunch crowd begins to theorize',
+          summary:
+            'Every bystander has a theory, and all of them blame either crumbs or a left-facing croissant.',
+          stakeId: 'stake_crowd_forms_opinions',
+          dialogueIds: [
+            'cafeReminder',
+            'kioskAccepted',
+            'terraceAccepted',
+            'elderAccepted',
+          ],
+        },
+        {
+          id: 'beat_tag_becomes_evidence',
+          status: 'tag_collected',
+          title: 'The tag becomes evidence',
+          summary:
+            'The pigeon carries the only rectangle standing between soup order and crumb chaos.',
+          stakeId: 'stake_tag_becomes_evidence',
+          dialogueIds: [
+            'chalkCollected',
+            'kioskTagCollected',
+            'terraceTagCollected',
+            'elderTagCollected',
+          ],
+        },
+        {
+          id: 'beat_courier_route_born',
+          status: 'completed',
+          title: 'A courier route is born',
+          summary:
+            'The terrace survives lunch and accidentally founds a pigeon-sized delivery guild.',
+          stakeId: 'stake_courier_route_born',
+          dialogueIds: [
+            'cafeComplete',
+            'kioskCompleted',
+            'terraceCompleted',
+            'elderCompleted',
+            'cafeAfterComplete',
+          ],
         },
       ],
       dialogue: {
@@ -280,47 +428,171 @@ export const firstPlayablePack = {
       {
         speaker: 'Madame Brioche',
         text:
-          'Bonjour, tiny inspector. My chalk tag flew away before the soup could feel important.',
+          'Bonjour, tiny inspector. My chalk tag flew away before the soup could prove it exists.',
       },
       {
         speaker: 'Madame Brioche',
         text:
-          'Please fetch it from the kiosk before I accuse the baguettes of conspiracy.',
+          'Fetch it from the kiosk before the Ministry of Crumbs sends a very small form.',
       },
     ],
     cafeReminder: [
       {
         speaker: 'Madame Brioche',
         text:
-          'The tag is by the newspaper kiosk. Walk casually, like you own three crumbs and a legal team.',
+          'The tag is by the newspaper kiosk. Walk casually, like you own three crumbs and a legal department.',
+      },
+      {
+        speaker: 'Madame Brioche',
+        text:
+          'If anyone asks, the soup is not panicking. It is seasoning with confidence.',
       },
     ],
     cafeComplete: [
       {
         speaker: 'Madame Brioche',
         text:
-          'Magnifique! The menu is legible, the soup is dramatic, and you have earned a Tiny Beret.',
+          'Magnifique! The menu is legible, the soup is dramatic, and the terrace stands down.',
+      },
+      {
+        speaker: 'Madame Brioche',
+        text:
+          'You have earned a Tiny Beret and the rank of Official Crumb Courier.',
       },
     ],
     cafeAfterComplete: [
       {
         speaker: 'Madame Brioche',
         text:
-          'The terrace now recognizes you as a professional courier and part-time bread critic.',
+          'The terrace now recognizes you as a professional courier, part-time bread critic, and soup witness.',
+      },
+      {
+        speaker: 'Madame Brioche',
+        text:
+          'The Ministry of Crumbs will hear of this, assuming it exists by Tuesday.',
+      },
+    ],
+    kioskBeforeQuest: [
+      {
+        speaker: 'Gaston Papier',
+        text:
+          'I sell newspapers, yet the headline is blank soup. Very modern.',
+      },
+      {
+        speaker: 'Gaston Papier',
+        text:
+          'A left-facing croissant rolled by earlier. I distrust pastry with direction.',
+      },
+    ],
+    kioskAccepted: [
+      {
+        speaker: 'Gaston Papier',
+        text:
+          'The chalk tag skidded past my kiosk like breaking news with corners.',
+      },
+      {
+        speaker: 'Gaston Papier',
+        text:
+          'Follow the crumbs, not the croissant. It points left for attention.',
+      },
+    ],
+    kioskTagCollected: [
+      {
+        speaker: 'Gaston Papier',
+        text:
+          'You carry the rectangle of truth. I would print an extra edition, but it is lunch.',
+      },
+    ],
+    kioskCompleted: [
+      {
+        speaker: 'Gaston Papier',
+        text:
+          'Headline: Local pigeon restores soup identity, declines comment, accepts hat.',
+      },
+    ],
+    terraceBeforeQuest: [
+      {
+        speaker: 'Nora Napkin',
+        text:
+          'The terrace is one missing chalk tag away from rating lunch as unofficial.',
+      },
+      {
+        speaker: 'Nora Napkin',
+        text:
+          'I give the crisis two crumbs: crunchy premise, poor labeling.',
+      },
+    ],
+    terraceAccepted: [
+      {
+        speaker: 'Nora Napkin',
+        text:
+          'The lunch crowd is murmuring. Someone blamed a left-facing croissant again.',
+      },
+      {
+        speaker: 'Nora Napkin',
+        text:
+          'Recover the tag and I may upgrade the crisis to delicious.',
+      },
+    ],
+    terraceTagCollected: [
+      {
+        speaker: 'Nora Napkin',
+        text:
+          'That chalk tag has excellent posture. Return it before the spoons unionize.',
+      },
+    ],
+    terraceCompleted: [
+      {
+        speaker: 'Nora Napkin',
+        text:
+          'Five crumbs. Precise beak work, strong narrative arc, sensible hat.',
+      },
+    ],
+    elderBeforeQuest: [
+      {
+        speaker: 'Capitaine Plumeau',
+        text:
+          'Young courier, every street has a wind, every crumb has a witness.',
+      },
+      {
+        speaker: 'Capitaine Plumeau',
+        text:
+          'Also, never trust paperwork lighter than a feather. It will fly away.',
+      },
+    ],
+    elderAccepted: [
+      {
+        speaker: 'Capitaine Plumeau',
+        text:
+          'The kiosk wind is sly. Approach from below and pretend you are furniture.',
+      },
+    ],
+    elderTagCollected: [
+      {
+        speaker: 'Capitaine Plumeau',
+        text:
+          'Good grip. That tag now outranks every breadcrumb on this street.',
+      },
+    ],
+    elderCompleted: [
+      {
+        speaker: 'Capitaine Plumeau',
+        text:
+          'A route begins with one delivery and ends with the Ministry of Crumbs asking for stamps.',
       },
     ],
     chalkBeforeQuest: [
       {
         speaker: 'Chalk Tag',
         text:
-          'It says "soup of the day" with the confidence of a small rectangle.',
+          'It says "soup of the day" with the confidence of a small rectangle awaiting destiny.',
       },
     ],
     chalkCollected: [
       {
         speaker: 'Narrator',
         text:
-          'You grip the chalk tag with heroic beak precision. Delivery mode: activated.',
+          'You grip the chalk tag with heroic beak precision. The soup now has a chance in court.',
       },
     ],
     chalkAlreadyCollected: [
@@ -336,5 +608,215 @@ export const firstPlayablePack = {
           'A coin glimmers below. It is too wet to be useful and too shiny to ignore.',
       },
     ],
+    fountainAccepted: [
+      {
+        speaker: 'Fountain',
+        text:
+          'The water reflects a kiosk, a chalk tag, and a pigeon with excellent priorities.',
+      },
+    ],
+    fountainTagCollected: [
+      {
+        speaker: 'Fountain',
+        text:
+          'Your reflection looks official. The soup may request a framed copy.',
+      },
+    ],
+    fountainCompleted: [
+      {
+        speaker: 'Fountain',
+        text:
+          'The water ripples in applause, or possibly because someone dropped a pea.',
+      },
+    ],
   },
+  storyArcs: [
+    {
+      id: 'arc_crumb_courier_paris',
+      title: 'The Great Rue des Miettes Crumb Emergency',
+      logline:
+        'A missing chalk tag turns a cafe errand into the first official delivery route for a pigeon who takes tiny paperwork seriously.',
+      questIds: [CRUMB_COURIER_QUEST_ID],
+      recurringJokes: [
+        {
+          id: 'joke_ministry_of_crumbs',
+          setup:
+            'Everyone cites a mysterious Ministry of Crumbs whenever lunch needs authority.',
+          payoff:
+            'No one can prove the ministry exists, but everyone fears its forms.',
+          dialogueIds: [
+            'cafeIntro',
+            'cafeAfterComplete',
+            'elderCompleted',
+          ],
+        },
+        {
+          id: 'joke_left_facing_croissant',
+          setup:
+            'A croissant that points left keeps getting blamed for suspicious directions.',
+          payoff:
+            'The croissant remains silent, flaky, and legally unhelpful.',
+          dialogueIds: [
+            'kioskBeforeQuest',
+            'kioskAccepted',
+            'terraceAccepted',
+          ],
+        },
+        {
+          id: 'joke_serious_soup',
+          setup:
+            'The soup needs labels, witnesses, and accessories before anyone takes it seriously.',
+          payoff:
+            'The pigeon proves the soup has status by delivering a tag and wearing a beret.',
+          dialogueIds: [
+            'cafeIntro',
+            'fountainTagCollected',
+            'cafeComplete',
+          ],
+        },
+      ],
+      stakes: [
+        {
+          id: 'stake_soup_identity_crisis',
+          status: 'not_started',
+          title: 'The soup has no public identity',
+          summary:
+            'Without the chalk tag, the cafe special is just warm rumor.',
+          dialogueIds: [
+            'cafeIntro',
+            'kioskBeforeQuest',
+            'terraceBeforeQuest',
+            'elderBeforeQuest',
+            'fountain',
+          ],
+        },
+        {
+          id: 'stake_crowd_forms_opinions',
+          status: 'accepted',
+          title: 'The lunch crowd forms opinions',
+          summary:
+            'The terrace begins inventing theories faster than Madame Brioche can pour coffee.',
+          dialogueIds: [
+            'cafeReminder',
+            'kioskAccepted',
+            'terraceAccepted',
+            'elderAccepted',
+            'fountainAccepted',
+          ],
+        },
+        {
+          id: 'stake_tag_becomes_evidence',
+          status: 'tag_collected',
+          title: 'The chalk tag becomes evidence',
+          summary:
+            'One small rectangle now carries the legal weight of lunch.',
+          dialogueIds: [
+            'chalkCollected',
+            'kioskTagCollected',
+            'terraceTagCollected',
+            'elderTagCollected',
+            'fountainTagCollected',
+          ],
+        },
+        {
+          id: 'stake_courier_route_born',
+          status: 'completed',
+          title: 'Rue des Miettes gains a courier',
+          summary:
+            'A solved menu crisis becomes the origin story for future Paris deliveries.',
+          dialogueIds: [
+            'cafeComplete',
+            'cafeAfterComplete',
+            'kioskCompleted',
+            'terraceCompleted',
+            'elderCompleted',
+            'fountainCompleted',
+          ],
+        },
+      ],
+      memorableNpcs: [
+        {
+          interactableId: 'npc_cafe_owner',
+          displayName: 'Madame Brioche',
+          role: 'Cafe owner and self-appointed mayor of lunch',
+          quirk:
+            'Treats menu labels like civic documents and rewards logistics with hats.',
+          recurringJokeIds: ['joke_ministry_of_crumbs', 'joke_serious_soup'],
+          dialogueIds: [
+            'cafeIntro',
+            'cafeReminder',
+            'cafeComplete',
+            'cafeAfterComplete',
+          ],
+        },
+        {
+          interactableId: 'npc_kiosk_poet',
+          displayName: 'Gaston Papier',
+          role: 'Kiosk poet with suspiciously specific headlines',
+          quirk:
+            'Turns every clue into breaking news and every pastry into a suspect.',
+          recurringJokeIds: ['joke_left_facing_croissant'],
+          dialogueIds: [
+            'kioskBeforeQuest',
+            'kioskAccepted',
+            'kioskTagCollected',
+            'kioskCompleted',
+          ],
+        },
+        {
+          interactableId: 'npc_terrace_critic',
+          displayName: 'Nora Napkin',
+          role: 'Terrace critic rating crises by crumb count',
+          quirk:
+            'Reviews errands like restaurant service and escalates rumors politely.',
+          recurringJokeIds: ['joke_left_facing_croissant'],
+          dialogueIds: [
+            'terraceBeforeQuest',
+            'terraceAccepted',
+            'terraceTagCollected',
+            'terraceCompleted',
+          ],
+        },
+        {
+          interactableId: 'npc_pigeon_elder',
+          displayName: 'Capitaine Plumeau',
+          role: 'Veteran pigeon tactician of Rue des Miettes',
+          quirk:
+            'Offers solemn route wisdom for problems smaller than a saucer.',
+          recurringJokeIds: ['joke_ministry_of_crumbs'],
+          dialogueIds: [
+            'elderBeforeQuest',
+            'elderAccepted',
+            'elderTagCollected',
+            'elderCompleted',
+          ],
+        },
+      ],
+      dialogueBeatIds: [
+        'cafeIntro',
+        'cafeReminder',
+        'cafeComplete',
+        'cafeAfterComplete',
+        'kioskBeforeQuest',
+        'kioskAccepted',
+        'kioskTagCollected',
+        'kioskCompleted',
+        'terraceBeforeQuest',
+        'terraceAccepted',
+        'terraceTagCollected',
+        'terraceCompleted',
+        'elderBeforeQuest',
+        'elderAccepted',
+        'elderTagCollected',
+        'elderCompleted',
+        'chalkBeforeQuest',
+        'chalkCollected',
+        'chalkAlreadyCollected',
+        'fountain',
+        'fountainAccepted',
+        'fountainTagCollected',
+        'fountainCompleted',
+      ],
+    },
+  ],
 } as const satisfies ContentPackData;
