@@ -42,7 +42,7 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] Create three playable zone slices: city, metro, restaurant, and nature.
 - [x] Expand the Paris story arc with recurring jokes, memorable NPCs, and
   escalating pigeon-sized stakes.
-- [ ] Add movement polish: shadows, parallax, depth cues, transitions, and
+- [x] Add movement polish: shadows, parallax, depth cues, transitions, and
   responsive input.
 - [x] Add audio polish: main theme, zone ambience, interaction sounds, and
   quest stingers.
