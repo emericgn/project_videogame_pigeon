@@ -37,8 +37,21 @@ export const defaultVisualThemeManifest = {
       overlayBackdrop: '#111820',
       overlayPanel: '#fff8e8',
       overlayText: '#354148',
+      panelBorder: '#f0cf72',
+      panelShadow: '#111820',
+      panelHighlight: '#ffffff',
+      slotFill: '#2a3540',
+      slotActive: '#d6a94f',
+      disabledText: '#8a958f',
     },
     borderRadius: 4,
+    borderWidth: 2,
+    panelPadding: 12,
+    pixelCornerSize: 3,
+    shadowOffset: {
+      x: 3,
+      y: 4,
+    },
   },
   sprites: [
     {
@@ -71,6 +84,96 @@ export const defaultVisualThemeManifest = {
     eyeColor: '#111820',
     legColor: '#2d2527',
     beretColor: '#2d2b38',
+  },
+  pixelArt: {
+    pixelGrid: {
+      virtualPixelSize: 3,
+      tileSize: 16,
+      snapToGrid: true,
+    },
+    outline: {
+      color: '#1d2732',
+      highlightColor: '#fff8e8',
+      width: 2,
+      interactiveWidth: 3,
+    },
+    shadow: {
+      color: '#111820',
+      alpha: 0.42,
+      offsetX: 2,
+      offsetY: 4,
+      scale: 0.78,
+    },
+    zones: {
+      city: {
+        palette: {
+          background: '#6a897f',
+          ground: '#789383',
+          midtone: '#6f7480',
+          shadow: '#424b58',
+          highlight: '#fff8e8',
+          accent: '#f0cf72',
+        },
+        detail: {
+          backgroundLayerCount: 3,
+          propDensity: 0.72,
+          textureDensity: 0.58,
+          atmosphericDepth: 0.44,
+          foregroundContrast: 0.64,
+        },
+      },
+      metro: {
+        palette: {
+          background: '#1d2732',
+          ground: '#303946',
+          midtone: '#4e5968',
+          shadow: '#111820',
+          highlight: '#e7dfc5',
+          accent: '#d6a94f',
+        },
+        detail: {
+          backgroundLayerCount: 4,
+          propDensity: 0.66,
+          textureDensity: 0.7,
+          atmosphericDepth: 0.62,
+          foregroundContrast: 0.76,
+        },
+      },
+      restaurant: {
+        palette: {
+          background: '#8d4a36',
+          ground: '#d8a866',
+          midtone: '#b84d45',
+          shadow: '#5a2f2d',
+          highlight: '#ffe0a3',
+          accent: '#2f6f66',
+        },
+        detail: {
+          backgroundLayerCount: 2,
+          propDensity: 0.82,
+          textureDensity: 0.5,
+          atmosphericDepth: 0.32,
+          foregroundContrast: 0.58,
+        },
+      },
+      nature: {
+        palette: {
+          background: '#5f8f79',
+          ground: '#8ab48f',
+          midtone: '#4f7f72',
+          shadow: '#2f4f45',
+          highlight: '#dbe8b8',
+          accent: '#d67e50',
+        },
+        detail: {
+          backgroundLayerCount: 5,
+          propDensity: 0.74,
+          textureDensity: 0.64,
+          atmosphericDepth: 0.7,
+          foregroundContrast: 0.54,
+        },
+      },
+    },
   },
 } as const satisfies VisualThemeManifest;
 

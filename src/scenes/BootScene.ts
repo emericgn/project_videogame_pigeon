@@ -170,6 +170,11 @@ export class BootScene extends Phaser.Scene {
   private playerBeak!: Phaser.GameObjects.Triangle;
   private playerEye!: Phaser.GameObjects.Arc;
   private playerBeret!: Phaser.GameObjects.Ellipse;
+  private playerTail!: Phaser.GameObjects.Triangle;
+  private playerBodyHighlight!: Phaser.GameObjects.Rectangle;
+  private playerHeadHighlight!: Phaser.GameObjects.Rectangle;
+  private playerWingHighlight!: Phaser.GameObjects.Rectangle;
+  private playerBeretHighlight!: Phaser.GameObjects.Rectangle;
   private cameraTarget!: Phaser.GameObjects.Zone;
   private chalkTag: Phaser.GameObjects.Container | undefined;
   private dialogueTimer?: Phaser.Time.TimerEvent;
@@ -331,6 +336,7 @@ export class BootScene extends Phaser.Scene {
 
     this.cameras.main.setBackgroundColor(this.getZoneBackgroundColor(zone));
     this.cameras.main.setBounds(0, 0, zone.width, zone.height);
+    const groundColor = this.getZoneGroundColor(zone);
     this.addWorldObject(
       this.add
         .rectangle(
@@ -338,10 +344,11 @@ export class BootScene extends Phaser.Scene {
           zone.height / 2,
           zone.width,
           zone.height,
-          this.getZoneGroundColor(zone),
+          groundColor,
         )
         .setDepth(0),
     );
+    this.createGroundPixelPattern(zone, groundColor);
     this.createParallaxDepthCues(zone);
 
     zone.decorativeRects.forEach((rect) => {
@@ -354,78 +361,263 @@ export class BootScene extends Phaser.Scene {
     this.createInteractables(zone);
   }
 
+  private createGroundPixelPattern(
+    zone: FirstPlayableZone,
+    groundColor: number,
+  ): void {
+    const pattern = this.addWorldObject(this.add.graphics()).setDepth(0.25);
+    const lightColor = this.shadeColor(groundColor, 0.16);
+    const darkColor = this.shadeColor(groundColor, -0.18);
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+
+    if (zone.kind === 'restaurant') {
+      for (let y = 70; y < zone.height - 60; y += 56) {
+        for (let x = 56; x < zone.width - 56; x += 56) {
+          const isLightTile = (Math.floor(x / 56) + Math.floor(y / 56)) % 2 === 0;
+
+          pattern
+            .fillStyle(isLightTile ? lightColor : darkColor, 0.14)
+            .fillRect(x, y, 52, 52);
+        }
+      }
+
+      pattern.fillStyle(inkColor, 0.1);
+      for (let y = 70; y < zone.height - 60; y += 56) {
+        pattern.fillRect(56, y, zone.width - 112, 3);
+      }
+      for (let x = 56; x < zone.width - 56; x += 56) {
+        pattern.fillRect(x, 70, 3, zone.height - 130);
+      }
+      return;
+    }
+
+    if (zone.kind === 'metro') {
+      pattern.fillStyle(this.shadeColor(groundColor, 0.1), 0.2);
+      for (let y = 96; y < zone.height - 96; y += 44) {
+        pattern.fillRect(72, y, zone.width - 144, 3);
+      }
+      pattern.fillStyle(inkColor, 0.14);
+      for (let x = 88; x < zone.width - 88; x += 72) {
+        pattern.fillRect(x, 112, 3, zone.height - 224);
+      }
+      pattern.fillStyle(this.themeColorNumber('gold', 0xf0cf72), 0.16);
+      for (let x = 120; x < zone.width - 140; x += 168) {
+        pattern.fillRect(x, 456, 92, 5);
+      }
+      return;
+    }
+
+    if (zone.kind === 'nature') {
+      pattern.fillStyle(lightColor, 0.18);
+      for (let y = 96; y < zone.height - 88; y += 52) {
+        for (let x = 92; x < zone.width - 92; x += 76) {
+          const offset = ((x * 13 + y * 7) % 24) - 12;
+          pattern.fillRect(x + offset, y, 5, 16);
+          pattern.fillRect(x + offset + 8, y + 8, 5, 12);
+        }
+      }
+      pattern.fillStyle(darkColor, 0.16);
+      for (let y = 128; y < zone.height - 96; y += 92) {
+        for (let x = 130; x < zone.width - 130; x += 148) {
+          pattern.fillRect(x, y, 28, 8);
+          pattern.fillRect(x + 34, y + 12, 16, 6);
+        }
+      }
+      return;
+    }
+
+    pattern.fillStyle(lightColor, 0.14);
+    for (let y = 96; y < zone.height - 96; y += 48) {
+      const rowOffset = Math.floor(y / 48) % 2 === 0 ? 0 : 28;
+      for (let x = 84 + rowOffset; x < zone.width - 92; x += 112) {
+        pattern.fillRect(x, y, 42, 4);
+        pattern.fillRect(x + 10, y + 18, 22, 4);
+      }
+    }
+
+    pattern.fillStyle(darkColor, 0.12);
+    for (let y = 128; y < zone.height - 120; y += 88) {
+      for (let x = 118; x < zone.width - 118; x += 156) {
+        pattern.fillRect(x, y, 12, 8);
+        pattern.fillRect(x + 46, y + 24, 20, 6);
+      }
+    }
+  }
+
   private createParallaxDepthCues(zone: FirstPlayableZone): void {
-    const shadowColor = this.visualTheme.player.shadowColor;
-    const skylineColor = this.hexThemeColor('panel');
-    const highlightColor = this.hexThemeColor('overlayPanel');
-    const accentColor = this.hexThemeColor('accent');
+    if (zone.kind === 'metro') {
+      this.createMetroDepthCues(zone);
+    } else if (zone.kind === 'restaurant') {
+      this.createRestaurantDepthCues(zone);
+    } else if (zone.kind === 'nature') {
+      this.createNatureDepthCues(zone);
+    } else {
+      this.createCityDepthCues(zone);
+    }
+
+    this.createForegroundDepthBands(zone);
+  }
+
+  private createCityDepthCues(zone: FirstPlayableZone): void {
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const panelColor = this.themeColorNumber('panel', 0x1d2732);
+    const creamColor = this.themeColorNumber('cream', 0xfff8e8);
+    const accentColor = this.themeColorNumber('accent', 0xf0cf72);
+    const skyline = this.addWorldObject(this.add.graphics())
+      .setDepth(1)
+      .setScrollFactor(0.44, 0.72);
     const distantBlocks = [
-      { x: zone.width * 0.08, y: 136, width: 170, height: 92 },
-      { x: zone.width * 0.24, y: 118, width: 210, height: 118 },
-      { x: zone.width * 0.42, y: 140, width: 160, height: 96 },
-      { x: zone.width * 0.58, y: 122, width: 220, height: 122 },
-      { x: zone.width * 0.76, y: 138, width: 190, height: 104 },
+      { x: zone.width * 0.06, y: 132, width: 176, height: 104 },
+      { x: zone.width * 0.22, y: 104, width: 236, height: 132 },
+      { x: zone.width * 0.42, y: 142, width: 164, height: 94 },
+      { x: zone.width * 0.58, y: 116, width: 230, height: 120 },
+      { x: zone.width * 0.78, y: 136, width: 190, height: 100 },
     ] as const;
 
-    this.addWorldObject(
-      this.add
-        .rectangle(zone.width / 2, 208, zone.width, 78, shadowColor, 0.1)
-        .setScrollFactor(0.52, 0.74)
-        .setDepth(1),
-    );
+    skyline.fillStyle(inkColor, 0.1).fillRect(0, 208, zone.width, 78);
 
     distantBlocks.forEach((block, index) => {
-      this.addWorldObject(
-        this.add
-          .rectangle(
-            block.x,
-            block.y,
-            block.width,
-            block.height,
-            skylineColor,
-            0.12,
-          )
-          .setOrigin(0)
-          .setScrollFactor(0.42 + index * 0.03, 0.7)
-          .setDepth(1),
-      );
-      this.addWorldObject(
-        this.add
-          .rectangle(
-            block.x + 14,
-            block.y + 18,
-            block.width - 28,
-            8,
-            highlightColor,
-            0.12,
-          )
-          .setOrigin(0)
-          .setScrollFactor(0.42 + index * 0.03, 0.7)
-          .setDepth(1.1),
-      );
+      const windowOffset = index % 2 === 0 ? 0 : 12;
+      skyline
+        .fillStyle(panelColor, 0.14)
+        .fillRect(block.x, block.y, block.width, block.height)
+        .fillStyle(creamColor, 0.1)
+        .fillRect(block.x + 14, block.y + 18, block.width - 28, 8)
+        .fillStyle(inkColor, 0.08)
+        .fillRect(block.x, block.y + block.height - 10, block.width, 10);
+
+      for (let x = block.x + 22 + windowOffset; x < block.x + block.width - 22; x += 38) {
+        skyline.fillStyle(accentColor, 0.12).fillRect(x, block.y + 42, 10, 18);
+        skyline.fillStyle(creamColor, 0.08).fillRect(x + 6, block.y + 72, 16, 8);
+      }
     });
 
-    this.addWorldObject(
-      this.add
-        .rectangle(zone.width / 2, zone.height - 54, zone.width, 42, shadowColor, 0.08)
-        .setDepth(7)
-        .setScrollFactor(1.04, 1),
-    );
-    this.addWorldObject(
-      this.add
-        .rectangle(zone.width / 2, 500, zone.width, 10, highlightColor, 0.18)
-        .setDepth(3.2),
-    );
-    this.addWorldObject(
-      this.add
-        .rectangle(zone.width / 2, zone.height - 186, zone.width, 8, accentColor, 0.1)
-        .setDepth(4.5),
-    );
+    const streetDepth = this.addWorldObject(this.add.graphics()).setDepth(3.2);
+    streetDepth
+      .fillStyle(creamColor, 0.14)
+      .fillRect(0, 500, zone.width, 8)
+      .fillStyle(accentColor, 0.1)
+      .fillRect(0, zone.height - 186, zone.width, 8)
+      .fillStyle(inkColor, 0.08)
+      .fillRect(0, 650, zone.width, 12);
+  }
+
+  private createMetroDepthCues(zone: FirstPlayableZone): void {
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const creamColor = this.themeColorNumber('cream', 0xfff8e8);
+    const accentColor = this.themeColorNumber('accent', 0xf0cf72);
+    const wallColor = this.shadeColor(this.getZoneGroundColor(zone), -0.22);
+    const wall = this.addWorldObject(this.add.graphics()).setDepth(1);
+
+    wall
+      .fillStyle(wallColor, 0.86)
+      .fillRect(56, 72, zone.width - 112, 150)
+      .fillStyle(inkColor, 0.28)
+      .fillRect(56, 206, zone.width - 112, 18);
+
+    for (let x = 96; x < zone.width - 120; x += 176) {
+      wall
+        .fillStyle(creamColor, 0.1)
+        .fillRect(x, 104, 116, 42)
+        .fillStyle(accentColor, 0.18)
+        .fillRect(x + 12, 154, 92, 6)
+        .fillStyle(inkColor, 0.22)
+        .fillRect(x + 8, 112, 14, 84)
+        .fillRect(x + 94, 112, 14, 84);
+    }
+
+    const light = this.addWorldObject(this.add.graphics()).setDepth(3.6);
+    for (let x = 178; x < zone.width - 160; x += 280) {
+      light
+        .fillStyle(accentColor, 0.22)
+        .fillRect(x, 236, 132, 10)
+        .fillStyle(creamColor, 0.08)
+        .fillRect(x + 22, 248, 88, 210);
+    }
+  }
+
+  private createRestaurantDepthCues(zone: FirstPlayableZone): void {
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const creamColor = this.themeColorNumber('cream', 0xfff8e8);
+    const accentColor = this.themeColorNumber('accent', 0xf0cf72);
+    const wallColor = this.shadeColor(this.getZoneGroundColor(zone), -0.34);
+    const wall = this.addWorldObject(this.add.graphics()).setDepth(1);
+
+    wall
+      .fillStyle(wallColor, 0.74)
+      .fillRect(56, 70, zone.width - 112, 128)
+      .fillStyle(inkColor, 0.16)
+      .fillRect(56, 190, zone.width - 112, 10);
+
+    for (let x = 112; x < zone.width - 160; x += 190) {
+      wall
+        .fillStyle(creamColor, 0.18)
+        .fillRect(x, 94, 90, 48)
+        .fillStyle(accentColor, 0.18)
+        .fillRect(x + 10, 150, 70, 8)
+        .fillStyle(inkColor, 0.16)
+        .fillRect(x + 42, 94, 4, 48);
+    }
+
+    const warmth = this.addWorldObject(this.add.graphics()).setDepth(3.1);
+    warmth
+      .fillStyle(accentColor, 0.16)
+      .fillRect(118, 508, zone.width - 236, 10)
+      .fillStyle(creamColor, 0.1)
+      .fillRect(180, 254, 540, 8);
+  }
+
+  private createNatureDepthCues(zone: FirstPlayableZone): void {
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const parkGreen = this.themeColorNumber('parkGreen', 0x8ab48f);
+    const darkGreen = this.shadeColor(parkGreen, -0.26);
+    const lightGreen = this.shadeColor(parkGreen, 0.18);
+    const treeLine = this.addWorldObject(this.add.graphics())
+      .setDepth(1)
+      .setScrollFactor(0.48, 0.74);
+
+    treeLine.fillStyle(darkGreen, 0.28).fillRect(0, 92, zone.width, 108);
+
+    for (let x = 70; x < zone.width - 80; x += 150) {
+      treeLine
+        .fillStyle(inkColor, 0.12)
+        .fillRect(x + 32, 142, 18, 76)
+        .fillStyle(darkGreen, 0.54)
+        .fillRect(x, 112, 84, 34)
+        .fillRect(x + 18, 84, 92, 38)
+        .fillStyle(lightGreen, 0.24)
+        .fillRect(x + 12, 98, 36, 10)
+        .fillRect(x + 56, 118, 28, 8);
+    }
+
+    const dapples = this.addWorldObject(this.add.graphics()).setDepth(3.4);
+    dapples.fillStyle(inkColor, 0.08);
+    for (let y = 262; y < zone.height - 140; y += 118) {
+      for (let x = 120; x < zone.width - 160; x += 210) {
+        dapples.fillRect(x, y, 64, 12);
+        dapples.fillRect(x + 82, y + 18, 34, 8);
+      }
+    }
+  }
+
+  private createForegroundDepthBands(zone: FirstPlayableZone): void {
+    const shadowColor = this.visualTheme.player.shadowColor;
+    const highlightColor = this.themeColorNumber('overlayPanel', 0xfff8e8);
+    const foreground = this.addWorldObject(this.add.graphics())
+      .setDepth(7)
+      .setScrollFactor(1.04, 1);
+
+    foreground
+      .fillStyle(shadowColor, zone.kind === 'metro' ? 0.16 : 0.09)
+      .fillRect(0, zone.height - 72, zone.width, 48)
+      .fillStyle(highlightColor, zone.kind === 'nature' ? 0.09 : 0.13)
+      .fillRect(0, zone.height - 150, zone.width, 5);
   }
 
   private addWorldRect(rect: RectSpec, hasStroke: boolean): void {
     const depth = rect.depthY ?? rect.y + rect.height;
     this.addWorldRectShadow(rect, depth, hasStroke);
+    const outlineColor = rect.strokeColor ?? this.themeColorNumber('ink', 0x1d2732);
 
     const rectangle = this.addWorldObject(
       this.add
@@ -435,21 +627,171 @@ export class BootScene extends Phaser.Scene {
     );
 
     if (hasStroke || rect.strokeColor) {
-      rectangle.setStrokeStyle(3, rect.strokeColor ?? 0x1e2a35, 0.86);
+      rectangle.setStrokeStyle(hasStroke ? 4 : 3, outlineColor, 0.9);
     }
+
+    this.addWorldRectPixelDetails(rect, depth, hasStroke);
 
     if (rect.label) {
       this.addWorldObject(
         this.add
           .text(rect.x + rect.width / 2, rect.y + 18, this.getRectLabel(rect), {
-            color: '#1d2732',
+            color: this.themeColorString('ink', '#1d2732'),
             fontFamily: 'Arial, Helvetica, sans-serif',
-            fontSize: '18px',
+            fontSize: '16px',
             fontStyle: 'bold',
           })
           .setOrigin(0.5)
           .setDepth(depth + 1),
       );
+    }
+  }
+
+  private addWorldRectPixelDetails(
+    rect: RectSpec,
+    depth: number,
+    hasStroke: boolean,
+  ): void {
+    if (rect.width < 12 || rect.height < 12) {
+      return;
+    }
+
+    const detail = this.addWorldObject(this.add.graphics()).setDepth(depth + 0.2);
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const creamColor = this.themeColorNumber('cream', 0xfff8e8);
+    const accentColor = this.themeColorNumber('accent', 0xf0cf72);
+    const highlightColor = this.shadeColor(rect.color, 0.24);
+    const shadowColor = this.shadeColor(rect.color, -0.24);
+
+    if (hasStroke || rect.strokeColor) {
+      detail
+        .fillStyle(highlightColor, 0.34)
+        .fillRect(rect.x + 6, rect.y + 6, Math.max(8, rect.width - 12), 5)
+        .fillRect(rect.x + 6, rect.y + 12, 5, Math.max(8, rect.height - 22))
+        .fillStyle(shadowColor, 0.3)
+        .fillRect(rect.x + 8, rect.y + rect.height - 10, Math.max(8, rect.width - 18), 5)
+        .fillRect(rect.x + rect.width - 10, rect.y + 12, 5, Math.max(8, rect.height - 24));
+    }
+
+    if (rect.id.includes('street_lane')) {
+      detail.fillStyle(inkColor, 0.12);
+      for (let x = rect.x + 72; x < rect.x + rect.width - 80; x += 178) {
+        detail.fillRect(x, rect.y + 48, 62, 5);
+        detail.fillRect(x + 82, rect.y + 148, 36, 5);
+      }
+      detail.fillStyle(creamColor, 0.12);
+      for (let x = rect.x + 122; x < rect.x + rect.width - 160; x += 280) {
+        detail.fillRect(x, rect.y + rect.height / 2 - 4, 116, 8);
+      }
+      return;
+    }
+
+    if (rect.id.includes('street_edge') || rect.id.includes('platform_edge')) {
+      detail.fillStyle(accentColor, 0.28);
+      for (let x = rect.x + 8; x < rect.x + rect.width - 12; x += 44) {
+        detail.fillRect(x, rect.y + 4, 22, Math.max(4, rect.height - 8));
+      }
+      return;
+    }
+
+    if (rect.id.includes('crossing')) {
+      detail
+        .fillStyle(creamColor, 0.4)
+        .fillRect(rect.x + 8, rect.y + 8, Math.max(8, rect.width - 16), 8)
+        .fillStyle(inkColor, 0.08)
+        .fillRect(rect.x + 4, rect.y + rect.height - 10, Math.max(8, rect.width - 8), 5);
+      return;
+    }
+
+    if (rect.id.includes('tile_floor') || rect.id.includes('platform_floor')) {
+      detail.fillStyle(inkColor, rect.id.includes('platform') ? 0.16 : 0.1);
+      for (let x = rect.x + 48; x < rect.x + rect.width; x += 56) {
+        detail.fillRect(x, rect.y, 3, rect.height);
+      }
+      for (let y = rect.y + 42; y < rect.y + rect.height; y += 42) {
+        detail.fillRect(rect.x, y, rect.width, 3);
+      }
+      return;
+    }
+
+    if (rect.id.includes('floor_runner') || rect.id.includes('picnic_blanket')) {
+      detail.fillStyle(creamColor, 0.18);
+      for (let x = rect.x + 14; x < rect.x + rect.width - 12; x += 34) {
+        detail.fillRect(x, rect.y + 8, 12, Math.max(8, rect.height - 16));
+      }
+      detail.fillStyle(inkColor, 0.1).fillRect(rect.x, rect.y + rect.height / 2 - 2, rect.width, 4);
+      return;
+    }
+
+    if (rect.id.includes('pond') || rect.id.includes('fountain')) {
+      detail.fillStyle(creamColor, 0.24);
+      for (let x = rect.x + 28; x < rect.x + rect.width - 50; x += 74) {
+        detail.fillRect(x, rect.y + 28, 42, 6);
+        detail.fillRect(x + 16, rect.y + 58, 52, 5);
+      }
+      detail.fillStyle(inkColor, 0.12).fillRect(rect.x + 12, rect.y + rect.height - 18, rect.width - 24, 8);
+      return;
+    }
+
+    if (rect.id.includes('grass') || rect.id.includes('park') || rect.id.includes('hedge')) {
+      detail.fillStyle(this.shadeColor(rect.color, 0.22), 0.26);
+      for (let x = rect.x + 18; x < rect.x + rect.width - 18; x += 58) {
+        const y = rect.y + 12 + ((x * 7) % Math.max(18, rect.height - 24));
+        detail.fillRect(x, y, 5, 16);
+        detail.fillRect(x + 8, y + 6, 5, 12);
+      }
+      detail.fillStyle(this.shadeColor(rect.color, -0.2), 0.18);
+      for (let x = rect.x + 40; x < rect.x + rect.width - 36; x += 110) {
+        detail.fillRect(x, rect.y + rect.height - 18, 44, 7);
+      }
+      return;
+    }
+
+    if (rect.id.includes('awning') || rect.id.includes('canopy')) {
+      detail.fillStyle(creamColor, 0.2);
+      for (let x = rect.x + 10; x < rect.x + rect.width - 10; x += 42) {
+        detail.fillRect(x, rect.y + 5, 20, rect.height - 10);
+      }
+      return;
+    }
+
+    if (rect.id.includes('rail')) {
+      detail.fillStyle(creamColor, 0.22).fillRect(rect.x, rect.y + 2, rect.width, 3);
+      return;
+    }
+
+    if (rect.id.includes('trench') || rect.id.includes('stairs') || rect.id.includes('stripes')) {
+      detail.fillStyle(inkColor, 0.26);
+      for (let x = rect.x + 10; x < rect.x + rect.width - 10; x += 34) {
+        detail.fillRect(x, rect.y + 8, 8, rect.height - 16);
+      }
+      detail.fillStyle(accentColor, 0.22).fillRect(rect.x + 8, rect.y + 8, rect.width - 16, 5);
+      return;
+    }
+
+    if (rect.id.includes('counter') || rect.id.includes('table') || rect.id.includes('stand')) {
+      detail
+        .fillStyle(creamColor, 0.14)
+        .fillRect(rect.x + 12, rect.y + 10, Math.max(8, rect.width - 24), 6)
+        .fillStyle(inkColor, 0.16)
+        .fillRect(rect.x + 12, rect.y + rect.height - 16, Math.max(8, rect.width - 24), 7);
+      return;
+    }
+
+    if (rect.id.includes('kiosk') || rect.id.includes('poster') || rect.id.includes('building')) {
+      detail.fillStyle(creamColor, 0.16);
+      for (let x = rect.x + 22; x < rect.x + rect.width - 28; x += 46) {
+        detail.fillRect(x, rect.y + 40, 20, 28);
+      }
+      detail.fillStyle(inkColor, 0.12).fillRect(rect.x + 12, rect.y + rect.height - 24, rect.width - 24, 8);
+      return;
+    }
+
+    if (rect.id.includes('crumb')) {
+      detail.fillStyle(creamColor, 0.32);
+      for (let x = rect.x + 10; x < rect.x + rect.width - 10; x += 34) {
+        detail.fillRect(x, rect.y + 7 + ((x * 5) % 8), 9, 6);
+      }
     }
   }
 
@@ -469,34 +811,31 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
-    this.addWorldObject(
-      this.add
-        .ellipse(
-          rect.x + rect.width / 2,
-          rect.y + rect.height + 8,
-          Math.min(rect.width * 0.9, 300),
-          Math.max(Math.min(rect.height * 0.2, 46), 16),
-          this.visualTheme.player.shadowColor,
-          0.16,
-        )
-        .setDepth(depth - 1),
-    );
+    const shadow = this.addWorldObject(this.add.graphics()).setDepth(depth - 1);
+    const shadowWidth = Math.min(rect.width * 0.86, 300);
+    const shadowHeight = Math.max(Math.min(rect.height * 0.18, 42), 14);
+    const shadowX = rect.x + rect.width / 2 - shadowWidth / 2;
+    const shadowY = rect.y + rect.height + 6;
+
+    shadow
+      .fillStyle(this.visualTheme.player.shadowColor, 0.14)
+      .fillRect(shadowX + 16, shadowY, shadowWidth - 32, shadowHeight)
+      .fillRect(shadowX, shadowY + 6, shadowWidth, Math.max(6, shadowHeight - 12))
+      .fillStyle(this.visualTheme.player.shadowColor, 0.08)
+      .fillRect(shadowX + 34, shadowY + shadowHeight, shadowWidth - 68, 8);
   }
 
   private createExitMarkers(zone: FirstPlayableZone): void {
     zone.exits.forEach((exit) => {
-      this.addWorldObject(
-        this.add
-          .circle(
-            exit.position.x,
-            exit.position.y,
-            exit.radius,
-            this.visualTheme.scene.interactionRingColor,
-            0.08,
-          )
-          .setStrokeStyle(2, this.visualTheme.scene.interactionRingColor, 0.24)
-          .setDepth(exit.position.y - 2),
+      const markerColor = this.visualTheme.scene.interactionRingColor;
+      this.createPixelInteractionMarker(
+        exit.position,
+        exit.radius,
+        exit.position.y - 2,
+        markerColor,
+        0.18,
       );
+      this.createExitPixelSign(exit);
       this.addWorldObject(
         this.add
           .text(
@@ -505,8 +844,8 @@ export class BootScene extends Phaser.Scene {
             this.getZoneExitLabel(zone.id, exit),
             {
               align: 'center',
-              backgroundColor: '#fff8e8',
-              color: '#1d2732',
+              backgroundColor: this.themeColorString('promptPanel', '#fff8e8'),
+              color: this.themeColorString('promptText', '#1d2732'),
               fontFamily: 'Arial, Helvetica, sans-serif',
               fontSize: '15px',
               fontStyle: 'bold',
@@ -519,28 +858,58 @@ export class BootScene extends Phaser.Scene {
     });
   }
 
+  private createPixelInteractionMarker(
+    position: { readonly x: number; readonly y: number },
+    radius: number,
+    depth: number,
+    color: number,
+    alpha: number,
+  ): void {
+    const marker = this.addWorldObject(this.add.graphics()).setDepth(depth);
+    const arm = Math.max(24, Math.round(radius * 0.54 / 4) * 4);
+    const tick = Math.max(10, Math.round(radius * 0.18 / 2) * 2);
+    const thickness = 4;
+
+    marker
+      .fillStyle(color, alpha)
+      .fillRect(position.x - arm, position.y - thickness / 2, tick, thickness)
+      .fillRect(position.x + arm - tick, position.y - thickness / 2, tick, thickness)
+      .fillRect(position.x - thickness / 2, position.y - arm, thickness, tick)
+      .fillRect(position.x - thickness / 2, position.y + arm - tick, thickness, tick)
+      .fillStyle(color, alpha * 0.72)
+      .fillRect(position.x - arm, position.y - arm, tick, thickness)
+      .fillRect(position.x - arm, position.y - arm, thickness, tick)
+      .fillRect(position.x + arm - tick, position.y - arm, tick, thickness)
+      .fillRect(position.x + arm - thickness, position.y - arm, thickness, tick)
+      .fillRect(position.x - arm, position.y + arm - thickness, tick, thickness)
+      .fillRect(position.x - arm, position.y + arm - tick, thickness, tick)
+      .fillRect(position.x + arm - tick, position.y + arm - thickness, tick, thickness)
+      .fillRect(position.x + arm - thickness, position.y + arm - tick, thickness, tick);
+  }
+
+  private createExitPixelSign(exit: ContentPackZoneExit): void {
+    const sign = this.addWorldObject(this.add.graphics()).setDepth(exit.position.y + 0.5);
+    const accentColor = this.themeColorNumber('accent', 0xf0cf72);
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const x = exit.position.x;
+    const y = exit.position.y;
+
+    sign
+      .fillStyle(inkColor, 0.2)
+      .fillRect(x - 26, y + 20, 52, 8)
+      .fillStyle(accentColor, 0.4)
+      .fillRect(x - 18, y + 8, 36, 7)
+      .fillRect(x - 10, y, 20, 7)
+      .fillRect(x - 4, y - 8, 8, 8)
+      .fillStyle(this.themeColorNumber('cream', 0xfff8e8), 0.22)
+      .fillRect(x - 14, y + 10, 28, 3);
+  }
+
   private createInteractables(zone: FirstPlayableZone): void {
     this.chalkTag = undefined;
     const cafeOwner = this.findInteractable('npc_cafe_owner');
     if (cafeOwner.zoneId === zone.id) {
-      const owner = this.addWorldObject(
-        this.add
-          .container(cafeOwner.position.x, cafeOwner.position.y)
-          .setDepth(cafeOwner.position.y),
-      );
-      owner.add([
-        this.add.ellipse(0, 18, 42, 52, 0x46342f),
-        this.add.circle(0, -16, 22, 0xe6b181),
-        this.add.rectangle(0, 12, 46, 12, 0xffffff).setAngle(-8),
-        this.add.circle(-8, -20, 3, 0x1d2732),
-        this.add.circle(8, -20, 3, 0x1d2732),
-        this.add.text(0, 52, '!', {
-          color: '#fff8e8',
-          fontFamily: 'Arial, Helvetica, sans-serif',
-          fontSize: '28px',
-          fontStyle: 'bold',
-        }).setOrigin(0.5),
-      ]);
+      this.createCafeOwnerMarker(cafeOwner);
     }
 
     const chalk = this.findInteractable('item_chalk_tag');
@@ -551,8 +920,12 @@ export class BootScene extends Phaser.Scene {
           .setDepth(chalk.position.y),
       );
       this.chalkTag.add([
-        this.add.rectangle(0, 0, 52, 28, 0xf4efe0).setStrokeStyle(3, 0x3b3a34),
-        this.add.text(0, 0, 'SOUP', {
+        this.add.rectangle(0, 8, 58, 38, 0x1d2732, 0.24),
+        this.add.rectangle(0, 0, 58, 34, 0x3b3a34),
+        this.add.rectangle(0, -2, 50, 26, 0xf4efe0),
+        this.add.rectangle(-17, -12, 12, 4, 0xffffff, 0.4),
+        this.add.rectangle(18, 8, 14, 4, 0x6f7480, 0.28),
+        this.add.text(0, -1, 'SOUP', {
           color: '#354148',
           fontFamily: 'Arial, Helvetica, sans-serif',
           fontSize: '13px',
@@ -565,47 +938,114 @@ export class BootScene extends Phaser.Scene {
     this.getZoneInteractables(zone).forEach((interactable) => {
       if (interactable.kind === 'npc' && interactable.id !== 'npc_cafe_owner') {
         this.createNpcMarker(interactable);
+        return;
+      }
+
+      if (interactable.kind === 'flavor') {
+        this.createFlavorPropMarker(interactable);
       }
     });
 
     this.getZoneInteractables(zone).forEach((interactable) => {
-      this.addWorldObject(
-        this.add
-          .circle(
-            interactable.position.x,
-            interactable.position.y,
-            interactable.radius,
-            this.visualTheme.scene.interactionRingColor,
-            0.06,
-          )
-          .setStrokeStyle(1, this.visualTheme.scene.interactionRingColor, 0.08)
-          .setDepth(interactable.position.y - 1),
+      this.createPixelInteractionMarker(
+        interactable.position,
+        interactable.radius,
+        interactable.position.y - 1,
+        this.visualTheme.scene.interactionRingColor,
+        0.1,
       );
     });
   }
 
+  private createCafeOwnerMarker(interactable: StreetInteractable): void {
+    const owner = this.addWorldObject(
+      this.add
+        .container(interactable.position.x, interactable.position.y)
+        .setDepth(interactable.position.y),
+    );
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const creamColor = this.themeColorNumber('cream', 0xfff8e8);
+
+    owner.add([
+      this.add.rectangle(0, 24, 46, 10, inkColor, 0.22),
+      this.add.rectangle(0, 9, 42, 48, inkColor),
+      this.add.rectangle(0, 7, 34, 38, 0x46342f),
+      this.add.rectangle(0, -18, 30, 28, inkColor),
+      this.add.rectangle(0, -18, 24, 22, 0xe6b181),
+      this.add.rectangle(0, -31, 34, 8, 0x4f2d25),
+      this.add.rectangle(0, 4, 40, 9, creamColor).setAngle(-8),
+      this.add.rectangle(-7, -20, 4, 4, inkColor),
+      this.add.rectangle(8, -20, 4, 4, inkColor),
+      this.add.rectangle(0, -8, 14, 3, 0xb84d45),
+      this.add.text(0, 52, '!', {
+        color: this.themeColorString('cream', '#fff8e8'),
+        fontFamily: 'Arial, Helvetica, sans-serif',
+        fontSize: '28px',
+        fontStyle: 'bold',
+      }).setOrigin(0.5),
+    ]);
+  }
+
+  private createFlavorPropMarker(interactable: StreetInteractable): void {
+    const prop = this.addWorldObject(
+      this.add
+        .container(interactable.position.x, interactable.position.y)
+        .setDepth(interactable.position.y + 1),
+    );
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const accentColor = this.themeColorNumber('accent', 0xf0cf72);
+    const creamColor = this.themeColorNumber('cream', 0xfff8e8);
+
+    prop.add([
+      this.add.rectangle(0, 18, 48, 8, inkColor, 0.18),
+      this.add.rectangle(-18, -16, 8, 8, accentColor, 0.72),
+      this.add.rectangle(16, -24, 10, 10, creamColor, 0.52),
+      this.add.rectangle(24, -6, 6, 6, accentColor, 0.5),
+      this.add.rectangle(0, 0, 24, 6, creamColor, 0.26),
+      this.add.rectangle(8, 9, 34, 5, creamColor, 0.18),
+    ]);
+  }
+
   private createNpcMarker(interactable: StreetInteractable): void {
     const markerColor = this.getNpcMarkerColor(interactable.id);
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const faceColor = 0xf1c391;
+    const highlightColor = this.shadeColor(markerColor, 0.22);
+    const shadowColor = this.shadeColor(markerColor, -0.2);
     const marker = this.addWorldObject(
       this.add
         .container(interactable.position.x, interactable.position.y)
         .setDepth(interactable.position.y),
     );
+    const hatColor = interactable.id.includes('poet')
+      ? this.themeColorNumber('gold', 0xf0cf72)
+      : interactable.id.includes('elder')
+        ? 0x596879
+        : this.themeColorNumber('terraceRed', 0xb84d45);
 
     marker.add([
-      this.add.ellipse(0, 18, 38, 18, 0x1d2732, 0.22),
-      this.add.ellipse(0, 8, 34, 42, markerColor),
-      this.add.circle(0, -18, 18, 0xf1c391),
-      this.add.circle(-6, -20, 2, 0x1d2732),
-      this.add.circle(6, -20, 2, 0x1d2732),
+      this.add.rectangle(0, 22, 42, 8, inkColor, 0.2),
+      this.add.rectangle(0, 8, 36, 44, inkColor),
+      this.add.rectangle(0, 7, 28, 34, markerColor),
+      this.add.rectangle(-9, -1, 7, 30, shadowColor, 0.64),
+      this.add.rectangle(8, -4, 8, 18, highlightColor, 0.62),
+      this.add.rectangle(0, -18, 28, 26, inkColor),
+      this.add.rectangle(0, -18, 22, 20, faceColor),
+      this.add.rectangle(0, -32, 34, 8, hatColor),
+      this.add.rectangle(8, -37, 18, 8, hatColor),
+      this.add.rectangle(-6, -20, 4, 4, inkColor),
+      this.add.rectangle(7, -20, 4, 4, inkColor),
+      this.add.rectangle(0, -10, 12, 3, inkColor, 0.68),
       this.add.text(0, 13, this.getInteractableInitial(interactable), {
         align: 'center',
-        color: '#fff8e8',
+        color: this.themeColorString('cream', '#fff8e8'),
         fixedWidth: 24,
         fontFamily: 'Arial, Helvetica, sans-serif',
         fontSize: '14px',
         fontStyle: 'bold',
       }).setOrigin(0.5),
+      this.add.rectangle(-10, 31, 8, 12, inkColor),
+      this.add.rectangle(10, 31, 8, 12, inkColor),
     ]);
   }
 
@@ -626,6 +1066,7 @@ export class BootScene extends Phaser.Scene {
   private createPlayer(position: Vector3State): void {
     const player = this.appearanceStyle;
     const { player: visualPlayer } = this.visualTheme;
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
 
     this.player = this.add.container(position.x, position.y);
     this.playerShadow = this.add.ellipse(
@@ -636,8 +1077,31 @@ export class BootScene extends Phaser.Scene {
       visualPlayer.shadowColor,
       0.28,
     );
-    this.playerBody = this.add.ellipse(0, 0, 56, 38, player.bodyColor);
-    this.playerHead = this.add.ellipse(27, -14, 34, 28, player.headColor);
+    this.playerTail = this.add
+      .triangle(-30, 4, 0, 0, 20, 10, 0, 20, player.wingColor)
+      .setStrokeStyle(3, inkColor, 0.88);
+    this.playerBody = this.add
+      .ellipse(0, 0, 56, 38, player.bodyColor)
+      .setStrokeStyle(3, inkColor, 0.9);
+    this.playerBodyHighlight = this.add.rectangle(
+      -12,
+      -10,
+      24,
+      6,
+      this.shadeColor(player.bodyColor, 0.24),
+      0.72,
+    );
+    this.playerHead = this.add
+      .ellipse(27, -14, 34, 28, player.headColor)
+      .setStrokeStyle(3, inkColor, 0.9);
+    this.playerHeadHighlight = this.add.rectangle(
+      22,
+      -23,
+      16,
+      5,
+      this.shadeColor(player.headColor, 0.22),
+      0.72,
+    );
     this.playerBeak = this.add.triangle(
       48,
       -14,
@@ -648,27 +1112,54 @@ export class BootScene extends Phaser.Scene {
       0,
       16,
       visualPlayer.beakColor,
+    ).setStrokeStyle(2, inkColor, 0.72);
+    this.playerEye = this.add
+      .circle(34, -19, 3, visualPlayer.eyeColor)
+      .setStrokeStyle(1, this.themeColorNumber('cream', 0xfff8e8), 0.7);
+    this.playerWing = this.add
+      .ellipse(-6, 6, 34, 18, player.wingColor, 0.88)
+      .setStrokeStyle(2, inkColor, 0.72);
+    this.playerWingHighlight = this.add.rectangle(
+      -8,
+      1,
+      16,
+      4,
+      this.shadeColor(player.wingColor, 0.2),
+      0.62,
     );
-    this.playerEye = this.add.circle(34, -19, 3, visualPlayer.eyeColor);
-    this.playerWing = this.add.ellipse(-6, 6, 34, 18, player.wingColor, 0.88);
     const leftLeg = this.add
       .line(-13, 26, 0, 0, -8, 18, visualPlayer.legColor)
       .setLineWidth(3);
     const rightLeg = this.add
       .line(11, 26, 0, 0, 8, 18, visualPlayer.legColor)
       .setLineWidth(3);
-    this.playerBeret = this.add.ellipse(29, -31, 32, 12, player.beretColor);
+    this.playerBeret = this.add
+      .ellipse(29, -31, 32, 12, player.beretColor)
+      .setStrokeStyle(2, inkColor, 0.82);
+    this.playerBeretHighlight = this.add.rectangle(
+      21,
+      -34,
+      14,
+      3,
+      this.shadeColor(player.beretColor, 0.22),
+      0.64,
+    );
 
     this.player.add([
       this.playerShadow,
+      this.playerTail,
       this.playerBody,
+      this.playerBodyHighlight,
       this.playerWing,
+      this.playerWingHighlight,
       this.playerHead,
+      this.playerHeadHighlight,
       this.playerBeak,
       this.playerEye,
       leftLeg,
       rightLeg,
       this.playerBeret,
+      this.playerBeretHighlight,
     ]);
     this.updatePlayerDepth();
   }
@@ -678,36 +1169,52 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createHud(): void {
-    const { uiSkin } = this.visualTheme;
+    const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
+    const bodyFont = this.uiFont('body');
+    const dialogueFont = this.uiFont('dialogue', 'body');
+    const headingFont = this.uiFont('heading');
+    const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
+    const promptPanelColor = this.uiColor('promptPanel', 'overlayPanel', '#fff8e8');
+    const promptTextColor = this.uiColor('promptText', 'panel', '#1d2732');
 
     const hudPanel = this.add
       .container(20, 18)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH);
-    hudPanel.add(this.createPanelBackground(430, 128, 'panel', 'accent', 0.9));
+    hudPanel.add(this.createPanelBackground(430, 128, 'panel', 'panelBorder', 0.94));
+    hudPanel.add([
+      this.createPixelDivider(18, 39, 392, 'accent', 0.34),
+      this.createPixelDivider(18, 98, 392, 'panelHighlight', 0.2),
+      this.add
+        .rectangle(398, 16, 8, 8, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.9)
+        .setOrigin(0),
+      this.add
+        .rectangle(410, 16, 4, 8, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.48)
+        .setOrigin(0),
+    ]);
     this.hudZoneText = this.add.text(18, 14, this.getZoneDisplayName(this.currentZone), {
-      color: uiSkin.colors.accent,
-      fontFamily: uiSkin.fontFamilies.heading,
+      color: accentColor,
+      fontFamily: headingFont,
       fontSize: '18px',
       fontStyle: 'bold',
     });
     hudPanel.add(this.hudZoneText);
     this.hudQuestStatusText = this.add.text(18, 42, '', {
-      color: uiSkin.colors.panelText,
-      fontFamily: uiSkin.fontFamilies.body,
+      color: panelTextColor,
+      fontFamily: bodyFont,
       fontSize: '14px',
     });
     this.objectiveText = this.add.text(18, 66, '', {
-      color: uiSkin.colors.panelText,
+      color: panelTextColor,
       fixedWidth: 392,
-      fontFamily: uiSkin.fontFamilies.body,
+      fontFamily: bodyFont,
       fontSize: '17px',
       wordWrap: { width: 392 },
     });
     this.hudInventoryText = this.add.text(18, 104, '', {
-      color: uiSkin.colors.panelText,
+      color: panelTextColor,
       fixedWidth: 392,
-      fontFamily: uiSkin.fontFamilies.body,
+      fontFamily: bodyFont,
       fontSize: '13px',
     });
     hudPanel.add([
@@ -720,14 +1227,26 @@ export class BootScene extends Phaser.Scene {
       .container(690, 18)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH);
-    navPanel.add(this.createPanelBackground(250, 128, 'panel', 'accent', 0.9));
+    navPanel.add(this.createPanelBackground(250, 128, 'panel', 'panelBorder', 0.94));
+    navPanel.add([
+      this.createPixelDivider(18, 37, 214, 'accent', 0.34),
+      this.add
+        .rectangle(16, 42, 218, 22, this.uiHexColor('panelInset', 'slotFill', '#111820'), 0.18)
+        .setOrigin(0),
+      this.add
+        .rectangle(16, 70, 218, 22, this.uiHexColor('panelInset', 'slotFill', '#111820'), 0.18)
+        .setOrigin(0),
+      this.add
+        .rectangle(16, 98, 218, 22, this.uiHexColor('panelInset', 'slotFill', '#111820'), 0.18)
+        .setOrigin(0),
+    ]);
     this.hudKitTitleText = this.add.text(
       18,
       14,
       this.t(firstPlayableMessageIds.ui.kitTitle, 'Pigeon Kit'),
       {
-        color: uiSkin.colors.accent,
-        fontFamily: uiSkin.fontFamilies.heading,
+        color: accentColor,
+        fontFamily: headingFont,
         fontSize: '16px',
         fontStyle: 'bold',
       },
@@ -755,10 +1274,10 @@ export class BootScene extends Phaser.Scene {
     this.promptText = this.add
       .text(480, 500, '', {
         align: 'center',
-        backgroundColor: uiSkin.colors.promptPanel,
-        color: uiSkin.colors.promptText,
+        backgroundColor: promptPanelColor,
+        color: promptTextColor,
         fixedWidth: 520,
-        fontFamily: uiSkin.fontFamilies.body,
+        fontFamily: bodyFont,
         fontSize: '18px',
         fontStyle: 'bold',
         padding: { x: 14, y: 10 },
@@ -766,6 +1285,14 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 1)
+      .setShadow(
+        4,
+        4,
+        this.uiColor('promptShadow', 'overlayBackdrop', '#111820'),
+        0,
+        true,
+        true,
+      )
       .setVisible(false);
 
     this.dialoguePanel = this.add
@@ -774,21 +1301,31 @@ export class BootScene extends Phaser.Scene {
       .setDepth(UI_DEPTH + 2)
       .setVisible(false);
     this.dialoguePanel.add([
+      this.createPanelBackground(820, 138, 'panel', 'panelBorder', 0.97).setPosition(-410, -69),
       this.add
-        .rectangle(0, 0, 820, 138, this.hexThemeColor('panel'), 0.96)
-        .setStrokeStyle(3, this.hexThemeColor('accent'), 0.86),
-      this.add.ellipse(-350, -12, 82, 82, this.hexThemeColor('promptPanel'), 0.95),
+        .rectangle(-392, -52, 86, 96, this.uiHexColor('promptPanel', 'overlayPanel', '#fff8e8'), 0.96)
+        .setOrigin(0)
+        .setStrokeStyle(3, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.82),
+      this.add
+        .rectangle(-382, -42, 12, 12, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.78)
+        .setOrigin(0),
+      this.add
+        .rectangle(-328, 22, 12, 12, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.58)
+        .setOrigin(0),
+      this.add
+        .rectangle(-292, -52, 3, 96, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.62)
+        .setOrigin(0),
       this.add.text(
         -350,
         -36,
         this.t(firstPlayableMessageIds.ui.brandParis, 'PARIS'),
         {
-        align: 'center',
-        color: uiSkin.colors.promptText,
-        fixedWidth: 76,
-        fontFamily: uiSkin.fontFamilies.heading,
-        fontSize: '12px',
-        fontStyle: 'bold',
+          align: 'center',
+          color: promptTextColor,
+          fixedWidth: 76,
+          fontFamily: headingFont,
+          fontSize: '12px',
+          fontStyle: 'bold',
         },
       ).setOrigin(0.5),
       this.add.text(
@@ -796,24 +1333,24 @@ export class BootScene extends Phaser.Scene {
         -12,
         this.t(firstPlayableMessageIds.ui.brandPigeon, 'PIGEON'),
         {
-        align: 'center',
-        color: uiSkin.colors.promptText,
-        fixedWidth: 76,
-        fontFamily: uiSkin.fontFamilies.heading,
-        fontSize: '12px',
-        fontStyle: 'bold',
+          align: 'center',
+          color: promptTextColor,
+          fixedWidth: 76,
+          fontFamily: headingFont,
+          fontSize: '12px',
+          fontStyle: 'bold',
         },
       ).setOrigin(0.5),
     ]);
     this.dialogueSpeaker = this.add.text(-292, -52, '', {
-      color: uiSkin.colors.accent,
-      fontFamily: uiSkin.fontFamilies.dialogue,
+      color: accentColor,
+      fontFamily: dialogueFont,
       fontSize: '18px',
       fontStyle: 'bold',
     });
     this.dialogueText = this.add.text(-292, -22, '', {
-      color: uiSkin.colors.panelText,
-      fontFamily: uiSkin.fontFamilies.dialogue,
+      color: panelTextColor,
+      fontFamily: dialogueFont,
       fontSize: '18px',
       lineSpacing: 5,
       wordWrap: { width: 650 },
@@ -841,11 +1378,48 @@ export class BootScene extends Phaser.Scene {
     fillColorId: string,
     strokeColorId: string,
     alpha: number,
+  ): Phaser.GameObjects.Container {
+    const borderColor = this.uiHexColor(strokeColorId, 'accent', '#f0cf72');
+    const fillColor = this.uiHexColor(fillColorId, 'panel', '#1d2732');
+    const highlightColor = this.uiHexColor('panelHighlight', 'promptPanel', '#fff8e8');
+    const shadowColor = this.uiHexColor('panelShadow', 'overlayBackdrop', '#111820');
+    const panel = this.add.container(0, 0);
+    const innerWidth = Math.max(0, width - 8);
+    const innerHeight = Math.max(0, height - 8);
+    const accentBlockSize = Math.min(12, Math.max(4, Math.floor(height / 8)));
+
+    panel.add([
+      this.add.rectangle(5, 5, width, height, shadowColor, 0.32).setOrigin(0),
+      this.add.rectangle(0, 0, width, height, borderColor, alpha).setOrigin(0),
+      this.add.rectangle(4, 4, innerWidth, innerHeight, fillColor, alpha).setOrigin(0),
+      this.add.rectangle(8, 8, Math.max(0, width - 16), 2, highlightColor, 0.18).setOrigin(0),
+      this.add.rectangle(8, height - 10, Math.max(0, width - 16), 2, shadowColor, 0.34).setOrigin(0),
+      this.add.rectangle(8, 8, accentBlockSize, accentBlockSize, borderColor, 0.82).setOrigin(0),
+      this.add
+        .rectangle(
+          width - 8 - accentBlockSize,
+          height - 8 - accentBlockSize,
+          accentBlockSize,
+          accentBlockSize,
+          borderColor,
+          0.46,
+        )
+        .setOrigin(0),
+    ]);
+
+    return panel;
+  }
+
+  private createPixelDivider(
+    x: number,
+    y: number,
+    width: number,
+    colorId: string,
+    alpha: number,
   ): Phaser.GameObjects.Rectangle {
     return this.add
-      .rectangle(0, 0, width, height, this.hexThemeColor(fillColorId), alpha)
-      .setOrigin(0)
-      .setStrokeStyle(2, this.hexThemeColor(strokeColorId), 0.72);
+      .rectangle(x, y, width, 2, this.uiHexColor(colorId, 'accent', '#f0cf72'), alpha)
+      .setOrigin(0);
   }
 
   private createHudNavText(
@@ -855,37 +1429,59 @@ export class BootScene extends Phaser.Scene {
     labelId: MessageId,
     labelFallback: string,
   ): Phaser.GameObjects.Text {
-    const { uiSkin } = this.visualTheme;
-
     return this.add.text(x, y, `${key}  ${this.t(labelId, labelFallback)}`, {
-      color: uiSkin.colors.panelText,
+      color: this.uiColor('panelText', 'promptPanel', '#fff8e8'),
       fixedWidth: 210,
-      fontFamily: uiSkin.fontFamilies.body,
+      fontFamily: this.uiFont('body'),
       fontSize: '15px',
+      fontStyle: 'bold',
+      padding: { x: 4, y: 2 },
     });
   }
 
   private createQuestLogPanel(): Phaser.GameObjects.Container {
-    const { uiSkin } = this.visualTheme;
+    const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
+    const bodyFont = this.uiFont('body');
+    const headingFont = this.uiFont('heading');
+    const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
     const panel = this.add
       .container(92, 82)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 5);
 
-    panel.add(this.createPanelBackground(776, 360, 'panel', 'accent', 1));
+    panel.add(this.createPanelBackground(776, 360, 'panel', 'panelBorder', 1));
+    panel.add([
+      this.createPixelDivider(28, 56, 720, 'accent', 0.38),
+      this.createPixelDivider(28, 304, 720, 'panelHighlight', 0.18),
+    ]);
+    panel.add(
+      crumbCourierQuest.objectives.map((_, index) =>
+        this.add
+          .rectangle(
+            36,
+            126 + index * 42,
+            704,
+            30,
+            this.uiHexColor('panelInset', 'slotFill', '#111820'),
+            0.18,
+          )
+          .setOrigin(0)
+          .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.16),
+      ),
+    );
     panel.add(
       this.add.text(28, 24, this.getQuestTitle(), {
-        color: uiSkin.colors.accent,
-        fontFamily: uiSkin.fontFamilies.heading,
+        color: accentColor,
+        fontFamily: headingFont,
         fontSize: '24px',
         fontStyle: 'bold',
       }),
     );
     panel.add(
       this.add.text(28, 62, this.getQuestPremise(), {
-        color: uiSkin.colors.panelText,
+        color: panelTextColor,
         fixedWidth: 712,
-        fontFamily: uiSkin.fontFamilies.body,
+        fontFamily: bodyFont,
         fontSize: '15px',
         wordWrap: { width: 712 },
       }),
@@ -893,18 +1489,19 @@ export class BootScene extends Phaser.Scene {
 
     this.questStageTexts = crumbCourierQuest.objectives.map((_, index) => {
       return this.add.text(52, 138 + index * 42, '', {
-        color: uiSkin.colors.panelText,
+        color: panelTextColor,
         fixedWidth: 672,
-        fontFamily: uiSkin.fontFamilies.body,
+        fontFamily: bodyFont,
         fontSize: '17px',
+        fontStyle: 'bold',
         wordWrap: { width: 672 },
       });
     });
     panel.add(this.questStageTexts);
     this.questRewardText = this.add.text(28, 318, '', {
-      color: uiSkin.colors.panelText,
+      color: panelTextColor,
       fixedWidth: 720,
-      fontFamily: uiSkin.fontFamilies.body,
+      fontFamily: bodyFont,
       fontSize: '15px',
     });
     panel.add(this.questRewardText);
@@ -913,43 +1510,66 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createInventoryPanel(): Phaser.GameObjects.Container {
-    const { uiSkin } = this.visualTheme;
+    const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
+    const bodyFont = this.uiFont('body');
+    const headingFont = this.uiFont('heading');
+    const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
     const panel = this.add
       .container(112, 76)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 5);
 
-    panel.add(this.createPanelBackground(736, 372, 'panel', 'accent', 1));
+    panel.add(this.createPanelBackground(736, 372, 'panel', 'panelBorder', 1));
+    panel.add([
+      this.createPixelDivider(28, 56, 680, 'accent', 0.38),
+      this.createPixelDivider(28, 304, 680, 'panelHighlight', 0.18),
+    ]);
+    panel.add(
+      Array.from({ length: 5 }, (_, index) =>
+        this.add
+          .rectangle(
+            30,
+            102 + index * 42,
+            676,
+            34,
+            this.uiHexColor('panelInset', 'slotFill', '#111820'),
+            0.18,
+          )
+          .setOrigin(0)
+          .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.14),
+      ),
+    );
     panel.add(
       this.add.text(28, 24, this.t(firstPlayableMessageIds.ui.inventoryTitle, 'Inventory'), {
-        color: uiSkin.colors.accent,
-        fontFamily: uiSkin.fontFamilies.heading,
+        color: accentColor,
+        fontFamily: headingFont,
         fontSize: '24px',
         fontStyle: 'bold',
       }),
     );
     panel.add(
       this.add.text(28, 62, this.getEquipmentCatalogDisplayName(), {
-        color: uiSkin.colors.panelText,
-        fontFamily: uiSkin.fontFamilies.body,
+        color: panelTextColor,
+        fontFamily: bodyFont,
         fontSize: '15px',
       }),
     );
 
     this.inventoryItemTexts = Array.from({ length: 5 }, (_, index) => {
       return this.add.text(42, 112 + index * 42, '', {
-        color: uiSkin.colors.panelText,
+        color: panelTextColor,
         fixedWidth: 640,
-        fontFamily: uiSkin.fontFamilies.body,
+        fontFamily: bodyFont,
         fontSize: '17px',
+        fontStyle: 'bold',
         wordWrap: { width: 640 },
       });
     });
     panel.add(this.inventoryItemTexts);
     this.equipmentText = this.add.text(42, 322, '', {
-      color: uiSkin.colors.panelText,
+      color: panelTextColor,
       fixedWidth: 640,
-      fontFamily: uiSkin.fontFamilies.body,
+      fontFamily: bodyFont,
       fontSize: '15px',
       wordWrap: { width: 640 },
     });
@@ -959,7 +1579,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createMapPanel(): Phaser.GameObjects.Container {
-    const { uiSkin } = this.visualTheme;
+    const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
+    const bodyFont = this.uiFont('body');
+    const headingFont = this.uiFont('heading');
+    const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
     const panel = this.add
       .container(584, 156)
       .setScrollFactor(0)
@@ -981,20 +1604,45 @@ export class BootScene extends Phaser.Scene {
       mapBounds.x + (mapBounds.width - scaledMapWidth * this.mapScale) / 2;
     this.mapOriginY =
       mapBounds.y + (mapBounds.height - scaledMapHeight * this.mapScale) / 2;
+    const renderedMapWidth = scaledMapWidth * this.mapScale;
+    const renderedMapHeight = scaledMapHeight * this.mapScale;
 
-    panel.add(this.createPanelBackground(350, 356, 'panel', 'accent', 1));
+    panel.add(this.createPanelBackground(350, 356, 'panel', 'panelBorder', 1));
+    panel.add([
+      this.createPixelDivider(26, 56, 296, 'accent', 0.38),
+      this.add
+        .rectangle(
+          mapBounds.x - 6,
+          mapBounds.y - 6,
+          mapBounds.width + 12,
+          mapBounds.height + 12,
+          this.uiHexColor('mapBorder', 'accent', '#f0cf72'),
+          0.88,
+        )
+        .setOrigin(0),
+      this.add
+        .rectangle(
+          mapBounds.x - 2,
+          mapBounds.y - 2,
+          mapBounds.width + 4,
+          mapBounds.height + 4,
+          this.uiHexColor('panelInset', 'slotFill', '#111820'),
+          1,
+        )
+        .setOrigin(0),
+    ]);
     panel.add(
       this.add.text(26, 24, this.t(firstPlayableMessageIds.ui.mapTitle, 'Map'), {
-        color: uiSkin.colors.accent,
-        fontFamily: uiSkin.fontFamilies.heading,
+        color: accentColor,
+        fontFamily: headingFont,
         fontSize: '24px',
         fontStyle: 'bold',
       }),
     );
     panel.add(
       this.add.text(26, 58, this.getZoneDisplayName(mapZone), {
-        color: uiSkin.colors.panelText,
-        fontFamily: uiSkin.fontFamilies.body,
+        color: panelTextColor,
+        fontFamily: bodyFont,
         fontSize: '15px',
       }),
     );
@@ -1003,13 +1651,41 @@ export class BootScene extends Phaser.Scene {
         .rectangle(
           this.mapOriginX,
           this.mapOriginY,
-          scaledMapWidth * this.mapScale,
-          scaledMapHeight * this.mapScale,
+          renderedMapWidth,
+          renderedMapHeight,
           this.getZoneGroundColor(mapZone),
           1,
         )
         .setOrigin(0)
-        .setStrokeStyle(2, this.hexThemeColor('promptPanel'), 0.74),
+        .setStrokeStyle(2, this.uiHexColor('mapInnerBorder', 'promptPanel', '#fff8e8'), 0.64),
+    );
+    panel.add(
+      Array.from({ length: 3 }, (_, index) =>
+        this.add
+          .rectangle(
+            this.mapOriginX + ((index + 1) * renderedMapWidth) / 4,
+            this.mapOriginY,
+            2,
+            renderedMapHeight,
+            this.uiHexColor('mapGrid', 'panel', '#1d2732'),
+            0.22,
+          )
+          .setOrigin(0),
+      ),
+    );
+    panel.add(
+      Array.from({ length: 2 }, (_, index) =>
+        this.add
+          .rectangle(
+            this.mapOriginX,
+            this.mapOriginY + ((index + 1) * renderedMapHeight) / 3,
+            renderedMapWidth,
+            2,
+            this.uiHexColor('mapGrid', 'panel', '#1d2732'),
+            0.22,
+          )
+          .setOrigin(0),
+      ),
     );
 
     mapZone.decorativeRects.forEach((rect) => {
@@ -1026,8 +1702,8 @@ export class BootScene extends Phaser.Scene {
           point.y,
           interactable.kind === 'npc' ? 4 : 3,
           interactable.kind === 'npc'
-            ? this.hexThemeColor('accent')
-            : this.hexThemeColor('promptPanel'),
+            ? this.uiHexColor('accent', 'accent', '#f0cf72')
+            : this.uiHexColor('promptPanel', 'overlayPanel', '#fff8e8'),
           0.95,
         ),
       );
@@ -1035,7 +1711,7 @@ export class BootScene extends Phaser.Scene {
     mapZone.exits.forEach((exit) => {
       const point = this.mapPointFor(exit.position);
       panel.add(
-        this.add.circle(point.x, point.y, 3, this.hexThemeColor('panel'), 0.95),
+        this.add.circle(point.x, point.y, 3, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.95),
       );
     });
 
@@ -1044,23 +1720,23 @@ export class BootScene extends Phaser.Scene {
       this.mapOriginY,
       14,
       14,
-      this.hexThemeColor('accent'),
+      this.uiHexColor('accent', 'accent', '#f0cf72'),
       0.18,
     );
-    this.mapObjectiveMarker.setStrokeStyle(2, this.hexThemeColor('accent'), 0.98);
+    this.mapObjectiveMarker.setStrokeStyle(2, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.98);
     this.mapPlayerMarker = this.add.ellipse(
       this.mapOriginX,
       this.mapOriginY,
       12,
       12,
-      this.hexThemeColor('promptPanel'),
+      this.uiHexColor('promptPanel', 'overlayPanel', '#fff8e8'),
       1,
     );
-    this.mapPlayerMarker.setStrokeStyle(2, this.hexThemeColor('panel'), 0.9);
+    this.mapPlayerMarker.setStrokeStyle(2, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.9);
     this.mapObjectiveText = this.add.text(26, 294, '', {
-      color: uiSkin.colors.panelText,
+      color: panelTextColor,
       fixedWidth: 296,
-      fontFamily: uiSkin.fontFamilies.body,
+      fontFamily: bodyFont,
       fontSize: '15px',
       wordWrap: { width: 296 },
     });
@@ -1090,7 +1766,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createPauseOverlay(): Phaser.GameObjects.Container {
-    const { uiSkin } = this.visualTheme;
+    const bodyFont = this.uiFont('body');
+    const headingFont = this.uiFont('heading');
+    const overlayTextColor = this.uiColor('overlayText', 'panel', '#354148');
+    const panelColor = this.uiColor('panel', 'promptText', '#1d2732');
     const overlay = this.add
       .container(0, 0)
       .setScrollFactor(0)
@@ -1113,12 +1792,12 @@ export class BootScene extends Phaser.Scene {
       }),
     ];
 
-    this.settingsText = this.add.text(238, 252, '', {
-      color: uiSkin.colors.overlayText,
+    this.settingsText = this.add.text(238, 296, '', {
+      color: overlayTextColor,
       fixedWidth: 484,
-      fontFamily: uiSkin.fontFamilies.body,
-      fontSize: '15px',
-      lineSpacing: 5,
+      fontFamily: bodyFont,
+      fontSize: '13px',
+      lineSpacing: 2,
       wordWrap: { width: 484 },
     });
 
@@ -1129,31 +1808,40 @@ export class BootScene extends Phaser.Scene {
           0,
           VIEWPORT_WIDTH,
           VIEWPORT_HEIGHT,
-          this.hexThemeColor('overlayBackdrop'),
+          this.uiHexColor('overlayBackdrop', 'panel', '#111820'),
           0.72,
         )
         .setOrigin(0),
+      this.createPanelBackground(580, 460, 'overlayPanel', 'panel', 0.98).setPosition(190, 40),
+      this.createPixelDivider(232, 126, 496, 'accent', 0.42),
+      this.createPixelDivider(232, 278, 496, 'panel', 0.16),
       this.add
-        .rectangle(480, 270, 580, 430, this.hexThemeColor('overlayPanel'), 0.98)
-        .setStrokeStyle(4, this.hexThemeColor('panel')),
+        .rectangle(222, 134, 516, 132, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.07)
+        .setOrigin(0)
+        .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.24),
+      this.add
+        .rectangle(222, 286, 516, 184, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
+        .setOrigin(0)
+        .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.18),
       this.add.text(
         480,
         98,
         this.t(firstPlayableMessageIds.ui.pauseTitle, 'Paused'),
         {
-        align: 'center',
-        color: uiSkin.colors.panel,
-        fixedWidth: 500,
-        fontFamily: uiSkin.fontFamilies.heading,
-        fontSize: '32px',
-        fontStyle: 'bold',
+          align: 'center',
+          color: panelColor,
+          fixedWidth: 500,
+          fontFamily: headingFont,
+          fontSize: '32px',
+          fontStyle: 'bold',
         },
       ).setOrigin(0.5),
       this.add.text(238, 140, menuRows.join('\n'), {
-        color: uiSkin.colors.overlayText,
+        color: overlayTextColor,
         fixedWidth: 484,
-        fontFamily: uiSkin.fontFamilies.body,
+        fontFamily: bodyFont,
         fontSize: '17px',
+        fontStyle: 'bold',
         lineSpacing: 8,
       }),
       this.settingsText,
@@ -1168,7 +1856,10 @@ export class BootScene extends Phaser.Scene {
     title: string,
     body: string,
   ): Phaser.GameObjects.Container {
-    const { uiSkin } = this.visualTheme;
+    const bodyFont = this.uiFont('body');
+    const headingFont = this.uiFont('heading');
+    const overlayTextColor = this.uiColor('overlayText', 'panel', '#354148');
+    const panelColor = this.uiColor('panel', 'promptText', '#1d2732');
     const overlay = this.add
       .container(480, 270)
       .setScrollFactor(0)
@@ -1179,25 +1870,28 @@ export class BootScene extends Phaser.Scene {
         0,
         VIEWPORT_WIDTH,
         VIEWPORT_HEIGHT,
-        this.hexThemeColor('overlayBackdrop'),
+        this.uiHexColor('overlayBackdrop', 'panel', '#111820'),
         0.72,
       ),
+      this.createPanelBackground(620, 180, 'overlayPanel', 'panel', 0.96).setPosition(-310, -90),
+      this.createPixelDivider(-268, -14, 536, 'accent', 0.44),
       this.add
-        .rectangle(0, 0, 620, 180, this.hexThemeColor('overlayPanel'), 0.96)
-        .setStrokeStyle(4, this.hexThemeColor('panel')),
+        .rectangle(-282, 4, 564, 72, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
+        .setOrigin(0)
+        .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.2),
       this.add.text(0, -44, title, {
         align: 'center',
-        color: uiSkin.colors.panel,
+        color: panelColor,
         fixedWidth: 560,
-        fontFamily: uiSkin.fontFamilies.heading,
+        fontFamily: headingFont,
         fontSize: '30px',
         fontStyle: 'bold',
       }).setOrigin(0.5),
       this.add.text(0, 20, body, {
         align: 'center',
-        color: uiSkin.colors.overlayText,
+        color: overlayTextColor,
         fixedWidth: 540,
-        fontFamily: uiSkin.fontFamilies.body,
+        fontFamily: bodyFont,
         fontSize: '18px',
         wordWrap: { width: 520 },
       }).setOrigin(0.5),
@@ -1206,14 +1900,74 @@ export class BootScene extends Phaser.Scene {
     return overlay;
   }
 
-  private hexThemeColor(colorId: string): number {
-    const color = this.visualTheme.uiSkin.colors[colorId];
+  private uiColor(
+    colorId: string,
+    fallbackColorId: string,
+    fallbackColor: string,
+  ): string {
+    const colors = this.visualTheme.uiSkin.colors as Readonly<
+      Record<string, string | undefined>
+    >;
 
-    if (!color) {
-      throw new Error(`Missing visual theme UI color '${colorId}'.`);
-    }
+    return colors[colorId] ?? colors[fallbackColorId] ?? fallbackColor;
+  }
 
-    return Number.parseInt(color.replace('#', '').slice(0, 6), 16);
+  private uiHexColor(
+    colorId: string,
+    fallbackColorId: string,
+    fallbackColor: string,
+  ): number {
+    return Number.parseInt(
+      this.uiColor(colorId, fallbackColorId, fallbackColor)
+        .replace('#', '')
+        .slice(0, 6),
+      16,
+    );
+  }
+
+  private uiFont(fontId: string, fallbackFontId = 'body'): string {
+    const fonts = this.visualTheme.uiSkin.fontFamilies as Readonly<
+      Record<string, string | undefined>
+    >;
+
+    return (
+      fonts[fontId] ??
+      fonts[fallbackFontId] ??
+      'Arial, Helvetica, sans-serif'
+    );
+  }
+
+  private themeColorString(colorId: string, fallback: string): string {
+    return this.visualTheme.uiSkin.colors[colorId] ??
+      this.visualTheme.palette[colorId] ??
+      fallback;
+  }
+
+  private themeColorNumber(colorId: string, fallback: number): number {
+    const color = this.themeColorString(
+      colorId,
+      `#${fallback.toString(16).padStart(6, '0')}`,
+    );
+    const parsedColor = Number.parseInt(color.replace('#', '').slice(0, 6), 16);
+
+    return Number.isFinite(parsedColor) ? parsedColor : fallback;
+  }
+
+  private shadeColor(color: number, amount: number): number {
+    const red = (color >> 16) & 0xff;
+    const green = (color >> 8) & 0xff;
+    const blue = color & 0xff;
+    const shiftChannel = (channel: number): number => {
+      const shifted = amount >= 0
+        ? channel + (255 - channel) * amount
+        : channel + channel * amount;
+
+      return Phaser.Math.Clamp(Math.round(shifted), 0, 255);
+    };
+
+    return (shiftChannel(red) << 16) |
+      (shiftChannel(green) << 8) |
+      shiftChannel(blue);
   }
 
   private applySettings(): void {
@@ -2340,10 +3094,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   private updateBeretVisibility(): void {
-    this.playerBeret?.setVisible(
-      this.appearanceStyle.showBeretAccessory ||
-        Boolean(this.equipment.slotItems.head?.includes(CRUMB_COURIER_REWARD_ID)),
-    );
+    const isVisible = this.appearanceStyle.showBeretAccessory ||
+      Boolean(this.equipment.slotItems.head?.includes(CRUMB_COURIER_REWARD_ID));
+
+    this.playerBeret?.setVisible(isVisible);
+    this.playerBeretHighlight?.setVisible(isVisible);
   }
 
   private updatePlayerDepth(): void {
@@ -2353,15 +3108,23 @@ export class BootScene extends Phaser.Scene {
   private updatePlayerVisuals(): void {
     if (this.settings.reducedMotion) {
       this.player.setScale(this.getFacingScaleX(1), 1);
+      this.playerTail.setY(PLAYER_PART_BASE_Y.body + 4);
       this.playerBody.setY(PLAYER_PART_BASE_Y.body);
+      this.playerBodyHighlight.setY(PLAYER_PART_BASE_Y.body - 10);
       this.playerHead.setY(PLAYER_PART_BASE_Y.head);
+      this.playerHeadHighlight.setY(PLAYER_PART_BASE_Y.head - 9);
       this.playerBeak.setY(PLAYER_PART_BASE_Y.beak);
       this.playerEye.setY(PLAYER_PART_BASE_Y.eye);
       this.playerBeret.setY(PLAYER_PART_BASE_Y.beret);
+      this.playerBeretHighlight.setY(PLAYER_PART_BASE_Y.beret - 3);
       this.playerWing
         .setY(PLAYER_PART_BASE_Y.wing)
         .setAngle(0)
         .setFillStyle(this.appearanceStyle.wingColor, 0.88);
+      this.playerWingHighlight
+        .setY(PLAYER_PART_BASE_Y.wing - 5)
+        .setAngle(0)
+        .setFillStyle(this.shadeColor(this.appearanceStyle.wingColor, 0.2), 0.62);
       this.playerShadow
         .setPosition(0, PLAYER_PART_BASE_Y.shadow)
         .setAlpha(0.28)
@@ -2382,22 +3145,28 @@ export class BootScene extends Phaser.Scene {
       velocity: this.movementVelocity,
     });
     const lift = cues.bodyLift;
+    const wingColor = this.isHopFlapping()
+      ? this.appearanceStyle.wingHopColor
+      : this.appearanceStyle.wingColor;
 
     this.player.setScale(this.getFacingScaleX(depthScale), depthScale);
+    this.playerTail.setY(PLAYER_PART_BASE_Y.body + lift * 0.8 + 4);
     this.playerBody.setY(PLAYER_PART_BASE_Y.body + lift);
+    this.playerBodyHighlight.setY(PLAYER_PART_BASE_Y.body + lift - 10);
     this.playerHead.setY(PLAYER_PART_BASE_Y.head + lift * 0.55);
+    this.playerHeadHighlight.setY(PLAYER_PART_BASE_Y.head + lift * 0.55 - 9);
     this.playerBeak.setY(PLAYER_PART_BASE_Y.beak + lift * 0.55);
     this.playerEye.setY(PLAYER_PART_BASE_Y.eye + lift * 0.55);
     this.playerBeret.setY(PLAYER_PART_BASE_Y.beret + lift * 0.55);
+    this.playerBeretHighlight.setY(PLAYER_PART_BASE_Y.beret + lift * 0.55 - 3);
     this.playerWing
       .setY(PLAYER_PART_BASE_Y.wing + lift * 0.35)
       .setAngle(cues.wingAngle)
-      .setFillStyle(
-        this.isHopFlapping()
-          ? this.appearanceStyle.wingHopColor
-          : this.appearanceStyle.wingColor,
-        0.88,
-      );
+      .setFillStyle(wingColor, 0.88);
+    this.playerWingHighlight
+      .setY(PLAYER_PART_BASE_Y.wing + lift * 0.35 - 5)
+      .setAngle(cues.wingAngle)
+      .setFillStyle(this.shadeColor(wingColor, 0.2), 0.62);
     this.playerShadow
       .setPosition(cues.shadowOffsetX, cues.shadowOffsetY)
       .setAlpha(cues.shadowAlpha)

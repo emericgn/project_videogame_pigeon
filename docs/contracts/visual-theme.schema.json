@@ -3,7 +3,21 @@
   "$id": "https://contracts.paris-pigeon.local/visual-theme.schema.json",
   "title": "Paris Pigeon Visual Theme Contract",
   "type": "object",
-  "required": ["schemaVersion", "kind", "id", "version", "displayName", "assetRoot", "sprites"],
+  "required": [
+    "schemaVersion",
+    "kind",
+    "id",
+    "version",
+    "displayName",
+    "assetRoot",
+    "supportedContentPackIds",
+    "palette",
+    "uiSkin",
+    "sprites",
+    "scene",
+    "player",
+    "pixelArt"
+  ],
   "properties": {
     "schemaVersion": {
       "$ref": "common.schema.json#/$defs/schemaVersion"
@@ -34,13 +48,7 @@
       "uniqueItems": true
     },
     "palette": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "common.schema.json#/$defs/resourceId"
-      },
-      "additionalProperties": {
-        "$ref": "common.schema.json#/$defs/hexColor"
-      }
+      "$ref": "#/$defs/colorTokenMap"
     },
     "uiSkin": {
       "$ref": "#/$defs/uiSkin"
@@ -76,17 +84,51 @@
         "$ref": "#/$defs/visualEffect"
       }
     },
+    "scene": {
+      "$ref": "#/$defs/scenePrimitiveColors"
+    },
+    "player": {
+      "$ref": "#/$defs/playerPrimitiveColors"
+    },
+    "pixelArt": {
+      "$ref": "#/$defs/pixelArtDirection"
+    },
     "extensions": {
       "$ref": "common.schema.json#/$defs/extensions"
     }
   },
   "additionalProperties": false,
   "$defs": {
+    "themeTokenId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z][A-Za-z0-9]*(?:[._/-][A-Za-z0-9]+)*$"
+    },
+    "colorTokenMap": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/themeTokenId"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/hexColor"
+      }
+    },
     "uiSkin": {
       "type": "object",
+      "required": [
+        "fontFamilies",
+        "colors",
+        "borderRadius",
+        "borderWidth",
+        "panelPadding",
+        "pixelCornerSize",
+        "shadowOffset"
+      ],
       "properties": {
         "fontFamilies": {
           "type": "object",
+          "required": ["body", "heading", "dialogue"],
           "properties": {
             "body": {
               "type": "string",
@@ -104,13 +146,7 @@
           "additionalProperties": false
         },
         "colors": {
-          "type": "object",
-          "propertyNames": {
-            "$ref": "common.schema.json#/$defs/resourceId"
-          },
-          "additionalProperties": {
-            "$ref": "common.schema.json#/$defs/hexColor"
-          }
+          "$ref": "#/$defs/colorTokenMap"
         },
         "spacingScale": {
           "type": "array",
@@ -123,14 +159,289 @@
           "type": "number",
           "minimum": 0
         },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "panelPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pixelCornerSize": {
+          "type": "number",
+          "minimum": 0
+        },
+        "shadowOffset": {
+          "$ref": "#/$defs/nonNegativeVector2"
+        },
         "iconSpriteIds": {
           "type": "object",
           "propertyNames": {
-            "$ref": "common.schema.json#/$defs/resourceId"
+            "$ref": "#/$defs/themeTokenId"
           },
           "additionalProperties": {
             "$ref": "common.schema.json#/$defs/resourceId"
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "nonNegativeVector2": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenePrimitiveColors": {
+      "type": "object",
+      "required": [
+        "backgroundColor",
+        "groundColor",
+        "streetColor",
+        "streetEdgeColor",
+        "grassColor",
+        "interactionRingColor"
+      ],
+      "properties": {
+        "backgroundColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "groundColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "streetColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "streetEdgeColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "grassColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "interactionRingColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "playerPrimitiveColors": {
+      "type": "object",
+      "required": [
+        "shadowColor",
+        "bodyColor",
+        "headColor",
+        "wingColor",
+        "wingHopColor",
+        "beakColor",
+        "eyeColor",
+        "legColor",
+        "beretColor"
+      ],
+      "properties": {
+        "shadowColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "bodyColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "headColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "wingColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "wingHopColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "beakColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "eyeColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "legColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "beretColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelArtDirection": {
+      "type": "object",
+      "required": ["pixelGrid", "outline", "shadow", "zones"],
+      "properties": {
+        "pixelGrid": {
+          "$ref": "#/$defs/pixelGrid"
+        },
+        "outline": {
+          "$ref": "#/$defs/pixelOutline"
+        },
+        "shadow": {
+          "$ref": "#/$defs/pixelShadow"
+        },
+        "zones": {
+          "$ref": "#/$defs/pixelArtZones"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelGrid": {
+      "type": "object",
+      "required": ["virtualPixelSize", "tileSize", "snapToGrid"],
+      "properties": {
+        "virtualPixelSize": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tileSize": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "snapToGrid": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelOutline": {
+      "type": "object",
+      "required": ["color", "highlightColor", "width", "interactiveWidth"],
+      "properties": {
+        "color": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "highlightColor": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "interactiveWidth": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelShadow": {
+      "type": "object",
+      "required": ["color", "alpha", "offsetX", "offsetY", "scale"],
+      "properties": {
+        "color": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "alpha": {
+          "$ref": "common.schema.json#/$defs/percentage"
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": 0
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelArtZones": {
+      "type": "object",
+      "required": ["city", "metro", "restaurant", "nature"],
+      "properties": {
+        "city": {
+          "$ref": "#/$defs/pixelArtZone"
+        },
+        "metro": {
+          "$ref": "#/$defs/pixelArtZone"
+        },
+        "restaurant": {
+          "$ref": "#/$defs/pixelArtZone"
+        },
+        "nature": {
+          "$ref": "#/$defs/pixelArtZone"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelArtZone": {
+      "type": "object",
+      "required": ["palette", "detail"],
+      "properties": {
+        "palette": {
+          "$ref": "#/$defs/pixelArtZonePalette"
+        },
+        "detail": {
+          "$ref": "#/$defs/pixelArtZoneDetail"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelArtZonePalette": {
+      "type": "object",
+      "required": ["background", "ground", "midtone", "shadow", "highlight", "accent"],
+      "properties": {
+        "background": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "ground": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "midtone": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "shadow": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "highlight": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "accent": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pixelArtZoneDetail": {
+      "type": "object",
+      "required": [
+        "backgroundLayerCount",
+        "propDensity",
+        "textureDensity",
+        "atmosphericDepth",
+        "foregroundContrast"
+      ],
+      "properties": {
+        "backgroundLayerCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "propDensity": {
+          "$ref": "common.schema.json#/$defs/percentage"
+        },
+        "textureDensity": {
+          "$ref": "common.schema.json#/$defs/percentage"
+        },
+        "atmosphericDepth": {
+          "$ref": "common.schema.json#/$defs/percentage"
+        },
+        "foregroundContrast": {
+          "$ref": "common.schema.json#/$defs/percentage"
         }
       },
       "additionalProperties": false
@@ -235,13 +546,7 @@
           "uniqueItems": true
         },
         "paletteOverrides": {
-          "type": "object",
-          "propertyNames": {
-            "$ref": "common.schema.json#/$defs/resourceId"
-          },
-          "additionalProperties": {
-            "$ref": "common.schema.json#/$defs/hexColor"
-          }
+          "$ref": "#/$defs/colorTokenMap"
         },
         "defaultTileSetId": {
           "$ref": "common.schema.json#/$defs/resourceId"
