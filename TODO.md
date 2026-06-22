@@ -47,6 +47,22 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] Add audio polish: main theme, zone ambience, interaction sounds, and
   quest stingers.
 - [x] Add settings: controls, volume, subtitles, language, and reduced motion.
+- [ ] Define a premium pixel-art visual direction for the 2.5D Paris zones,
+  inspired by top-tier adventure game presentation without copying protected
+  assets, layouts, names, or trademarked style.
+- [ ] Replace prototype visuals with cohesive pixel-art visual theme assets for
+  streets, metro, restaurants, cafe terrasses, nature, crowds, props, and quest
+  landmarks.
+- [ ] Improve visual depth with layered scenery, pixel-consistent lighting,
+  richer palettes, readable shadows, parallax, atmospheric detail, and clear
+  foreground/background separation.
+- [ ] Add expressive pixel-art animation polish for the pigeon, NPCs, crowds,
+  equipment, props, object interactions, and quest feedback moments.
+- [ ] Bring HUD, dialogue, quest markers, map, inventory, and pause UI into the
+  same pixel-art skin while keeping text legible and controls readable.
+- [ ] Create an art review checklist covering charm, readability, animation
+  feel, modular visual-theme boundaries, asset originality, and performance
+  budget impact.
 
 ## P4 Production
 
