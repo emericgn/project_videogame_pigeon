@@ -36,6 +36,13 @@ export interface ParisPigeonDebugState {
   objective?: string;
   uiPanel?: 'questLog' | 'inventory' | 'map' | 'pause' | null;
   playerPosition?: DebugPosition;
+  playerVisual?: {
+    renderer: 'primitive' | 'sprite';
+    assetId?: string;
+    sourcePath?: string;
+    textureKey?: string;
+    approvedForCommercialUse?: boolean;
+  };
   activePrompt?: {
     targetId: string;
     text: string;

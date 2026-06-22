@@ -1,9 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import {
-  CRUMB_COURIER_QUEST_ID,
-  CRUMB_COURIER_REWARD_ID,
-} from '../../src/content/firstPlayableIds';
-import { SAVE_STORAGE_KEY } from '../../src/runtime/saveState';
 
 type QuestState =
   | 'not_started'
@@ -66,6 +61,9 @@ interface SavedQuestState {
 
 const DEBUG_STATE_KEY = '__PARIS_PIGEON_DEBUG__';
 const FRESH_SAVE_SENTINEL = '__PARIS_PIGEON_E2E_SAVE_CLEARED__';
+const CRUMB_COURIER_QUEST_ID = 'crumb_courier';
+const CRUMB_COURIER_REWARD_ID = 'reward_tiny_beret';
+const SAVE_STORAGE_KEY = 'paris-pigeon-adventure:save';
 const MOVEMENT_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const QUEST_STATES: QuestState[] = [
   'not_started',
