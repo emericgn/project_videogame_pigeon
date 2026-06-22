@@ -8,6 +8,8 @@ other workstreams.
 
 - `specs/` - feature, gameplay, content, and data-contract specs.
 - `adr/` - Architecture Decision Records for durable technical decisions.
+- `content-authoring-guide.md` - authoring workflow for stories, quests, zones,
+  themes, audio, equipment, and localization-ready text.
 - `asset-policy.md` - asset sourcing, licensing, attribution, and review rules.
 - `contributing.md` - branch, validation, and PR workflow.
 

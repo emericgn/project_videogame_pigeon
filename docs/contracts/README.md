@@ -5,6 +5,9 @@ are engine-neutral JSON contracts: the runtime may choose any renderer or asset
 pipeline, but content, themes, player appearance, equipment, and saves must use
 stable IDs and validate before being loaded.
 
+For agent-facing authoring workflow, examples, validation expectations, and PR
+checklists, see [`../content-authoring-guide.md`](../content-authoring-guide.md).
+
 ## Files
 
 - `common.schema.json`: shared IDs, versions, localized text, asset paths, colors,
