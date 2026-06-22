@@ -32,7 +32,7 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] Load replaceable visual theme packs from manifests.
 - [x] Load music, ambience, and sound effects through audio theme mappings.
 - [x] Add player appearance customization: body, feathers, accessory slots.
-- [ ] Add equipment inventory with wearable and usable item types.
+- [x] Add equipment inventory with wearable and usable item types.
 - [ ] Add content validation tests for malformed packs and missing assets.
 
 ## P3 Game Feel

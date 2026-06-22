@@ -8,11 +8,18 @@ import {
   defaultAppearanceCatalog,
   appearanceOptionIds,
 } from '../player/defaultAppearanceCatalog';
+import { defaultEquipmentCatalog } from '../player/defaultEquipmentCatalog';
 import {
   normalizeAppearanceForCatalog,
   resolveAppearanceRenderStyle,
   type AppearanceRenderStyle,
 } from '../player/appearance';
+import {
+  equipInventoryItem,
+  grantInventoryItem,
+  normalizeEquipmentLoadout,
+  normalizeInventoryForCatalog,
+} from '../player/equipment';
 import {
   CRUMB_COURIER_REWARD_ID,
   advanceCrumbCourier,
@@ -41,6 +48,7 @@ import type {
   AppearanceState,
   EquipmentLoadoutState,
   FacingDirection,
+  InventoryState,
   Vector3State,
 } from '../runtime/saveState';
 import { defaultVisualTheme } from '../themes/defaultVisualTheme';
@@ -89,6 +97,7 @@ export class BootScene extends Phaser.Scene {
   private blockers: Phaser.Geom.Rectangle[] = [];
   private activeInteractable: StreetInteractable | undefined;
   private appearance!: AppearanceState;
+  private inventory!: InventoryState;
   private equipment!: EquipmentLoadoutState;
   private facing: FacingDirection = firstPlayableContent.playerStart.facing;
   private hopFlapUntil = 0;
@@ -106,7 +115,15 @@ export class BootScene extends Phaser.Scene {
     const snapshot = loadFirstPlayableSnapshot();
 
     this.questState = snapshot.questState;
-    this.equipment = snapshot.equipment;
+    this.inventory = normalizeInventoryForCatalog(
+      defaultEquipmentCatalog,
+      snapshot.inventory,
+    );
+    this.equipment = normalizeEquipmentLoadout(
+      defaultEquipmentCatalog,
+      this.inventory,
+      snapshot.equipment,
+    );
     this.appearance = this.normalizeSceneAppearance(
       snapshot.appearance,
       this.equipment,
@@ -628,7 +645,12 @@ export class BootScene extends Phaser.Scene {
       this.questState = advanceCrumbCourier(this.questState, 'return_tag');
       this.appearance = this.unlockBeretAppearance(this.appearance);
       this.appearanceStyle = this.resolveAppearanceStyle();
-      this.equipment = this.equipBeret(this.equipment);
+      this.inventory = grantInventoryItem(
+        defaultEquipmentCatalog,
+        this.inventory,
+        CRUMB_COURIER_REWARD_ID,
+      );
+      this.equipment = this.equipBeret(this.inventory, this.equipment);
       this.showDialogue(firstPlayableContent.dialogue.cafeComplete);
       this.audioThemeRuntime.dispatchEvent(audioEventIds.crumbCourierCompleted);
       this.persistSnapshot();
@@ -729,6 +751,7 @@ export class BootScene extends Phaser.Scene {
     return saveFirstPlayableSnapshot({
       appearance: this.appearance,
       equipment: this.equipment,
+      inventory: this.inventory,
       position: this.getCurrentPosition(),
       questState: this.questState,
     });
@@ -823,14 +846,16 @@ export class BootScene extends Phaser.Scene {
     );
   }
 
-  private equipBeret(equipment: EquipmentLoadoutState): EquipmentLoadoutState {
-    return {
-      ...equipment,
-      slotItems: {
-        ...equipment.slotItems,
-        head: [CRUMB_COURIER_REWARD_ID],
-      },
-    };
+  private equipBeret(
+    inventory: InventoryState,
+    equipment: EquipmentLoadoutState,
+  ): EquipmentLoadoutState {
+    return equipInventoryItem(
+      defaultEquipmentCatalog,
+      inventory,
+      equipment,
+      CRUMB_COURIER_REWARD_ID,
+    ).loadout;
   }
 
   private isCompleted(): boolean {

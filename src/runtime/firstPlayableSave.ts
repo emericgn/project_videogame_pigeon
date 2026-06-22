@@ -3,6 +3,7 @@ import {
   type AppearanceState,
   type EquipmentLoadoutState,
   type GameSaveStorage,
+  type InventoryState,
   type Vector3State,
   clearGameSave,
   getCrumbCourierQuestState,
@@ -15,6 +16,7 @@ export interface FirstPlayableSnapshot {
   readonly position: Vector3State;
   readonly questState: CrumbCourierRuntimeState;
   readonly appearance: AppearanceState;
+  readonly inventory: InventoryState;
   readonly equipment: EquipmentLoadoutState;
 }
 
@@ -27,6 +29,7 @@ export function loadFirstPlayableSnapshot(
     position: save.player.position,
     questState: getCrumbCourierQuestState(save),
     appearance: save.player.appearance,
+    inventory: save.player.inventory,
     equipment: save.player.equipment,
   };
 }
@@ -43,6 +46,7 @@ export function saveFirstPlayableSnapshot(
         ...currentSave.player,
         position: snapshot.position,
         appearance: snapshot.appearance,
+        inventory: snapshot.inventory,
         equipment: snapshot.equipment,
       },
     },
@@ -54,6 +58,7 @@ export function saveFirstPlayableSnapshot(
     position: normalizedSave.player.position,
     questState: getCrumbCourierQuestState(normalizedSave),
     appearance: normalizedSave.player.appearance,
+    inventory: normalizedSave.player.inventory,
     equipment: normalizedSave.player.equipment,
   };
 }
