@@ -115,3 +115,47 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
   through the new terrace quest.
 - [ ] P5.13 Coordinate with active graphical branches before changing visual theme
   assets, final sprites, broad zone art, or pixel-art quest markers.
+
+## P6 Pixel-Art Asset Workflow
+
+- [x] P6.1 Accept ADR `0009` for the pixel-art asset workflow: define the raw
+  source, processed asset, atlas, license manifest, and attribution boundaries
+  that future art work must follow.
+- [x] P6.2 Create the asset folder skeleton and license records:
+  `assets/source/`, typed `assets/processed/` folders, `assets/atlases/`,
+  `assets/licenses/asset_manifest.json`, and `assets/licenses/ATTRIBUTION.md`.
+- [x] P6.3 Document the project art direction in `docs/ART_DIRECTION.md`,
+  covering 2.5D pixel-art staging, zone palettes, layering, animation, UI,
+  readability, performance, and forbidden visual directions.
+- [x] P6.4 Document the active legal, style, and naming rules in
+  `docs/PIXEL_ART_RULES.md` so agents can review asset provenance, commercial
+  use, pixel-grid consistency, manifests, attribution, and stable IDs.
+- [x] P6.5 Document the operational asset pipeline in
+  `docs/ASSET_PIPELINE.md`: source priority, repository layout, import,
+  generation, processing, sprite-sheet, atlas, validation, runtime import, and
+  placeholder replacement workflows.
+- [x] P6.6 Add the vertical-slice art backlog in `docs/ASSET_TODO.md`, with
+  priorities, current statuses, target sizes, and notes for player, enemy,
+  VFX, puzzle, environment, and UI assets.
+- [x] P6.7 Add initial Node-based asset maintenance helpers under
+  `scripts/assets/` for validating processed assets and generating manifest
+  placeholder entries without adding new dependency risk.
+- [x] P6.8 Add the atlas build placeholder script in
+  `scripts/assets/build_asset_atlas.js`: detect Phaser/Vite, prepare
+  `assets/atlases/`, explain the planned atlas workflow, and create a TODO
+  artifact without mutating processed assets.
+- [x] P6.9 Update `TODO.md` and `AGENTS.md` so the roadmap and agent workflow
+  expose the P6 asset workflow, always rules, source priority, and avoid list.
+- [x] P6.10 Scan existing asset usage and document integration notes: confirm
+  current gameplay uses procedural Phaser drawing, list generated/processed
+  files, and identify that no raster asset is currently approved or wired.
+- [x] P6.11 Create a small generated-original starter draft set for player,
+  slime, VFX, UI icons, and puzzle objects; store raw source sheets under
+  `assets/source/generated` and exact-size processed PNGs under typed
+  `assets/processed` folders.
+- [x] P6.12 Populate `assets/licenses/asset_manifest.json` for every processed
+  draft asset without overwriting metadata or marking unclear/unreviewed assets
+  as commercially approved.
+- [ ] P6.13 Future: wire only approved processed assets into visual-theme
+  manifests and verify them in browser/mobile gameplay views without loading
+  from `assets/source/` or relying on unclear-license placeholders.

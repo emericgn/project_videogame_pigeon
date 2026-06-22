@@ -146,3 +146,50 @@ Do not delete old ADRs. If a decision changes, supersede it with a new ADR.
   be tracked before production work.
 - Accessibility matters: readable UI, remappable controls, subtitles for story
   beats, and reduced-motion options should be planned into systems early.
+
+## Pixel-Art Asset Rules
+
+When working on art assets, always:
+
+1. Read `docs/ART_DIRECTION.md`.
+2. Read `docs/PIXEL_ART_RULES.md`.
+3. Read `docs/ASSET_PIPELINE.md`.
+4. Prefer existing approved project assets.
+5. Use external assets only if license and commercial-use permission are
+   verified.
+6. Generate original assets only when needed.
+7. Never use ripped, copyrighted, trademarked, fan-art, or unclear-license
+   assets.
+8. Never copy the exact style of a specific existing game, franchise, or living
+   artist.
+9. Store raw assets in `assets/source`.
+10. Store game-ready assets in `assets/processed`.
+11. Record every asset in `assets/licenses/asset_manifest.json`.
+12. Update `assets/licenses/ATTRIBUTION.md` when attribution is required.
+13. Validate assets before wiring them into gameplay.
+14. Do not use any asset in gameplay unless `approved_for_commercial_use` is
+    `true`.
+15. Keep assets readable on mobile screens.
+16. Preserve pixel-art quality with nearest-neighbor scaling.
+17. Keep combat sprites and puzzle objects visually clear.
+
+Preferred asset priority list:
+
+1. Existing approved project assets
+2. CC0 or public-domain assets
+3. Paid commercial-use assets
+4. CC-BY assets with proper attribution
+5. Generated original assets
+6. Placeholder programmer art
+
+Avoid list:
+
+- non-commercial licenses
+- no-derivatives licenses
+- share-alike art
+- GPL art
+- unclear licenses
+- ripped sprites
+- fan art
+- recognizable copyrighted characters
+- direct imitation of specific commercial games
