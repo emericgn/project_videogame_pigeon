@@ -25,8 +25,27 @@ before choosing the stack, build tooling, or runtime architecture.
 
 ## Development
 
-No project stack has been selected yet. After ADR `0001`, add the package
-manager, dev server, build, lint, typecheck, test, and CI workflow docs here.
+The project stack is npm, Vite, TypeScript, Phaser 3, Vitest, ESLint, and
+Playwright. The stack decision is tracked in ADR `0002`
+(`docs/adr/0002-*.md`).
 
-Until tooling exists, validate documentation changes by inspecting the files
-that changed and checking `git diff`.
+Install dependencies with:
+
+```sh
+npm install
+```
+
+Common commands:
+
+```sh
+npm run dev
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+```
+
+GitHub Actions runs `npm ci`, typecheck, lint, unit tests, and build on pull
+requests and pushes to `main`. Playwright is configured for future browser
+smoke tests, but those tests are not part of CI until a playable loop exists.

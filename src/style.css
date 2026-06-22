@@ -1,0 +1,41 @@
+:root {
+  background: #152033;
+  color: #fff8e8;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+}
+
+#app {
+  display: grid;
+  place-items: center;
+}
+
+#game {
+  height: 100%;
+  width: 100%;
+}
+
+#game canvas {
+  display: block;
+}
+
+noscript {
+  position: fixed;
+  inset: auto 1rem 1rem 1rem;
+  color: #fff8e8;
+  text-align: center;
+}
