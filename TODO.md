@@ -60,7 +60,7 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
   equipment, props, object interactions, and quest feedback moments.
 - [ ] Bring HUD, dialogue, quest markers, map, inventory, and pause UI into the
   same pixel-art skin while keeping text legible and controls readable.
-- [ ] Create an art review checklist covering charm, readability, animation
+- [x] Create an art review checklist covering charm, readability, animation
   feel, modular visual-theme boundaries, asset originality, and performance
   budget impact.
 

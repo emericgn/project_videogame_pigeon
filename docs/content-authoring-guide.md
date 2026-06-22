@@ -152,6 +152,53 @@ Author visual themes as replaceable manifests:
   restaurant, or nature without forcing content packs to know implementation
   details.
 
+### Pixel-Art 2.5D Theme Guidance
+
+Premium pixel-art themes should describe visual qualities, not named reference
+games. Future agents may study successful 2.5D adventure presentation for
+readability, pacing, staging, and polish, but docs, prompts, PR notes, and asset
+briefs should not name reference games as the target style. Do not copy
+protected assets, layouts, character silhouettes, UI compositions, logos,
+trademarks, or a recognizable trademark presentation.
+
+Keep pixel-art theme work inside the visual-theme contract. Sprites, tiles,
+animation sets, palettes, UI skin tokens, effects, and zone variants belong in
+the theme manifest and assets; story, quest, audio, equipment, and runtime code
+should reference theme IDs instead of importing or hard-coding art decisions.
+If a visual idea requires new contract fields, document the contract change
+before multiple agents depend on it.
+
+Keep browser performance visible while upgrading art. Record any expected asset
+size, request-count, load-time, or frame-rate impact in the PR notes. Prefer
+small atlases, compressed web-friendly files, reused palettes, and limited
+animation frame counts when they preserve charm and readability.
+
+### Premium Pixel-Art Art Review Checklist
+
+- Charm: the theme feels funny, pigeon-scale, Paris-specific, and cohesive
+  across streets, metro, restaurants, cafe terrasses, nature, crowds, props, and
+  quest landmarks.
+- Readability: silhouettes, interaction targets, exits, hazards, collectibles,
+  quest markers, foregrounds, and backgrounds remain easy to parse at the game
+  viewport.
+- Animation feel: idle, walk, fly-hop, NPC, crowd, prop, equipment, interaction,
+  and quest-feedback animations have clear timing, weight, loops, and readable
+  anticipation without bloating the asset budget.
+- Modular theme boundaries: art, palettes, animation definitions, UI skin
+  tokens, effects, and zone variants stay in the visual theme; content packs and
+  runtime code reference stable IDs only.
+- Originality and IP safety: the art does not copy named games, protected
+  assets, protected layouts, logos, trademarks, recognizable characters, or a
+  trademarked style presentation.
+- Asset provenance: every added or changed asset has source, creator, license,
+  attribution, modification notes, and generated-asset metadata where relevant.
+- Accessibility and text readability: HUD, dialogue, quest log, map, inventory,
+  pause, and settings skins keep contrast, text size, focus states, subtitles,
+  keyboard-only play, and reduced-motion settings readable.
+- Performance budget impact: new visuals document asset size, request count,
+  load-time risk, frame-rate risk, and any mitigation needed to stay inside the
+  accepted production budgets.
+
 For visual review, run the relevant validation command and capture a browser
 screenshot when the change affects what players see.
 
