@@ -1,4 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import {
+  CRUMB_COURIER_QUEST_ID,
+  CRUMB_COURIER_REWARD_ID,
+} from '../../src/content/firstPlayableIds';
+import { SAVE_STORAGE_KEY } from '../../src/runtime/saveState';
 
 type QuestState =
   | 'not_started'
@@ -31,7 +36,36 @@ interface E2eState {
   completed?: boolean;
 }
 
+interface SavedGameState {
+  kind?: string;
+  player?: {
+    zoneId?: string;
+    position?: {
+      x: number;
+      y: number;
+      z?: number;
+    };
+    inventory?: {
+      items?: Array<{
+        itemId?: string;
+        quantity?: number;
+      }>;
+    };
+    equipment?: {
+      slotItems?: Record<string, readonly string[]>;
+    };
+  };
+  quests?: SavedQuestState[];
+}
+
+interface SavedQuestState {
+  questId?: string;
+  status?: string;
+  variables?: Record<string, unknown>;
+}
+
 const DEBUG_STATE_KEY = '__PARIS_PIGEON_DEBUG__';
+const FRESH_SAVE_SENTINEL = '__PARIS_PIGEON_E2E_SAVE_CLEARED__';
 const MOVEMENT_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const QUEST_STATES: QuestState[] = [
   'not_started',
@@ -39,18 +73,23 @@ const QUEST_STATES: QuestState[] = [
   'tag_collected',
   'completed',
 ];
+const QUEST_SAVE_STATUS_BY_RUNTIME_STATE = {
+  not_started: 'available',
+  accepted: 'active',
+  tag_collected: 'active',
+  completed: 'completed',
+} as const satisfies Record<QuestState, string>;
 
 test('loads the game without browser errors', async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto('/?e2e=1');
+  const state = await gotoFreshE2ePage(page);
 
   const canvas = page.locator('#game canvas');
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveJSProperty('width', 960);
   await expect(canvas).toHaveJSProperty('height', 540);
 
-  const state = await waitForE2eState(page);
   expect(state.scene).toBeTruthy();
   expect(state.questId).toBe('crumb_courier');
   expect(QUEST_STATES).toContain(state.questState);
@@ -64,8 +103,7 @@ test('opens readable quest, inventory, map, and pause UI panels', async ({
 }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto('/?e2e=1');
-  await waitForE2eState(page);
+  await gotoFreshE2ePage(page);
   await focusGameCanvas(page);
 
   await expectUiPanel(page, null);
@@ -84,48 +122,45 @@ test('opens readable quest, inventory, map, and pause UI panels', async ({
   expect(browserErrors).toEqual([]);
 });
 
-test('completes Crumb Courier with keyboard-only controls when loop hooks exist', async ({
+test('starts, saves, reloads, and completes Crumb Courier with keyboard controls', async ({
   page,
 }) => {
   const browserErrors = collectBrowserErrors(page);
 
-  await page.goto('/?e2e=1');
-  const state = await waitForE2eState(page);
-  const canDrivePlayableLoop =
-    Boolean(state.playerPosition) &&
-    Boolean(
-      state.interactables?.some(
-        (interactable) =>
-          interactable.enabled !== false &&
-          interactable.id === 'npc_cafe_owner',
-      ),
-    ) &&
-    Boolean(
-      state.interactables?.some(
-        (interactable) =>
-          interactable.enabled !== false &&
-          interactable.id === 'item_chalk_tag',
-      ),
-    );
+  await gotoFreshE2ePage(page);
+  await focusGameCanvas(page);
+  await waitForQuestState(page, 'not_started');
 
-  test.skip(
-    !canDrivePlayableLoop,
-    'Playable scene does not yet expose player and interactable debug state.',
+  await interactWithTarget(page, 'npc_cafe_owner', 'accepted');
+  const acceptedSave = await waitForSavedQuestState(page, 'accepted');
+  expectSaveMatchesQuestState(acceptedSave, 'accepted');
+
+  await page.reload();
+  const reloadedAcceptedState = await waitForQuestState(page, 'accepted');
+  expectPositionNear(
+    reloadedAcceptedState.playerPosition,
+    acceptedSave.player?.position,
   );
-
-  if (state.questState === 'not_started') {
-    await interactWithTarget(page, 'npc_cafe_owner', 'accepted');
-  }
+  await focusGameCanvas(page);
 
   await interactWithTarget(page, 'item_chalk_tag', 'tag_collected');
-  await interactWithTarget(page, 'npc_cafe_owner', 'completed');
+  const tagCollectedSave = await waitForSavedQuestState(page, 'tag_collected');
+  expectSaveMatchesQuestState(tagCollectedSave, 'tag_collected');
 
-  await expect
-    .poll(async () => (await readE2eState(page))?.completed, {
-      message: 'expected the first playable win state to be reached',
-      timeout: 5_000,
-    })
-    .toBe(true);
+  await interactWithTarget(page, 'npc_cafe_owner', 'completed');
+  const completedSave = await waitForSavedQuestState(page, 'completed');
+  expectSaveMatchesQuestState(completedSave, 'completed');
+  expect(getSavedInventoryQuantity(completedSave, CRUMB_COURIER_REWARD_ID)).toBe(
+    1,
+  );
+
+  await page.reload();
+  const reloadedCompletedState = await waitForQuestState(page, 'completed');
+  expect(reloadedCompletedState.completed).toBe(true);
+  expectSaveMatchesQuestState(
+    await waitForSavedQuestState(page, 'completed'),
+    'completed',
+  );
   expect(browserErrors).toEqual([]);
 });
 
@@ -144,6 +179,26 @@ function collectBrowserErrors(page: Page): string[] {
   return browserErrors;
 }
 
+async function gotoFreshE2ePage(page: Page): Promise<E2eState> {
+  await page.addInitScript(
+    ({ saveKey, sentinelKey }) => {
+      if (window.sessionStorage.getItem(sentinelKey) === '1') {
+        return;
+      }
+
+      window.localStorage.removeItem(saveKey);
+      window.sessionStorage.setItem(sentinelKey, '1');
+    },
+    {
+      saveKey: SAVE_STORAGE_KEY,
+      sentinelKey: FRESH_SAVE_SENTINEL,
+    },
+  );
+  await page.goto('/?e2e=1');
+
+  return waitForE2eState(page);
+}
+
 async function waitForE2eState(page: Page): Promise<E2eState> {
   await expect
     .poll(async () => Boolean((await readE2eState(page))?.scene), {
@@ -160,12 +215,123 @@ async function waitForE2eState(page: Page): Promise<E2eState> {
   return state;
 }
 
+async function waitForQuestState(
+  page: Page,
+  expectedState: QuestState,
+): Promise<E2eState> {
+  await expect
+    .poll(async () => (await readE2eState(page))?.questState, {
+      message: `expected Crumb Courier to be ${expectedState}`,
+      timeout: 5_000,
+    })
+    .toBe(expectedState);
+
+  return waitForE2eState(page);
+}
+
 async function readE2eState(page: Page): Promise<E2eState | undefined> {
   return page.evaluate((stateKey) => {
     return (window as unknown as Record<string, E2eState | undefined>)[
       stateKey
     ];
   }, DEBUG_STATE_KEY);
+}
+
+async function waitForSavedQuestState(
+  page: Page,
+  expectedState: QuestState,
+): Promise<SavedGameState> {
+  await expect
+    .poll(async () => getSavedQuestRuntimeState(await readSavedGameState(page)), {
+      message: `expected the persisted Crumb Courier state to be ${expectedState}`,
+      timeout: 5_000,
+    })
+    .toBe(expectedState);
+
+  const savedGameState = await readSavedGameState(page);
+  if (!savedGameState) {
+    throw new Error('Expected Crumb Courier save data in localStorage.');
+  }
+
+  return savedGameState;
+}
+
+async function readSavedGameState(
+  page: Page,
+): Promise<SavedGameState | undefined> {
+  return page.evaluate((saveKey) => {
+    const serializedSave = window.localStorage.getItem(saveKey);
+
+    return serializedSave
+      ? (JSON.parse(serializedSave) as SavedGameState)
+      : undefined;
+  }, SAVE_STORAGE_KEY);
+}
+
+function expectSaveMatchesQuestState(
+  save: SavedGameState,
+  expectedState: QuestState,
+): void {
+  const quest = getSavedCrumbCourierQuest(save);
+
+  expect(save.kind).toBe('save-file');
+  expect(quest?.status).toBe(
+    QUEST_SAVE_STATUS_BY_RUNTIME_STATE[expectedState],
+  );
+  expect(getSavedQuestRuntimeState(save)).toBe(expectedState);
+}
+
+function getSavedQuestRuntimeState(
+  save: SavedGameState | undefined,
+): QuestState | undefined {
+  const runtimeState =
+    getSavedCrumbCourierQuest(save)?.variables?.runtime_status;
+
+  return isQuestState(runtimeState) ? runtimeState : undefined;
+}
+
+function getSavedCrumbCourierQuest(
+  save: SavedGameState | undefined,
+): SavedQuestState | undefined {
+  return save?.quests?.find(
+    (quest) => quest.questId === CRUMB_COURIER_QUEST_ID,
+  );
+}
+
+function isQuestState(value: unknown): value is QuestState {
+  return QUEST_STATES.includes(value as QuestState);
+}
+
+function expectPositionNear(
+  actual:
+    | {
+        x: number;
+        y: number;
+      }
+    | undefined,
+  expected:
+    | {
+        x: number;
+        y: number;
+      }
+    | undefined,
+): void {
+  if (!actual || !expected) {
+    throw new Error('Expected debug and saved player positions.');
+  }
+
+  expect(Math.abs(actual.x - expected.x)).toBeLessThanOrEqual(3);
+  expect(Math.abs(actual.y - expected.y)).toBeLessThanOrEqual(3);
+}
+
+function getSavedInventoryQuantity(
+  save: SavedGameState,
+  itemId: string,
+): number {
+  return (
+    save.player?.inventory?.items?.find((item) => item.itemId === itemId)
+      ?.quantity ?? 0
+  );
 }
 
 async function expectUiPanel(page: Page, panel: UiPanel): Promise<void> {
@@ -188,12 +354,7 @@ async function interactWithTarget(
 ): Promise<void> {
   await moveWithinInteractionRange(page, targetId);
   await page.keyboard.press('E');
-  await expect
-    .poll(async () => (await readE2eState(page))?.questState, {
-      message: `expected interaction with ${targetId} to advance Crumb Courier`,
-      timeout: 5_000,
-    })
-    .toBe(expectedState);
+  await waitForQuestState(page, expectedState);
 }
 
 async function moveWithinInteractionRange(
