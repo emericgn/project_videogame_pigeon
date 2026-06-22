@@ -16,7 +16,8 @@ describe('audio theme mappings', () => {
     const theme = loadAudioTheme(defaultAudioThemeManifest);
 
     expect(theme.id).toBe(DEFAULT_AUDIO_THEME_ID);
-    expect(theme.buses.get('music')?.defaultVolume).toBe(0.7);
+    expect(theme.buses.get('music')?.defaultVolume).toBe(0.68);
+    expect(theme.cues.get('music_main_theme')?.tags).toContain('main-theme');
     expect(theme.cues.get('stinger_quest_complete')?.kind).toBe('stinger');
   });
 
@@ -28,10 +29,84 @@ describe('audio theme mappings', () => {
     const resolved = runtime.dispatchEvent(audioEventIds.zoneEnterRueDesMiettes);
 
     expect(resolved.map((event) => event.cue.id)).toEqual([
-      'music_rue_des_miettes',
-      'ambience_cafe_terrace',
+      'music_main_theme',
+      'ambience_rue_des_miettes',
     ]);
+    expect(resolved.map((event) => event.playbackIntent)).toEqual([
+      'ensure-loop',
+      'ensure-loop',
+    ]);
+    expect(runtime.getCaptionsForEvent(audioEventIds.zoneEnterRueDesMiettes)).toEqual(
+      [
+        'Main theme with jaunty accordion, brushed snare, and tiny heroic energy',
+        'Rue des Miettes ambience with terrace chatter, cups, scooters, and distant traffic',
+      ],
+    );
     expect(runtime.getDispatchedEvents()).toHaveLength(2);
+    expect(runtime.getState().activeLoops.map((loop) => loop.cueId)).toEqual([
+      'music_main_theme',
+      'ambience_rue_des_miettes',
+    ]);
+  });
+
+  it('resolves interaction sounds and quest stingers without loop state', () => {
+    const runtime = createAudioThemeRuntime(
+      loadAudioTheme(defaultAudioThemeManifest),
+    );
+
+    const resolved = runtime.dispatchEvent(audioEventIds.chalkTagCollected);
+
+    expect(resolved.map((event) => event.cue.id)).toEqual([
+      'sfx_chalk_pickup',
+      'stinger_quest_progress',
+    ]);
+    expect(resolved.map((event) => event.playbackIntent)).toEqual([
+      'play-once',
+      'play-once',
+    ]);
+    expect(resolved.map((event) => event.caption)).toEqual([
+      'Dry chalk tap as the pigeon grabs the tag',
+      'Short progress flourish for finding the objective',
+    ]);
+    expect(runtime.getState().activeLoops).toEqual([]);
+  });
+
+  it('applies master, bus, cue, and mute state to effective volume', () => {
+    const runtime = createAudioThemeRuntime(
+      loadAudioTheme(defaultAudioThemeManifest),
+      {
+        busVolumes: { music: 0.4 },
+        masterVolume: 0.5,
+      },
+    );
+
+    const music = runtime.resolveCueForEvent(
+      audioEventIds.zoneEnterRueDesMiettes,
+    );
+
+    expect(music?.effectiveVolume).toBeCloseTo(0.5 * 0.4 * 0.72);
+    expect(music?.muted).toBe(false);
+
+    runtime.dispatchEvent(audioEventIds.zoneEnterRueDesMiettes);
+    runtime.setMuted(true);
+
+    expect(
+      runtime.resolveCueForEvent(audioEventIds.zoneEnterRueDesMiettes)
+        ?.effectiveVolume,
+    ).toBe(0);
+    expect(
+      runtime
+        .getState()
+        .activeLoops.find((loop) => loop.cueId === 'music_main_theme')
+        ?.effectiveVolume,
+    ).toBe(0);
+
+    runtime.setMuted(false);
+    expect(runtime.setMasterVolume(2).masterVolume).toBe(1);
+    expect(runtime.setBusVolume('music', -0.5).busVolumes.music).toBe(0);
+    expect(() => runtime.setBusVolume('missing', 0.5)).toThrow(
+      "Unknown audio bus 'missing'.",
+    );
   });
 
   it('validates the committed default audio theme manifest', () => {
@@ -48,22 +123,27 @@ describe('audio theme mappings', () => {
         {
           ...defaultAudioThemeManifest.cues[0],
           busId: 'missing_bus',
+          fadeIn: -1,
           sources: [{ path: '../outside.ogg' }],
         },
       ],
       eventMappings: [
         {
-          eventId: audioEventIds.crumbCourierCompleted,
+          eventId: 'Invalid Event',
           cueId: 'missing_cue',
+          priority: -1,
         },
       ],
     } satisfies AudioThemeManifest;
 
     expect(validateAudioThemeManifest(malformed).errors).toEqual(
       expect.arrayContaining([
-        "Audio cue 'music_rue_des_miettes' references missing bus 'missing_bus'.",
-        "Audio cue 'music_rue_des_miettes' has an unsafe source path.",
-        "Audio event 'quest.crumb_courier.completed' references missing cue 'missing_cue'.",
+        "Audio cue 'music_main_theme' references missing bus 'missing_bus'.",
+        "Audio cue 'music_main_theme' fade in must be 0 or greater.",
+        "Audio cue 'music_main_theme' has an unsafe source path.",
+        "Audio event id 'Invalid Event' is not a valid resource id.",
+        "Audio event 'Invalid Event' references missing cue 'missing_cue'.",
+        "Audio event 'Invalid Event' priority must be 0 or greater.",
       ]),
     );
     expect(() => loadAudioTheme(malformed)).toThrow(
