@@ -29,7 +29,7 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 ## P2 Modular Systems
 
 - [x] Load story and quest content from data, not engine code.
-- [ ] Load replaceable visual theme packs from manifests.
+- [x] Load replaceable visual theme packs from manifests.
 - [ ] Load music, ambience, and sound effects through audio theme mappings.
 - [ ] Add player appearance customization: body, feathers, accessory slots.
 - [ ] Add equipment inventory with wearable and usable item types.

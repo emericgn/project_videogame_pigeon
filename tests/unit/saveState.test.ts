@@ -20,6 +20,7 @@ import {
   serializeGameSave,
   withCrumbCourierQuestState,
 } from '../../src/runtime/saveState';
+import { DEFAULT_VISUAL_THEME_ID } from '../../src/themes/defaultVisualTheme';
 
 describe('game save state', () => {
   it('serializes and parses the contract-shaped first playable save', () => {
@@ -36,7 +37,7 @@ describe('game save state', () => {
       content: {
         contentPackId: 'first_playable',
         contentPackVersion: '0.1.0',
-        visualThemeId: 'placeholder_city',
+        visualThemeId: DEFAULT_VISUAL_THEME_ID,
         visualThemeVersion: '0.1.0',
         audioThemeId: 'placeholder_audio',
         audioThemeVersion: '0.1.0',
