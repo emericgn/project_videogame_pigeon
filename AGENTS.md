@@ -19,8 +19,15 @@ assets, layouts, names, or trademarked presentation.
 - Work from a spec, issue, TODO item, or explicit user instruction.
 - For every implemented change, create a fresh task branch before editing unless
   already on a dedicated branch for that exact change.
-- Deliver implemented changes through a pull request for review and merge. Do
-  not commit directly to `main` or merge without explicit user approval.
+- For every implemented change, deliver the work through a pull request and
+  merge that pull request to `main` before considering the task complete.
+- This PR-and-merge requirement applies to new chats and subagents. Subagents
+  may make scoped edits, but the coordinating agent must integrate the work,
+  create or update the PR, and merge it to `main`.
+- Do not commit directly to `main`. If a PR cannot be created or merged because
+  of conflicts, failed checks, permissions, or missing user approval for a
+  required external action, report the blocker and leave the branch/PR clearly
+  identified.
 - Keep branches and PRs small: one feature, fix, or decision per PR.
 - Prefer additive, typed, data-driven changes over hard-coded game content.
 - Keep unrelated refactors out of feature PRs.

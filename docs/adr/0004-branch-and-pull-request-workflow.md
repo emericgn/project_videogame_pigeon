@@ -20,9 +20,15 @@ branch.
 Every implemented change must start on a fresh task branch before editing,
 unless the agent is already on a dedicated branch for that exact change.
 
-Implemented changes must be delivered through a pull request for review and
-merge. Agents must not commit directly to `main` or merge their own work without
-explicit user approval.
+Implemented changes must be delivered through a pull request and merged to
+`main` before the task is considered complete. This applies to new chats and
+subagents: subagents may make scoped edits, but the coordinating agent must
+integrate the work, create or update the PR, and merge it to `main`.
+
+Agents must not commit directly to `main`. If a pull request cannot be created
+or merged because of conflicts, failed checks, permissions, or missing user
+approval for a required external action, the agent must report the blocker and
+leave the branch or pull request clearly identified.
 
 Branches and pull requests should stay small: one feature, fix, or decision per
 PR. Agents must identify pre-existing unrelated workspace changes and avoid
