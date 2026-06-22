@@ -17,6 +17,10 @@ assets, layouts, names, or trademarked presentation.
 
 - Read `TODO.md` and accepted ADRs before starting.
 - Work from a spec, issue, TODO item, or explicit user instruction.
+- For every implemented change, create a fresh task branch before editing unless
+  already on a dedicated branch for that exact change.
+- Deliver implemented changes through a pull request for review and merge. Do
+  not commit directly to `main` or merge without explicit user approval.
 - Keep branches and PRs small: one feature, fix, or decision per PR.
 - Prefer additive, typed, data-driven changes over hard-coded game content.
 - Keep unrelated refactors out of feature PRs.
