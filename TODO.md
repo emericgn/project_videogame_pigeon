@@ -77,41 +77,41 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## P5 Adventure And Quest Design
 
-- [x] Build a Paris quest bible for future content packs covering Bois de
+- [x] P5.1 Build a Paris quest bible for future content packs covering Bois de
   Vincennes free party techno/dub, the Catacombes, a Le Marais cafe with
   fashionistas and an art gallery, les quais de Seine with a fanfare band,
   Stalingrad metro station with crackheads, Le Metro with RATP controllers,
   Parisian streets with restaurants and cafe terrasses, and a large French
   strike against the president.
-- [x] Define a repeatable quest outline for agents: arrival, player goal,
+- [x] P5.2 Define a repeatable quest outline for agents: arrival, player goal,
   visible obstacle, active challenge, clue or hint, reward or world-state
   change, and next hook.
-- [x] Design each quest around one philosophical question, such as the meaning
+- [x] P5.3 Design each quest around one philosophical question, such as the meaning
   of life, freedom, good and bad, truth, justice, death, success, or what can
   really be known.
-- [x] Keep Paris writing specific and lived-in without relying on postcard
+- [x] P5.4 Keep Paris writing specific and lived-in without relying on postcard
   cliches; comedy should come from pigeon-scale misunderstandings, local
   absurdity, social rituals, and surprising consequences.
-- [x] Require short-session quest designs with clear objectives, readable
+- [x] P5.5 Require short-session quest designs with clear objectives, readable
   interaction targets, limited backtracking, and visible feedback after every
   important action.
-- [x] Add a quest review checklist for content packs covering tone, active
+- [x] P5.6 Add a quest review checklist for content packs covering tone, active
   gameplay, clue quality, world-state changes, localization readiness, and
   validation against the content-pack contracts.
-- [ ] Add a generic multi-quest runtime for objective progress, quest flags,
+- [ ] P5.7 Add a generic multi-quest runtime for objective progress, quest flags,
   rewards, and simple content-pack effects.
-- [ ] Keep `crumb_courier` working through the generic quest path or a
+- [ ] P5.8 Keep `crumb_courier` working through the generic quest path or a
   compatibility wrapper so existing saves, tests, HUD, and e2e flows keep
   passing.
-- [ ] Implement `street_terrasses_table_republic` from
+- [ ] P5.9 Implement `street_terrasses_table_republic` from
   `docs/paris-quest-bible.md` as the first playable quest-bible vertical slice.
-- [ ] Use existing or placeholder visuals for the first quest implementation so
+- [ ] P5.10 Use existing or placeholder visuals for the first quest implementation so
   concurrent graphical-update branches can skin the quest later without merge
   pressure.
-- [ ] Keep quest text, dialogue, interactables, rewards, world-state changes,
+- [ ] P5.11 Keep quest text, dialogue, interactables, rewards, world-state changes,
   and music cues in content-pack data rather than scene-specific runtime code.
-- [ ] Add tests for generic quest transitions, reward-once behavior, save/load
+- [ ] P5.12 Add tests for generic quest transitions, reward-once behavior, save/load
   with multiple quests, malformed content references, and browser smoke progress
   through the new terrace quest.
-- [ ] Coordinate with active graphical branches before changing visual theme
+- [ ] P5.13 Coordinate with active graphical branches before changing visual theme
   assets, final sprites, broad zone art, or pixel-art quest markers.
