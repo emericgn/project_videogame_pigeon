@@ -13,6 +13,7 @@ import {
 } from './saveState';
 
 export interface FirstPlayableSnapshot {
+  readonly zoneId: string;
   readonly position: Vector3State;
   readonly questState: CrumbCourierRuntimeState;
   readonly appearance: AppearanceState;
@@ -26,6 +27,7 @@ export function loadFirstPlayableSnapshot(
   const save = loadGameSave(storage);
 
   return {
+    zoneId: save.player.zoneId,
     position: save.player.position,
     questState: getCrumbCourierQuestState(save),
     appearance: save.player.appearance,
@@ -39,15 +41,35 @@ export function saveFirstPlayableSnapshot(
   storage?: GameSaveStorage,
 ): FirstPlayableSnapshot {
   const currentSave = loadGameSave(storage);
+  const visitedZoneIds = Array.from(
+    new Set([...currentSave.world.visitedZoneIds, snapshot.zoneId]),
+  );
+  const existingZoneStates = currentSave.world.zoneStates ?? [];
   const updatedSave = withCrumbCourierQuestState(
     {
       ...currentSave,
       player: {
         ...currentSave.player,
+        zoneId: snapshot.zoneId,
         position: snapshot.position,
         appearance: snapshot.appearance,
         inventory: snapshot.inventory,
         equipment: snapshot.equipment,
+      },
+      world: {
+        ...currentSave.world,
+        visitedZoneIds,
+        zoneStates: existingZoneStates.some(
+          (zoneState) => zoneState.zoneId === snapshot.zoneId,
+        )
+          ? existingZoneStates
+          : [
+              ...existingZoneStates,
+              {
+                zoneId: snapshot.zoneId,
+                collectedItemIds: [],
+              },
+            ],
       },
     },
     snapshot.questState,
@@ -55,6 +77,7 @@ export function saveFirstPlayableSnapshot(
   const normalizedSave = saveGameSave(updatedSave, storage);
 
   return {
+    zoneId: normalizedSave.player.zoneId,
     position: normalizedSave.player.position,
     questState: getCrumbCourierQuestState(normalizedSave),
     appearance: normalizedSave.player.appearance,

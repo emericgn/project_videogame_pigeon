@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   CRUMB_COURIER_QUEST_ID,
   FIRST_PLAYABLE_ZONE_ID,
+  METRO_ZONE_ID,
+  NATURE_ZONE_ID,
+  RESTAURANT_ZONE_ID,
 } from '../../src/content/firstPlayableIds';
 import {
   firstPlayableContent,
   firstPlayablePack,
+  getFirstPlayableZone,
   loadFirstPlayableContent,
+  resolveZoneExit,
   validateContentPack,
   type ContentPackData,
 } from '../../src/content/firstPlayableContent';
@@ -28,6 +33,12 @@ describe('first playable content pack', () => {
     expect(firstPlayableContent.objectives.completed).toBe(
       'First playable complete.',
     );
+    expect(firstPlayableContent.zones.map((zone) => zone.kind)).toEqual([
+      'city',
+      'metro',
+      'restaurant',
+      'nature',
+    ]);
   });
 
   it('validates the committed first playable pack', () => {
@@ -67,6 +78,48 @@ describe('first playable content pack', () => {
       'npc_terrace_critic',
       'npc_pigeon_elder',
     ]);
+  });
+
+  it('resolves data-defined exits between the four playable zone slices', () => {
+    const city = getFirstPlayableZone(
+      firstPlayableContent,
+      FIRST_PLAYABLE_ZONE_ID,
+    );
+
+    expect(city.exits.map((exit) => exit.targetZoneId)).toEqual([
+      METRO_ZONE_ID,
+      RESTAURANT_ZONE_ID,
+      NATURE_ZONE_ID,
+    ]);
+
+    expect(
+      resolveZoneExit(
+        firstPlayableContent,
+        FIRST_PLAYABLE_ZONE_ID,
+        'to_metro_platform',
+      ),
+    ).toMatchObject({
+      targetZone: {
+        id: METRO_ZONE_ID,
+        kind: 'metro',
+      },
+      targetSpawn: {
+        id: 'from_city',
+      },
+    });
+
+    for (const zoneId of [METRO_ZONE_ID, RESTAURANT_ZONE_ID, NATURE_ZONE_ID]) {
+      const [returnExit] = getFirstPlayableZone(firstPlayableContent, zoneId).exits;
+
+      expect(
+        resolveZoneExit(firstPlayableContent, zoneId, returnExit.id),
+      ).toMatchObject({
+        targetZone: {
+          id: FIRST_PLAYABLE_ZONE_ID,
+          kind: 'city',
+        },
+      });
+    }
   });
 
   it('rejects a malformed start zone before scene creation', () => {
@@ -154,6 +207,39 @@ describe('first playable content pack', () => {
 
     expect(validateContentPack(malformed).errors).toContain(
       "Interactable 'npc_kiosk_poet' references missing dialogue 'missing_kiosk_dialogue'.",
+    );
+  });
+
+  it('reports exits that target missing zones or spawns', () => {
+    const [city, metro, ...otherZones] = firstPlayablePack.zones;
+    const [metroExit, restaurantExit, natureExit] = city.exits;
+    const malformed = {
+      ...firstPlayablePack,
+      zones: [
+        {
+          ...city,
+          exits: [
+            {
+              ...metroExit,
+              targetZoneId: 'missing_zone',
+            },
+            {
+              ...restaurantExit,
+              targetSpawnPointId: 'missing_spawn',
+            },
+            natureExit,
+          ],
+        },
+        metro,
+        ...otherZones,
+      ],
+    } satisfies ContentPackData;
+
+    expect(validateContentPack(malformed).errors).toEqual(
+      expect.arrayContaining([
+        "Exit 'rue_des_miettes.to_metro_platform' references missing zone 'missing_zone'.",
+        "Exit 'rue_des_miettes.to_bistro' references missing spawn 'missing_spawn' in 'bistro_crumbs_interior'.",
+      ]),
     );
   });
 });

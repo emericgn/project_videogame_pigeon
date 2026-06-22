@@ -1,4 +1,5 @@
 import type { CrumbCourierQuestStatus } from '../game/questState';
+import type { ZoneKind } from '../content/firstPlayableContent';
 
 export interface DebugPosition {
   x: number;
@@ -12,8 +13,17 @@ export interface DebugInteractable extends DebugPosition {
   prompt?: string;
 }
 
+export interface DebugZoneExit extends DebugPosition {
+  id: string;
+  interactionRadius?: number;
+  prompt?: string;
+  targetZoneId: string;
+}
+
 export interface ParisPigeonDebugState {
   scene: string;
+  zoneId?: string;
+  zoneKind?: ZoneKind;
   questId?: string;
   questState?: CrumbCourierQuestStatus;
   objective?: string;
@@ -24,6 +34,7 @@ export interface ParisPigeonDebugState {
     text: string;
   } | null;
   interactables?: DebugInteractable[];
+  zoneExits?: DebugZoneExit[];
   completed?: boolean;
   settings?: {
     language: string;

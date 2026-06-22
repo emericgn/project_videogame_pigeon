@@ -11,6 +11,13 @@ export type InteractionKind = 'npc' | 'pickup' | 'flavor';
 export type QuestStatusStringMap = Partial<
   Record<CrumbCourierQuestStatus | 'default', string>
 >;
+export type ZoneKind =
+  | 'city'
+  | 'metro'
+  | 'restaurant'
+  | 'nature'
+  | 'interior'
+  | 'custom';
 
 export interface WorldPoint {
   readonly x: number;
@@ -39,6 +46,7 @@ export interface StreetInteractable {
   readonly id: string;
   readonly kind: InteractionKind;
   readonly name: string;
+  readonly zoneId: string;
   readonly position: WorldPoint;
   readonly radius: number;
   readonly promptByStatus?: QuestStatusStringMap;
@@ -136,15 +144,25 @@ export interface ContentPackSpawnPoint {
   readonly facing: FacingDirection;
 }
 
+export interface ContentPackZoneExit {
+  readonly id: string;
+  readonly label: string;
+  readonly position: WorldPoint;
+  readonly radius: number;
+  readonly targetZoneId: string;
+  readonly targetSpawnPointId: string;
+}
+
 export interface ContentPackZone {
   readonly id: string;
   readonly title: string;
-  readonly kind: 'city' | 'metro' | 'restaurant' | 'nature' | 'interior' | 'custom';
+  readonly kind: ZoneKind;
   readonly size: {
     readonly width: number;
     readonly height: number;
   };
   readonly spawnPoints: readonly ContentPackSpawnPoint[];
+  readonly exits: readonly ContentPackZoneExit[];
   readonly blockers: readonly RectSpec[];
   readonly decorativeRects: readonly RectSpec[];
 }
@@ -171,12 +189,10 @@ export interface ContentPackData {
 export interface FirstPlayableContent {
   readonly packId: string;
   readonly packVersion: string;
-  readonly zone: {
-    readonly id: string;
-    readonly displayName: string;
-    readonly width: number;
-    readonly height: number;
-  };
+  readonly startZoneId: string;
+  readonly startSpawnPointId: string;
+  readonly zone: FirstPlayableZone;
+  readonly zones: readonly FirstPlayableZone[];
   readonly playerStart: {
     readonly x: number;
     readonly y: number;
@@ -194,6 +210,24 @@ export interface FirstPlayableContent {
   readonly interactables: readonly StreetInteractable[];
   readonly dialogue: Readonly<Record<string, readonly DialogueLine[]>>;
   readonly storyArcs: readonly StoryArcDefinition[];
+}
+
+export interface FirstPlayableZone {
+  readonly id: string;
+  readonly displayName: string;
+  readonly kind: ZoneKind;
+  readonly width: number;
+  readonly height: number;
+  readonly spawnPoints: readonly ContentPackSpawnPoint[];
+  readonly exits: readonly ContentPackZoneExit[];
+  readonly blockers: readonly RectSpec[];
+  readonly decorativeRects: readonly RectSpec[];
+}
+
+export interface ZoneExitResolution {
+  readonly exit: ContentPackZoneExit;
+  readonly targetZone: FirstPlayableZone;
+  readonly targetSpawn: ContentPackSpawnPoint;
 }
 
 export interface ContentPackValidationResult {
@@ -239,6 +273,10 @@ export function validateContentPack(
     pack.interactables.map((interactable) => interactable.id),
   );
 
+  for (const zone of pack.zones) {
+    validateZone(zone, pack.zones, zoneIds, errors);
+  }
+
   if (!zoneIds.has(pack.start.zoneId)) {
     errors.push(`Start zone '${pack.start.zoneId}' does not exist.`);
   }
@@ -260,6 +298,16 @@ export function validateContentPack(
   }
 
   for (const interactable of pack.interactables) {
+    if (!zoneIds.has(interactable.zoneId)) {
+      errors.push(
+        `Interactable '${interactable.id}' references missing zone '${interactable.zoneId}'.`,
+      );
+    }
+
+    if (interactable.radius <= 0) {
+      errors.push(`Interactable '${interactable.id}' must have a positive radius.`);
+    }
+
     validateDialogueMapReferences(
       `Interactable '${interactable.id}'`,
       interactable.dialogueByStatus,
@@ -319,15 +367,15 @@ export function loadFirstPlayableContent(
   const quest = getCrumbCourierQuest(pack);
   const completionReward = quest.rewards[0];
 
+  const zones = pack.zones.map(toFirstPlayableZone);
+
   return {
     packId: pack.id,
     packVersion: pack.version,
-    zone: {
-      id: zone.id,
-      displayName: zone.title,
-      width: zone.size.width,
-      height: zone.size.height,
-    },
+    startZoneId: pack.start.zoneId,
+    startSpawnPointId: pack.start.spawnPointId,
+    zone: toFirstPlayableZone(zone),
+    zones,
     playerStart: {
       x: spawn.position.x,
       y: spawn.position.y,
@@ -351,6 +399,52 @@ export function loadFirstPlayableContent(
   };
 }
 
+export function getFirstPlayableZone(
+  content: FirstPlayableContent,
+  zoneId: string,
+): FirstPlayableZone {
+  return findRequired(
+    content.zones,
+    zoneId,
+    `Missing first playable zone '${zoneId}'.`,
+  );
+}
+
+export function getFirstPlayableSpawn(
+  zone: FirstPlayableZone,
+  spawnPointId: string,
+): ContentPackSpawnPoint {
+  return findRequired(
+    zone.spawnPoints,
+    spawnPointId,
+    `Missing spawn '${spawnPointId}' in '${zone.id}'.`,
+  );
+}
+
+export function resolveZoneExit(
+  content: FirstPlayableContent,
+  zoneId: string,
+  exitId: string,
+): ZoneExitResolution {
+  const zone = getFirstPlayableZone(content, zoneId);
+  const exit = findRequired(
+    zone.exits,
+    exitId,
+    `Missing exit '${exitId}' in '${zoneId}'.`,
+  );
+  const targetZone = getFirstPlayableZone(content, exit.targetZoneId);
+  const targetSpawn = getFirstPlayableSpawn(
+    targetZone,
+    exit.targetSpawnPointId,
+  );
+
+  return {
+    exit,
+    targetZone,
+    targetSpawn,
+  };
+}
+
 export function getCrumbCourierQuest(
   pack: ContentPackData,
 ): CrumbCourierQuestDefinition {
@@ -359,6 +453,58 @@ export function getCrumbCourierQuest(
     CRUMB_COURIER_QUEST_ID,
     `Missing required quest '${CRUMB_COURIER_QUEST_ID}'.`,
   );
+}
+
+function validateZone(
+  zone: ContentPackZone,
+  zones: readonly ContentPackZone[],
+  zoneIds: ReadonlySet<string>,
+  errors: string[],
+): void {
+  if (zone.size.width <= 0 || zone.size.height <= 0) {
+    errors.push(`Zone '${zone.id}' must have a positive size.`);
+  }
+
+  addDuplicateErrors(
+    errors,
+    `spawn id in zone '${zone.id}'`,
+    zone.spawnPoints.map((spawn) => spawn.id),
+  );
+  addDuplicateErrors(
+    errors,
+    `exit id in zone '${zone.id}'`,
+    zone.exits.map((exit) => exit.id),
+  );
+
+  for (const exit of zone.exits) {
+    if (exit.radius <= 0) {
+      errors.push(`Exit '${zone.id}.${exit.id}' must have a positive radius.`);
+    }
+
+    if (!zoneIds.has(exit.targetZoneId)) {
+      errors.push(
+        `Exit '${zone.id}.${exit.id}' references missing zone '${exit.targetZoneId}'.`,
+      );
+      continue;
+    }
+
+    const targetZone = zones.find(
+      (candidate) => candidate.id === exit.targetZoneId,
+    );
+    if (
+      targetZone &&
+      !targetZone.spawnPoints.some(
+        (spawn) => spawn.id === exit.targetSpawnPointId,
+      )
+    ) {
+      errors.push(
+        `Exit '${zone.id}.${exit.id}' references missing spawn '${exit.targetSpawnPointId}' in '${exit.targetZoneId}'.`,
+      );
+    }
+  }
+
+  validateRects(zone.id, 'blocker', zone.blockers, errors);
+  validateRects(zone.id, 'decorative rect', zone.decorativeRects, errors);
 }
 
 function validateCrumbCourierQuest(
@@ -528,6 +674,39 @@ function validateDialogueReferences(
       errors.push(`${label} references missing dialogue '${dialogueId}'.`);
     }
   }
+}
+
+function validateRects(
+  zoneId: string,
+  label: string,
+  rects: readonly RectSpec[],
+  errors: string[],
+): void {
+  addDuplicateErrors(
+    errors,
+    `${label} id in zone '${zoneId}'`,
+    rects.map((rect) => rect.id),
+  );
+
+  for (const rect of rects) {
+    if (rect.width <= 0 || rect.height <= 0) {
+      errors.push(`Zone '${zoneId}' ${label} '${rect.id}' must have a positive size.`);
+    }
+  }
+}
+
+function toFirstPlayableZone(zone: ContentPackZone): FirstPlayableZone {
+  return {
+    id: zone.id,
+    displayName: zone.title,
+    kind: zone.kind,
+    width: zone.size.width,
+    height: zone.size.height,
+    spawnPoints: zone.spawnPoints,
+    exits: zone.exits,
+    blockers: zone.blockers,
+    decorativeRects: zone.decorativeRects,
+  };
 }
 
 function addDuplicateErrors(
