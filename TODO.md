@@ -63,6 +63,9 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] P3.12 Create an art review checklist covering charm, readability, animation
   feel, modular visual-theme boundaries, asset originality, and performance
   budget impact.
+- [x] P3.13 Capture current pixel-art gameplay screenshots in
+  `docs/review/p3-graphics/` so the proposed graphics direction can be reviewed
+  across zones and core UI panels.
 
 ## P4 Production
 
