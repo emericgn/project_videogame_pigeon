@@ -27,6 +27,14 @@ export interface DebugFrameRateSample {
   windowMs: number;
 }
 
+export interface DebugQuestState {
+  questId: string;
+  status?: string;
+  objective?: string;
+  objectiveId?: string;
+  completed?: boolean;
+}
+
 export interface ParisPigeonDebugState {
   scene: string;
   zoneId?: string;
@@ -34,6 +42,7 @@ export interface ParisPigeonDebugState {
   questId?: string;
   questState?: CrumbCourierQuestStatus;
   objective?: string;
+  quests?: readonly DebugQuestState[];
   uiPanel?: 'questLog' | 'inventory' | 'map' | 'pause' | null;
   playerPosition?: DebugPosition;
   activePrompt?: {

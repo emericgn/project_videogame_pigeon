@@ -9,6 +9,13 @@ import {
   METRO_ZONE_ID,
   NATURE_ZONE_ID,
   RESTAURANT_ZONE_ID,
+  TERRACE_QUEST_ID,
+  TERRACE_REWARD_ID,
+  TERRACE_ROUTE_OPEN_FLAG_ID,
+  TERRACE_SCORE_ID,
+  TERRACE_STRIKE_STEWARD_ID,
+  TERRACE_TABLE_TWELVE_STAND_ID,
+  TERRACE_UMBRELLA_COVER_ID,
 } from '../firstPlayableIds';
 
 export const firstPlayablePack = {
@@ -21,7 +28,7 @@ export const firstPlayablePack = {
   start: {
     zoneId: FIRST_PLAYABLE_ZONE_ID,
     spawnPointId: FIRST_PLAYABLE_SPAWN_ID,
-    questIds: [CRUMB_COURIER_QUEST_ID],
+    questIds: [CRUMB_COURIER_QUEST_ID, TERRACE_QUEST_ID],
   },
   zones: [
     {
@@ -808,6 +815,102 @@ export const firstPlayablePack = {
       },
     },
     {
+      id: TERRACE_SCORE_ID,
+      kind: 'pickup',
+      name: 'Fanfare Stamped Score',
+      zoneId: FIRST_PLAYABLE_ZONE_ID,
+      position: { x: 872, y: 592 },
+      radius: 58,
+      promptByStatus: {
+        default: 'inspect stamped score',
+        locked: 'wait for courier permission',
+        available: 'pick up stamped score',
+        score_collected: 'check the official fanfare stamp',
+        table_routed: 'secure the score for delivery',
+        completed: 'admire the route stamp',
+      },
+      dialogueByStatus: {
+        default: 'terraceRouteLocked',
+        locked: 'terraceRouteLocked',
+        available: 'terraceScoreAvailable',
+        score_collected: 'terraceScoreCollected',
+        table_routed: 'terraceScoreReadyForSteward',
+        completed: 'terraceScoreCompleted',
+      },
+    },
+    {
+      id: TERRACE_TABLE_TWELVE_STAND_ID,
+      kind: 'flavor',
+      name: 'Chalkboard Table 12',
+      zoneId: FIRST_PLAYABLE_ZONE_ID,
+      position: { x: 952, y: 636 },
+      radius: 64,
+      promptByStatus: {
+        default: 'inspect table stand',
+        locked: 'read the impossible number',
+        available: 'study the empty table twelve',
+        score_collected: 'swap table twelve stand',
+        table_routed: 'inspect routed table twelve',
+        completed: 'salute table twelve',
+      },
+      dialogueByStatus: {
+        default: 'tableTwelveLocked',
+        locked: 'tableTwelveLocked',
+        available: 'tableTwelveBeforeScore',
+        score_collected: 'tableTwelveReroute',
+        table_routed: 'tableTwelveRouted',
+        completed: 'tableTwelveCompleted',
+      },
+    },
+    {
+      id: TERRACE_UMBRELLA_COVER_ID,
+      kind: 'flavor',
+      name: 'Umbrella Cover',
+      zoneId: FIRST_PLAYABLE_ZONE_ID,
+      position: { x: 1032, y: 566 },
+      radius: 64,
+      promptByStatus: {
+        default: 'inspect umbrella cover',
+        locked: 'wait under the closed umbrella',
+        available: 'measure the chair lane',
+        score_collected: 'open umbrella cover',
+        table_routed: 'hide the stamped score',
+        completed: 'admire the shade route',
+      },
+      dialogueByStatus: {
+        default: 'umbrellaTerraceLocked',
+        locked: 'umbrellaTerraceLocked',
+        available: 'umbrellaRouteAvailable',
+        score_collected: 'umbrellaCoverOpened',
+        table_routed: 'umbrellaRouteCovered',
+        completed: 'umbrellaRouteComplete',
+      },
+    },
+    {
+      id: TERRACE_STRIKE_STEWARD_ID,
+      kind: 'npc',
+      name: 'Samia Service',
+      zoneId: FIRST_PLAYABLE_ZONE_ID,
+      position: { x: 944, y: 724 },
+      radius: 84,
+      promptByStatus: {
+        default: 'find the neighborhood steward',
+        locked: 'ask about the blocked terrace route',
+        available: 'ask where to carry the score',
+        score_collected: 'ask about table twelve',
+        table_routed: 'deliver stamped score',
+        completed: 'review the support route',
+      },
+      dialogueByStatus: {
+        default: 'stewardTerraceLocked',
+        locked: 'stewardTerraceLocked',
+        available: 'stewardNeedsTableRoute',
+        score_collected: 'stewardWaitingForTable',
+        table_routed: 'stewardReadyForScore',
+        completed: 'stewardRouteComplete',
+      },
+    },
+    {
       id: 'npc_kiosk_poet',
       kind: 'npc',
       name: 'Gaston Papier',
@@ -1009,8 +1112,474 @@ export const firstPlayablePack = {
         },
       ],
     },
+    {
+      id: TERRACE_QUEST_ID,
+      kind: 'generic',
+      title: 'Table Republic',
+      premise:
+        'The fanfare has stamped a protest score, but inspectors and terrace etiquette have turned Rue des Miettes into a chair maze where only the nonexistent table twelve gets served first.',
+      prerequisiteQuestIds: [CRUMB_COURIER_QUEST_ID],
+      initialStatus: 'locked',
+      actors: {
+        stampedScore: TERRACE_SCORE_ID,
+        tableTwelveStand: TERRACE_TABLE_TWELVE_STAND_ID,
+        umbrellaCover: TERRACE_UMBRELLA_COVER_ID,
+        strikeSteward: TERRACE_STRIKE_STEWARD_ID,
+      },
+      statusObjectives: [
+        {
+          status: 'locked',
+          text:
+            'Complete Crumb Courier so the terrace route opens after lunch recognizes your credentials.',
+        },
+        {
+          status: 'available',
+          text:
+            'Carry the fanfare\'s stamped score through the terrace crowd.',
+        },
+        {
+          status: 'score_collected',
+          text:
+            'Use the table twelve clue to route service around the inspectors.',
+        },
+        {
+          status: 'table_routed',
+          text:
+            'Deliver the stamped score to the neighborhood strike steward.',
+        },
+        {
+          status: 'completed',
+          text:
+            'The terrasses support route is open toward Stalingrad.',
+        },
+      ],
+      objectives: [
+        {
+          id: 'collect_fanfare_stamped_score',
+          kind: 'collect',
+          text:
+            'Pick up the stamped fanfare score before the inspectors classify it as decorative noise.',
+          targetId: TERRACE_SCORE_ID,
+          initialStatus: 'inactive',
+          targetCount: 1,
+        },
+        {
+          id: 'route_table_twelve',
+          kind: 'interact',
+          text:
+            'Rotate the chalkboard for table twelve and open the umbrella cover so the empty table gets served first.',
+          targetId: TERRACE_TABLE_TWELVE_STAND_ID,
+          initialStatus: 'inactive',
+          targetCount: 2,
+        },
+        {
+          id: 'deliver_score_to_steward',
+          kind: 'deliver',
+          text:
+            'Bring the stamped score to Samia before the terrace choreography loses the beat.',
+          targetId: TERRACE_STRIKE_STEWARD_ID,
+          initialStatus: 'inactive',
+          targetCount: 1,
+        },
+      ],
+      transitions: [
+        {
+          id: 'unlock_after_crumb_courier',
+          eventType: 'unlock_terrace_route',
+          fromStatus: 'locked',
+          toStatus: 'available',
+          conditions: [
+            {
+              type: 'reward_granted',
+              questId: CRUMB_COURIER_QUEST_ID,
+              rewardId: CRUMB_COURIER_REWARD_ID,
+            },
+          ],
+          effects: [
+            {
+              type: 'set_objective_status',
+              objectiveId: 'collect_fanfare_stamped_score',
+              status: 'active',
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'start-quest',
+                id: TERRACE_QUEST_ID,
+                params: {
+                  sourceQuestId: CRUMB_COURIER_QUEST_ID,
+                },
+              },
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'play-cue',
+                id: 'cue_terrace_route_unlocked',
+              },
+            },
+          ],
+        },
+        {
+          id: 'collect_fanfare_stamped_score',
+          eventType: 'collect_score',
+          fromStatus: 'available',
+          toStatus: 'score_collected',
+          effects: [
+            {
+              type: 'advance_objective',
+              objectiveId: 'collect_fanfare_stamped_score',
+              amount: 1,
+              targetCount: 1,
+            },
+            {
+              type: 'set_objective_status',
+              objectiveId: 'route_table_twelve',
+              status: 'active',
+            },
+            {
+              type: 'set_quest_flag',
+              flagId: TERRACE_SCORE_ID,
+              value: true,
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'play-cue',
+                id: 'cue_fanfare_score_pickup',
+              },
+            },
+          ],
+        },
+        {
+          id: 'route_table_twelve',
+          eventType: 'route_table_twelve',
+          fromStatus: 'score_collected',
+          effects: [
+            {
+              type: 'advance_objective',
+              objectiveId: 'route_table_twelve',
+              amount: 1,
+              targetCount: 2,
+              completeWhenTargetReached: false,
+            },
+            {
+              type: 'set_quest_flag',
+              flagId: TERRACE_TABLE_TWELVE_STAND_ID,
+              value: true,
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'custom',
+                id: 'effect_table_twelve_service_lane',
+                params: {
+                  tableId: TERRACE_TABLE_TWELVE_STAND_ID,
+                },
+              },
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'play-cue',
+                id: 'cue_table_twelve_routed',
+              },
+            },
+          ],
+        },
+        {
+          id: 'open_umbrella_cover',
+          eventType: 'open_umbrella',
+          fromStatus: 'score_collected',
+          toStatus: 'table_routed',
+          conditions: [
+            {
+              type: 'objective_progress_at_least',
+              objectiveId: 'route_table_twelve',
+              count: 1,
+            },
+          ],
+          effects: [
+            {
+              type: 'advance_objective',
+              objectiveId: 'route_table_twelve',
+              amount: 1,
+              targetCount: 2,
+            },
+            {
+              type: 'set_objective_status',
+              objectiveId: 'deliver_score_to_steward',
+              status: 'active',
+            },
+            {
+              type: 'set_quest_flag',
+              flagId: TERRACE_UMBRELLA_COVER_ID,
+              value: true,
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'custom',
+                id: 'effect_umbrella_cover_service_lane',
+                params: {
+                  coverId: TERRACE_UMBRELLA_COVER_ID,
+                },
+              },
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'play-cue',
+                id: 'cue_umbrella_cover_opened',
+              },
+            },
+          ],
+        },
+        {
+          id: 'deliver_to_strike_steward',
+          eventType: 'deliver_score',
+          fromStatus: 'table_routed',
+          toStatus: 'completed',
+          effects: [
+            {
+              type: 'advance_objective',
+              objectiveId: 'deliver_score_to_steward',
+              amount: 1,
+              targetCount: 1,
+            },
+            {
+              type: 'grant_reward',
+              rewardId: TERRACE_REWARD_ID,
+              payload: {
+                worldFlagId: TERRACE_ROUTE_OPEN_FLAG_ID,
+                routeId: 'route_stalingrad_support',
+              },
+            },
+            {
+              type: 'set_runtime_flag',
+              flagId: TERRACE_ROUTE_OPEN_FLAG_ID,
+              value: true,
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'set-flag',
+                id: TERRACE_ROUTE_OPEN_FLAG_ID,
+                params: {
+                  scope: 'world',
+                  value: true,
+                },
+              },
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'play-cue',
+                id: 'cue_terrace_support_route_open',
+              },
+            },
+            {
+              type: 'emit_content_effect',
+              contentEffect: {
+                type: 'custom',
+                id: 'effect_terrace_support_choreography',
+                params: {
+                  diners: 'lawful_crumbs',
+                  servers: 'tray_blockade',
+                  nextRoute: 'stalingrad',
+                },
+              },
+            },
+          ],
+        },
+      ],
+      dialogue: {
+        locked: {
+          speakerId: TERRACE_STRIKE_STEWARD_ID,
+          lines: [
+            'Finish the cafe courier errand first. The terrace trusts hats more than speeches.',
+          ],
+        },
+        available: {
+          speakerId: TERRACE_SCORE_ID,
+          lines: [
+            'The fanfare stamp smells like brass, river wind, and urgent civic folding.',
+          ],
+        },
+        score_collected: {
+          speakerId: TERRACE_TABLE_TWELVE_STAND_ID,
+          lines: [
+            'Table twelve always gets served first, even when table twelve does not exist.',
+          ],
+        },
+        table_routed: {
+          speakerId: TERRACE_STRIKE_STEWARD_ID,
+          lines: [
+            'Good. The chairs are confused, the inspectors are boxed in, and the score has a corridor.',
+          ],
+        },
+        completed: {
+          speakerId: TERRACE_STRIKE_STEWARD_ID,
+          lines: [
+            'The terrasses are with you. Follow the support route toward Stalingrad and keep the stamp dry.',
+          ],
+        },
+      },
+      rewards: [
+        {
+          id: TERRACE_REWARD_ID,
+          kind: 'route',
+          name: 'Terrace Support Route',
+          effectIds: [TERRACE_ROUTE_OPEN_FLAG_ID],
+          params: {
+            worldFlagId: TERRACE_ROUTE_OPEN_FLAG_ID,
+            nextQuestId: 'stalingrad_crumb_constitution',
+          },
+        },
+      ],
+    },
   ],
   dialogue: {
+    terraceRouteLocked: [
+      {
+        speaker: 'Narrator',
+        text:
+          'The terrace route is still closed. Finish Crumb Courier so your tiny courier status opens the next lane.',
+      },
+    ],
+    terraceScoreAvailable: [
+      {
+        speaker: 'Fanfare Stamped Score',
+        text:
+          'The score carries a brass-band stamp, a Seine-side rhythm, and just enough paperwork to worry an inspector.',
+      },
+    ],
+    terraceScoreCollected: [
+      {
+        speaker: 'Narrator',
+        text:
+          'You tuck the stamped score under your wing. It flutters in strict administrative tempo.',
+      },
+    ],
+    terraceScoreReadyForSteward: [
+      {
+        speaker: 'Narrator',
+        text:
+          'The score is safe behind the umbrella lane. Samia can receive it now.',
+      },
+    ],
+    terraceScoreCompleted: [
+      {
+        speaker: 'Fanfare Stamped Score',
+        text:
+          'The stamp has done its work. The terraces now hum the route toward Stalingrad.',
+      },
+    ],
+    tableTwelveLocked: [
+      {
+        speaker: 'Chalkboard Table 12',
+        text:
+          'The chalkboard insists table twelve exists, which is bold because there are only eleven tables.',
+      },
+    ],
+    tableTwelveBeforeScore: [
+      {
+        speaker: 'Chalkboard Table 12',
+        text:
+          'A note says: table twelve always gets served first, even when table twelve does not exist.',
+      },
+    ],
+    tableTwelveReroute: [
+      {
+        speaker: 'Chalkboard Table 12',
+        text:
+          'You rotate the chalkboard. Every waiter suddenly respects the empty table with terrifying discipline.',
+      },
+    ],
+    tableTwelveRouted: [
+      {
+        speaker: 'Chalkboard Table 12',
+        text:
+          'Service now bends around table twelve, creating a narrow lane through the chairs.',
+      },
+    ],
+    tableTwelveCompleted: [
+      {
+        speaker: 'Chalkboard Table 12',
+        text:
+          'Table twelve remains empty, influential, and impossible to prosecute.',
+      },
+    ],
+    umbrellaTerraceLocked: [
+      {
+        speaker: 'Umbrella Cover',
+        text:
+          'The umbrella is folded tight while the terrace waits for a courier with credentials.',
+      },
+    ],
+    umbrellaRouteAvailable: [
+      {
+        speaker: 'Umbrella Cover',
+        text:
+          'The fabric could hide a small courier from a large clipboard.',
+      },
+    ],
+    umbrellaCoverOpened: [
+      {
+        speaker: 'Umbrella Cover',
+        text:
+          'You nudge the crank. Shade blooms over the score like a tiny public service.',
+      },
+    ],
+    umbrellaRouteCovered: [
+      {
+        speaker: 'Umbrella Cover',
+        text:
+          'The inspector can see chairs, menus, and bureaucracy. The score is not among them.',
+      },
+    ],
+    umbrellaRouteComplete: [
+      {
+        speaker: 'Umbrella Cover',
+        text:
+          'The umbrella stays open for the next courier, which is how infrastructure begins.',
+      },
+    ],
+    stewardTerraceLocked: [
+      {
+        speaker: 'Samia Service',
+        text:
+          'Finish the cafe errand first, petit courier. The terraces trust a proven delivery.',
+      },
+    ],
+    stewardNeedsTableRoute: [
+      {
+        speaker: 'Samia Service',
+        text:
+          'Bring the fanfare score through table twelve. Empty tables get served first when rules stop making sense.',
+      },
+    ],
+    stewardWaitingForTable: [
+      {
+        speaker: 'Samia Service',
+        text:
+          'Use the chalkboard and the umbrella. Justice is sometimes a shared table and very practical shade.',
+      },
+    ],
+    stewardReadyForScore: [
+      {
+        speaker: 'Samia Service',
+        text:
+          'Good. The chair lane is open. Deliver the stamped score before the trays lose courage.',
+      },
+    ],
+    stewardRouteComplete: [
+      {
+        speaker: 'Samia Service',
+        text:
+          'The terraces join in. Diners toss lawful crumbs, servers block clipboards, and the route toward Stalingrad opens.',
+      },
+    ],
     cafeIntro: [
       {
         speaker: 'Madame Brioche',

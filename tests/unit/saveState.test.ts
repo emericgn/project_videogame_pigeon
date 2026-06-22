@@ -15,6 +15,7 @@ import {
   type GameSaveStorage,
   type QuestSaveState,
   clearGameSave,
+  createCrumbCourierQuestSave,
   createDefaultGameSave,
   getCrumbCourierQuestState,
   loadGameSave,
@@ -24,6 +25,9 @@ import {
   withCrumbCourierQuestState,
 } from '../../src/runtime/saveState';
 import { DEFAULT_VISUAL_THEME_ID } from '../../src/themes/defaultVisualTheme';
+
+const TERRACE_QUEST_ID = 'street_terrasses_table_republic';
+const TERRACE_ROUTE_REWARD_ID = 'terrasse_route_to_stalingrad';
 
 describe('game save state', () => {
   it('serializes and parses the contract-shaped first playable save', () => {
@@ -243,7 +247,7 @@ describe('game save state', () => {
 
   it('preserves unrelated generic quest saves beside the Crumb Courier wrapper', () => {
     const terraceQuest: QuestSaveState = {
-      questId: 'street_terrasses_table_republic',
+      questId: TERRACE_QUEST_ID,
       status: 'active',
       objectives: [
         {
@@ -275,6 +279,152 @@ describe('game save state', () => {
       terraceQuest,
     );
     expect(getCrumbCourierQuestState(normalizedSave).status).toBe('accepted');
+  });
+
+  it('round-trips multiple quest saves while updating the Crumb Courier wrapper', () => {
+    const storage = createMemoryStorage();
+    const terraceQuest = createTerraceQuestSave();
+    const stalingradHookQuest: QuestSaveState = {
+      questId: 'stalingrad_crumb_constitution',
+      status: 'locked',
+      objectives: [],
+      variables: {
+        unlocked_by_reward_id: TERRACE_ROUTE_REWARD_ID,
+      },
+    };
+    const save = parseSaveWithQuests([
+      {
+        questId: CRUMB_COURIER_QUEST_ID,
+        status: 'active',
+        objectives: [
+          {
+            objectiveId: 'collect_chalk_tag',
+            status: 'active',
+          },
+        ],
+      },
+      terraceQuest,
+      stalingradHookQuest,
+    ]);
+
+    saveGameSave(save, storage);
+
+    const loadedSave = loadGameSave(storage);
+
+    expect(getCrumbCourierQuestState(loadedSave).status).toBe('accepted');
+    expect(getSavedQuest(loadedSave, TERRACE_QUEST_ID)).toEqual(terraceQuest);
+    expect(getSavedQuest(loadedSave, stalingradHookQuest.questId)).toEqual(
+      stalingradHookQuest,
+    );
+
+    const collected = advanceCrumbCourier(
+      getCrumbCourierQuestState(loadedSave),
+      'collect_tag',
+    );
+    const completed = advanceCrumbCourier(collected, 'return_tag');
+    const updatedSave = withCrumbCourierQuestState(loadedSave, completed);
+
+    saveGameSave(updatedSave, storage);
+
+    const reloadedUpdatedSave = loadGameSave(storage);
+
+    expect(getCrumbCourierQuestState(reloadedUpdatedSave).status).toBe(
+      'completed',
+    );
+    expect(getSavedQuest(reloadedUpdatedSave, TERRACE_QUEST_ID)).toEqual(
+      terraceQuest,
+    );
+    expect(
+      getSavedQuest(reloadedUpdatedSave, stalingradHookQuest.questId),
+    ).toEqual(stalingradHookQuest);
+  });
+
+  it('filters malformed content and terrace quest reference ids from saves', () => {
+    const parsed = parseGameSave(
+      JSON.stringify({
+        ...createDefaultGameSave(),
+        content: {
+          contentPackId: 'bad pack id',
+          contentPackVersion: 'soon',
+          visualThemeId: 'bad visual theme',
+          visualThemeVersion: 'tomorrow',
+          audioThemeId: 'bad audio theme',
+          audioThemeVersion: 'later',
+          equipmentCatalogIds: [
+            'first_playable_equipment',
+            'bad equipment catalog',
+          ],
+          appearanceCatalogIds: [
+            'first_playable_appearance',
+            'bad appearance catalog',
+          ],
+        },
+        quests: [
+          createCrumbCourierQuestSave(createInitialQuestState()),
+          {
+            questId: TERRACE_QUEST_ID,
+            status: 'active',
+            startedAt: 'not a date',
+            completedAt: '2026-06-22T12:00:00.000Z',
+            objectives: [
+              {
+                objectiveId: 'carry_fanfare_score',
+                status: 'completed',
+                currentCount: 1,
+              },
+              {
+                objectiveId: 'bad objective id',
+                status: 'active',
+                currentCount: 1,
+              },
+              {
+                objectiveId: 'deliver_score_to_strike_steward',
+                status: 'pending',
+              },
+            ],
+            variables: {
+              route_open: true,
+              missing_actor_id: 'npc_missing_steward',
+              'bad variable key': true,
+            },
+          },
+          {
+            questId: 'bad quest id',
+            status: 'active',
+            objectives: [],
+          },
+        ],
+      }),
+    );
+    const terraceQuest = getSavedQuest(parsed, TERRACE_QUEST_ID);
+
+    expect(parsed.content).toMatchObject({
+      contentPackId: 'first_playable',
+      contentPackVersion: '0.1.0',
+      equipmentCatalogIds: ['first_playable_equipment'],
+      appearanceCatalogIds: ['first_playable_appearance'],
+    });
+    expect(parsed.content.visualThemeId).toBeUndefined();
+    expect(parsed.content.visualThemeVersion).toBeUndefined();
+    expect(parsed.content.audioThemeId).toBeUndefined();
+    expect(parsed.content.audioThemeVersion).toBeUndefined();
+    expect(terraceQuest).toEqual({
+      questId: TERRACE_QUEST_ID,
+      status: 'active',
+      completedAt: '2026-06-22T12:00:00.000Z',
+      objectives: [
+        {
+          objectiveId: 'carry_fanfare_score',
+          status: 'completed',
+          currentCount: 1,
+        },
+      ],
+      variables: {
+        route_open: true,
+        missing_actor_id: 'npc_missing_steward',
+      },
+    });
+    expect(getSavedQuest(parsed, 'bad quest id')).toBeUndefined();
   });
 
   it('defaults missing or malformed saves deterministically', () => {
@@ -496,4 +646,33 @@ function getSavedQuest(
   questId: string,
 ): QuestSaveState | undefined {
   return save.quests.find((quest) => quest.questId === questId);
+}
+
+function createTerraceQuestSave(): QuestSaveState {
+  return {
+    questId: TERRACE_QUEST_ID,
+    status: 'active',
+    startedAt: '2026-06-22T12:00:00.000Z',
+    objectives: [
+      {
+        objectiveId: 'carry_fanfare_score',
+        status: 'completed',
+        currentCount: 1,
+      },
+      {
+        objectiveId: 'redirect_waiter_paths',
+        status: 'active',
+        currentCount: 1,
+      },
+      {
+        objectiveId: 'deliver_score_to_strike_steward',
+        status: 'inactive',
+      },
+    ],
+    variables: {
+      route_open: false,
+      current_table_id: 'table_12',
+      reward_id: TERRACE_ROUTE_REWARD_ID,
+    },
+  };
 }

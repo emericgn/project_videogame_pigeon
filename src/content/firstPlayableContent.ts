@@ -2,6 +2,7 @@ import {
   getCrumbCourierQuest,
   getFirstPlayableSpawn,
   getFirstPlayableZone,
+  getTerraceQuest,
   loadFirstPlayableContent,
   resolveZoneExit,
   validateContentPack,
@@ -11,6 +12,8 @@ import {
   type DialogueLine,
   type FacingDirection,
   type FirstPlayableContent,
+  type FirstPlayableTerraceQuestContent,
+  type GenericAuthoredQuestDefinition,
   type QuestStatusStringMap,
   type FirstPlayableZone,
   type RectSpec,
@@ -29,6 +32,8 @@ export type {
   DialogueLine,
   FacingDirection,
   FirstPlayableContent,
+  FirstPlayableTerraceQuestContent,
+  GenericAuthoredQuestDefinition,
   QuestStatusStringMap,
   FirstPlayableZone,
   RectSpec,
@@ -44,6 +49,7 @@ export const crumbCourierQuestContent = getCrumbCourierQuest(firstPlayablePack);
 
 export {
   firstPlayablePack,
+  getTerraceQuest,
   getFirstPlayableSpawn,
   getFirstPlayableZone,
   loadFirstPlayableContent,

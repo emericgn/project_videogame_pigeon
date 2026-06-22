@@ -106,14 +106,14 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] P5.8 Keep `crumb_courier` working through the generic quest path or a
   compatibility wrapper so existing saves, tests, HUD, and e2e flows keep
   passing.
-- [ ] P5.9 Implement `street_terrasses_table_republic` from
+- [x] P5.9 Implement `street_terrasses_table_republic` from
   `docs/paris-quest-bible.md` as the first playable quest-bible vertical slice.
-- [ ] P5.10 Use existing or placeholder visuals for the first quest implementation so
+- [x] P5.10 Use existing or placeholder visuals for the first quest implementation so
   concurrent graphical-update branches can skin the quest later without merge
   pressure.
-- [ ] P5.11 Keep quest text, dialogue, interactables, rewards, world-state changes,
+- [x] P5.11 Keep quest text, dialogue, interactables, rewards, world-state changes,
   and music cues in content-pack data rather than scene-specific runtime code.
-- [ ] P5.12 Add tests for generic quest transitions, reward-once behavior, save/load
+- [x] P5.12 Add tests for generic quest transitions, reward-once behavior, save/load
   with multiple quests, malformed content references, and browser smoke progress
   through the new terrace quest.
 - [ ] P5.13 Coordinate with active graphical branches before changing visual theme

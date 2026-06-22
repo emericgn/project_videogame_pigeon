@@ -5,6 +5,17 @@ import {
   createInitialQuestState,
   normalizeCrumbCourierQuestState,
 } from '../game/questState';
+import {
+  TERRACE_QUEST_ID,
+  TERRACE_ROUTE_OPEN_FLAG_ID,
+  TERRACE_TABLE_TWELVE_STAND_ID,
+  createInitialTerraceQuestState,
+  getTerraceRouteStepCount,
+  normalizeTerraceQuestState,
+  terraceObjectiveIds,
+  type TerraceQuestStatus,
+  type TerraceRuntimeState,
+} from '../game/terraceQuestState';
 import { DEFAULT_AUDIO_THEME_ID } from '../audio/defaultAudioTheme';
 import { DEFAULT_VISUAL_THEME_ID } from '../themes/defaultVisualTheme';
 
@@ -269,6 +280,34 @@ export function getCrumbCourierQuestState(
     : createInitialQuestState();
 }
 
+export function createTerraceQuestSave(
+  state: TerraceRuntimeState,
+): QuestSaveState {
+  const normalizedState = normalizeTerraceQuestState(state);
+
+  return {
+    questId: TERRACE_QUEST_ID,
+    status: toTerraceSaveQuestStatus(normalizedState.status),
+    objectives: createTerraceObjectives(normalizedState),
+    variables: {
+      runtime_status: normalizedState.status,
+      progress_item_ids: [...normalizedState.progressItems],
+      quest_flags: { ...normalizedState.flags },
+      reward_ids: normalizedState.rewards.map((reward) => reward.id),
+    },
+  };
+}
+
+export function getTerraceQuestState(save: GameSaveState): TerraceRuntimeState {
+  const quest = save.quests.find(
+    (questSave) => questSave.questId === TERRACE_QUEST_ID,
+  );
+
+  return quest
+    ? inferTerraceRuntimeState(quest as unknown as Record<string, unknown>)
+    : createInitialTerraceQuestState();
+}
+
 export function withCrumbCourierQuestState(
   save: GameSaveState,
   state: CrumbCourierRuntimeState,
@@ -281,6 +320,30 @@ export function withCrumbCourierQuestState(
   return normalizeGameSave({
     ...save,
     quests: [...otherQuests, questSave],
+  });
+}
+
+export function withTerraceQuestState(
+  save: GameSaveState,
+  state: TerraceRuntimeState,
+): GameSaveState {
+  const questSave = createTerraceQuestSave(state);
+  const otherQuests = save.quests.filter(
+    (quest) => quest.questId !== TERRACE_QUEST_ID,
+  );
+
+  return normalizeGameSave({
+    ...save,
+    quests: [...otherQuests, questSave],
+    world: {
+      ...save.world,
+      flags: {
+        ...save.world.flags,
+        ...(state.status === 'completed'
+          ? { [TERRACE_ROUTE_OPEN_FLAG_ID]: true }
+          : {}),
+      },
+    },
   });
 }
 
@@ -394,6 +457,51 @@ function createCrumbCourierObjectives(
   ];
 }
 
+function createTerraceObjectives(
+  state: TerraceRuntimeState,
+): readonly ObjectiveSaveState[] {
+  const routeStepCount = getTerraceRouteStepCount(state);
+
+  return [
+    createObjectiveState(
+      terraceObjectiveIds.collectScore,
+      state.status === 'available'
+        ? terraceObjectiveIds.collectScore
+        : state.status === 'locked'
+          ? 'inactive'
+          : 'completed',
+      getTerraceActiveObjectiveId(state),
+      state.status === 'score_collected' ||
+        state.status === 'table_routed' ||
+        state.status === 'completed'
+        ? 1
+        : 0,
+    ),
+    createObjectiveState(
+      terraceObjectiveIds.routeTableTwelve,
+      state.status === 'score_collected'
+        ? terraceObjectiveIds.routeTableTwelve
+        : state.status === 'table_routed' || state.status === 'completed'
+          ? 'completed'
+          : 'inactive',
+      getTerraceActiveObjectiveId(state),
+      state.status === 'table_routed' || state.status === 'completed'
+        ? 2
+        : routeStepCount,
+    ),
+    createObjectiveState(
+      terraceObjectiveIds.deliverToSteward,
+      state.status === 'table_routed'
+        ? terraceObjectiveIds.deliverToSteward
+        : state.status === 'completed'
+          ? 'completed'
+          : 'inactive',
+      getTerraceActiveObjectiveId(state),
+      state.status === 'completed' ? 1 : 0,
+    ),
+  ];
+}
+
 function createObjectiveState(
   objectiveId: string,
   candidate:
@@ -442,6 +550,22 @@ function toSaveQuestStatus(status: CrumbCourierQuestStatus): SaveQuestStatus {
   return 'active';
 }
 
+function toTerraceSaveQuestStatus(status: TerraceQuestStatus): SaveQuestStatus {
+  if (status === 'locked') {
+    return 'locked';
+  }
+
+  if (status === 'available') {
+    return 'available';
+  }
+
+  if (status === 'completed') {
+    return 'completed';
+  }
+
+  return 'active';
+}
+
 function normalizeQuests(value: unknown): readonly QuestSaveState[] {
   const rawQuests = Array.isArray(value)
     ? value
@@ -461,6 +585,24 @@ function normalizeQuests(value: unknown): readonly QuestSaveState[] {
   }
 
   return normalizedQuests;
+}
+
+function getTerraceActiveObjectiveId(
+  state: TerraceRuntimeState,
+): string | undefined {
+  if (state.status === 'available') {
+    return terraceObjectiveIds.collectScore;
+  }
+
+  if (state.status === 'score_collected') {
+    return terraceObjectiveIds.routeTableTwelve;
+  }
+
+  if (state.status === 'table_routed') {
+    return terraceObjectiveIds.deliverToSteward;
+  }
+
+  return undefined;
 }
 
 function normalizeQuest(value: unknown): QuestSaveState | undefined {
@@ -487,6 +629,98 @@ function normalizeQuest(value: unknown): QuestSaveState | undefined {
     objectives: normalizeObjectives(value.objectives),
     variables: normalizeOptionalVariableMap(value.variables),
   };
+}
+
+function inferTerraceRuntimeState(
+  value: Record<string, unknown>,
+): TerraceRuntimeState {
+  const variables = isRecord(value.variables) ? value.variables : {};
+
+  if (typeof variables.runtime_status === 'string') {
+    const normalizedState = normalizeTerraceQuestState({
+      id: TERRACE_QUEST_ID,
+      status: variables.runtime_status,
+      progressItems: variables.progress_item_ids,
+      flags: variables.quest_flags,
+      rewards: Array.isArray(variables.reward_ids)
+        ? variables.reward_ids.map((id) => ({
+            id,
+            sourceQuestId: TERRACE_QUEST_ID,
+          }))
+        : [],
+    });
+
+    if (normalizedState.status !== 'locked') {
+      return normalizedState;
+    }
+  }
+
+  const legacyState = normalizeTerraceQuestState(value);
+
+  if (legacyState.status !== 'locked') {
+    return legacyState;
+  }
+
+  return inferTerraceRuntimeStateFromObjectives(value);
+}
+
+function inferTerraceRuntimeStateFromObjectives(
+  value: Record<string, unknown>,
+): TerraceRuntimeState {
+  if (value.status === 'completed') {
+    return normalizeTerraceQuestState('completed');
+  }
+
+  if (value.status === 'available') {
+    return normalizeTerraceQuestState('available');
+  }
+
+  const objectives = Array.isArray(value.objectives) ? value.objectives : [];
+  const collectObjective = findObjective(
+    objectives,
+    terraceObjectiveIds.collectScore,
+  );
+  const routeObjective = findObjective(
+    objectives,
+    terraceObjectiveIds.routeTableTwelve,
+  );
+  const deliverObjective = findObjective(
+    objectives,
+    terraceObjectiveIds.deliverToSteward,
+  );
+
+  if (isRecord(deliverObjective) && deliverObjective.status === 'active') {
+    return normalizeTerraceQuestState('table_routed');
+  }
+
+  if (isRecord(routeObjective) && routeObjective.status === 'active') {
+    const currentCount = normalizeOptionalInteger(routeObjective.currentCount);
+
+    return normalizeTerraceQuestState({
+      id: TERRACE_QUEST_ID,
+      status: 'score_collected',
+      progressItems:
+        currentCount && currentCount > 0 ? [TERRACE_TABLE_TWELVE_STAND_ID] : [],
+    });
+  }
+
+  if (isRecord(collectObjective) && collectObjective.status === 'active') {
+    return normalizeTerraceQuestState('available');
+  }
+
+  return createInitialTerraceQuestState();
+}
+
+function findObjective(
+  objectives: readonly unknown[],
+  objectiveId: string,
+): Record<string, unknown> | undefined {
+  const objective = objectives.find(
+    (candidate) =>
+      isRecord(candidate) && candidate.objectiveId === objectiveId,
+  );
+
+  return isRecord(objective) ? objective : undefined;
 }
 
 function inferCrumbCourierRuntimeState(
