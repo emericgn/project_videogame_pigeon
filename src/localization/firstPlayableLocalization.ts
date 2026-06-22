@@ -374,7 +374,10 @@ function collectContentPackReferences(
       ),
     );
 
-    for (const objective of quest.objectives) {
+    const statusObjectives =
+      'statusObjectives' in quest ? quest.statusObjectives : quest.objectives;
+
+    for (const objective of statusObjectives) {
       references.push(
         storyRef(
           firstPlayableMessageIds.story.questObjective(

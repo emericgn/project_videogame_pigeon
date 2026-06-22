@@ -29,6 +29,20 @@ import {
   type CrumbCourierRuntimeState,
 } from '../game/questState';
 import {
+  TERRACE_QUEST_ID,
+  TERRACE_SCORE_ID,
+  TERRACE_STRIKE_STEWARD_ID,
+  TERRACE_TABLE_TWELVE_STAND_ID,
+  TERRACE_UMBRELLA_COVER_ID,
+  advanceTerraceQuest,
+  getTerraceActiveObjectiveId,
+  getTerraceObjectiveText,
+  isTerraceCompleted,
+  terraceQuest,
+  type TerraceQuestStatus,
+  type TerraceRuntimeState,
+} from '../game/terraceQuestState';
+import {
   firstPlayableContent,
   getFirstPlayableSpawn,
   getFirstPlayableZone,
@@ -177,6 +191,7 @@ export class BootScene extends Phaser.Scene {
   private playerBeretHighlight!: Phaser.GameObjects.Rectangle;
   private cameraTarget!: Phaser.GameObjects.Zone;
   private chalkTag: Phaser.GameObjects.Container | undefined;
+  private terraceScore: Phaser.GameObjects.Container | undefined;
   private dialogueTimer?: Phaser.Time.TimerEvent;
   private objectiveText!: Phaser.GameObjects.Text;
   private hudZoneText: Phaser.GameObjects.Text | undefined;
@@ -224,6 +239,7 @@ export class BootScene extends Phaser.Scene {
   private readonly frameDeltaSamples: number[] = [];
   private readonly pendingTapActions = new Set<PlayerInputAction>();
   private questState!: CrumbCourierRuntimeState;
+  private terraceQuestState!: TerraceRuntimeState;
   private visualState: PlayerVisualState = 'idle';
 
   constructor() {
@@ -235,6 +251,7 @@ export class BootScene extends Phaser.Scene {
     const snapshot = loadFirstPlayableSnapshot();
 
     this.questState = snapshot.questState;
+    this.terraceQuestState = this.unlockTerraceQuest(snapshot.terraceQuestState);
     this.inventory = normalizeInventoryForCatalog(
       defaultEquipmentCatalog,
       snapshot.inventory,
@@ -272,6 +289,7 @@ export class BootScene extends Phaser.Scene {
     this.dispatchZoneEnter(this.currentZone);
     this.updateQuestUi();
     this.updateChalkVisibility();
+    this.updateTerraceScoreVisibility();
     this.updateBeretVisibility();
     this.publishSceneDebugState();
 
@@ -300,7 +318,7 @@ export class BootScene extends Phaser.Scene {
 
     this.handleUiInput();
 
-    if (!this.isUiBlocking() && !this.isCompleted()) {
+    if (!this.isUiBlocking() && !this.isAdventureComplete()) {
       this.updateMovement(delta);
     } else {
       this.settleMovement(delta);
@@ -907,6 +925,7 @@ export class BootScene extends Phaser.Scene {
 
   private createInteractables(zone: FirstPlayableZone): void {
     this.chalkTag = undefined;
+    this.terraceScore = undefined;
     const cafeOwner = this.findInteractable('npc_cafe_owner');
     if (cafeOwner.zoneId === zone.id) {
       this.createCafeOwnerMarker(cafeOwner);
@@ -938,6 +957,15 @@ export class BootScene extends Phaser.Scene {
     this.getZoneInteractables(zone).forEach((interactable) => {
       if (interactable.kind === 'npc' && interactable.id !== 'npc_cafe_owner') {
         this.createNpcMarker(interactable);
+        return;
+      }
+
+      if (interactable.kind === 'pickup' && interactable.id !== 'item_chalk_tag') {
+        const marker = this.createPickupMarker(interactable);
+        if (interactable.id === TERRACE_SCORE_ID) {
+          this.terraceScore = marker;
+          this.updateTerraceScoreVisibility();
+        }
         return;
       }
 
@@ -1004,6 +1032,30 @@ export class BootScene extends Phaser.Scene {
       this.add.rectangle(0, 0, 24, 6, creamColor, 0.26),
       this.add.rectangle(8, 9, 34, 5, creamColor, 0.18),
     ]);
+  }
+
+  private createPickupMarker(
+    interactable: StreetInteractable,
+  ): Phaser.GameObjects.Container {
+    const prop = this.addWorldObject(
+      this.add
+        .container(interactable.position.x, interactable.position.y)
+        .setDepth(interactable.position.y + 1),
+    );
+    const inkColor = this.themeColorNumber('ink', 0x1d2732);
+    const accentColor = this.themeColorNumber('accent', 0xf0cf72);
+    const creamColor = this.themeColorNumber('cream', 0xfff8e8);
+
+    prop.add([
+      this.add.rectangle(0, 18, 50, 8, inkColor, 0.18),
+      this.add.rectangle(0, 0, 42, 28, inkColor),
+      this.add.rectangle(0, -2, 34, 20, creamColor),
+      this.add.rectangle(-11, -7, 16, 3, accentColor, 0.78),
+      this.add.rectangle(10, 2, 14, 3, accentColor, 0.48),
+      this.add.rectangle(14, 9, 8, 3, inkColor, 0.28),
+    ]);
+
+    return prop;
   }
 
   private createNpcMarker(interactable: StreetInteractable): void {
@@ -1367,7 +1419,7 @@ export class BootScene extends Phaser.Scene {
         firstPlayableMessageIds.ui.completionBody,
         'Madame Brioche declares you an accredited crumb courier. Press R to restart.',
       ),
-    ).setVisible(this.isCompleted());
+    ).setVisible(this.isAdventureComplete());
 
     this.pauseOverlay = this.createPauseOverlay().setVisible(false);
   }
@@ -2171,6 +2223,31 @@ export class BootScene extends Phaser.Scene {
     );
   }
 
+  private getTerraceQuestTitle(): string {
+    return this.t(
+      firstPlayableMessageIds.story.questTitle(terraceQuest.id),
+      terraceQuest.title,
+    );
+  }
+
+  private getActiveQuestTitle(): string {
+    return this.questState.status === 'completed'
+      ? this.getTerraceQuestTitle()
+      : this.getQuestTitle();
+  }
+
+  private getActiveQuestStatusLabel(): string {
+    return this.questState.status === 'completed'
+      ? this.getTerraceQuestStatusLabel(this.terraceQuestState.status)
+      : this.getQuestStatusLabel(this.questState.status);
+  }
+
+  private getActiveQuestObjectiveText(): string {
+    return this.questState.status === 'completed'
+      ? this.getTerraceQuestObjectiveText(this.terraceQuestState.status)
+      : this.getQuestObjectiveText(this.questState.status);
+  }
+
   private getQuestStatusLabel(status: CrumbCourierQuestStatus): string {
     const fallback = {
       not_started: 'Available',
@@ -2190,6 +2267,25 @@ export class BootScene extends Phaser.Scene {
     return this.t(
       firstPlayableMessageIds.story.questObjective(crumbCourierQuest.id, status),
       objective?.text ?? '',
+    );
+  }
+
+  private getTerraceQuestStatusLabel(status: TerraceQuestStatus): string {
+    const fallback = {
+      locked: 'Locked',
+      available: 'Available',
+      score_collected: 'Route table twelve',
+      table_routed: 'Delivery',
+      completed: 'Complete',
+    } as const satisfies Record<TerraceQuestStatus, string>;
+
+    return this.t(firstPlayableMessageIds.ui.questStatus(status), fallback[status]);
+  }
+
+  private getTerraceQuestObjectiveText(status: TerraceQuestStatus): string {
+    return this.t(
+      firstPlayableMessageIds.story.questObjective(terraceQuest.id, status),
+      getTerraceObjectiveText(status),
     );
   }
 
@@ -2430,11 +2526,40 @@ export class BootScene extends Phaser.Scene {
         this.questState.status !== 'completed';
     }
 
+    if (interactable.id === TERRACE_SCORE_ID) {
+      return this.terraceQuestState.status === 'available';
+    }
+
+    if (interactable.id === TERRACE_TABLE_TWELVE_STAND_ID) {
+      return (
+        this.terraceQuestState.status === 'score_collected' &&
+        !this.terraceQuestState.progressItems.includes(
+          TERRACE_TABLE_TWELVE_STAND_ID,
+        )
+      );
+    }
+
+    if (interactable.id === TERRACE_UMBRELLA_COVER_ID) {
+      return (
+        this.terraceQuestState.status === 'score_collected' &&
+        this.terraceQuestState.progressItems.includes(
+          TERRACE_TABLE_TWELVE_STAND_ID,
+        )
+      );
+    }
+
+    if (interactable.id === TERRACE_STRIKE_STEWARD_ID) {
+      return this.terraceQuestState.status === 'table_routed';
+    }
+
     return true;
   }
 
   private getPromptText(interactable: StreetInteractable): string {
-    const promptStatus = this.getQuestStatusKey(interactable.promptByStatus);
+    const promptStatus = this.getInteractableStatusKey(
+      interactable,
+      interactable.promptByStatus,
+    );
     const authoredPrompt = promptStatus
       ? this.t(
           firstPlayableMessageIds.story.interactablePrompt(
@@ -2516,6 +2641,11 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    if (this.isTerraceInteractable(interactable.id)) {
+      this.useTerraceQuestInteraction(interactable);
+      return;
+    }
+
     if (interactable.id === 'prop_fountain') {
       this.dispatchAudioEvent(audioEventIds.fountainInspected);
     }
@@ -2580,14 +2710,34 @@ export class BootScene extends Phaser.Scene {
       this.equipment = this.equipBeret(this.inventory, this.equipment);
       this.showDialogueById('cafeComplete');
       this.dispatchAudioEvent(audioEventIds.crumbCourierCompleted);
+      this.maybeUnlockTerraceQuest();
       this.persistSnapshot();
       this.updateQuestUi();
       this.updateBeretVisibility();
-      this.completionOverlay.setVisible(true);
+      this.completionOverlay.setVisible(this.isAdventureComplete());
       return;
     }
 
     this.showDialogueById('cafeAfterComplete');
+  }
+
+  private maybeUnlockTerraceQuest(): void {
+    const nextState = this.unlockTerraceQuest(this.terraceQuestState);
+
+    if (nextState === this.terraceQuestState) {
+      return;
+    }
+
+    this.terraceQuestState = nextState;
+    this.updateTerraceScoreVisibility();
+  }
+
+  private unlockTerraceQuest(state: TerraceRuntimeState): TerraceRuntimeState {
+    if (this.questState.status !== 'completed' || state.status !== 'locked') {
+      return state;
+    }
+
+    return advanceTerraceQuest(state, 'unlock');
   }
 
   private useChalkTagInteraction(): void {
@@ -2602,6 +2752,47 @@ export class BootScene extends Phaser.Scene {
     this.updateChalkVisibility();
     this.persistSnapshot();
     this.updateQuestUi();
+  }
+
+  private useTerraceQuestInteraction(interactable: StreetInteractable): void {
+    const previousState = this.terraceQuestState;
+
+    if (interactable.id === TERRACE_SCORE_ID) {
+      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+        type: 'collect_score',
+        itemId: interactable.id,
+      });
+    } else if (interactable.id === TERRACE_TABLE_TWELVE_STAND_ID) {
+      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+        type: 'route_table',
+        itemId: interactable.id,
+      });
+    } else if (interactable.id === TERRACE_UMBRELLA_COVER_ID) {
+      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+        type: 'open_umbrella',
+        itemId: interactable.id,
+      });
+    } else if (interactable.id === TERRACE_STRIKE_STEWARD_ID) {
+      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+        type: 'deliver_score',
+        stewardId: interactable.id,
+      });
+    }
+
+    const dialogueId = this.getInteractableDialogueId(interactable);
+
+    if (dialogueId) {
+      this.showDialogueById(dialogueId);
+    }
+
+    if (this.terraceQuestState === previousState) {
+      return;
+    }
+
+    this.updateTerraceScoreVisibility();
+    this.persistSnapshot();
+    this.updateQuestUi();
+    this.completionOverlay.setVisible(this.isAdventureComplete());
   }
 
   private showDialogueById(dialogueId: string): void {
@@ -2669,7 +2860,10 @@ export class BootScene extends Phaser.Scene {
   private getInteractableDialogueId(
     interactable: StreetInteractable,
   ): string | undefined {
-    const dialogueId = this.getQuestStatusString(interactable.dialogueByStatus);
+    const dialogueId = this.getQuestStatusString(
+      interactable,
+      interactable.dialogueByStatus,
+    );
 
     return dialogueId && firstPlayableContent.dialogue[dialogueId]
       ? dialogueId
@@ -2677,22 +2871,28 @@ export class BootScene extends Phaser.Scene {
   }
 
   private getQuestStatusString(
+    interactable: StreetInteractable,
     valuesByStatus: QuestStatusStringMap | undefined,
   ): string | undefined {
-    const statusKey = this.getQuestStatusKey(valuesByStatus);
+    const statusKey = this.getInteractableStatusKey(interactable, valuesByStatus);
 
     return statusKey ? valuesByStatus?.[statusKey] : undefined;
   }
 
-  private getQuestStatusKey(
+  private getInteractableStatusKey(
+    interactable: StreetInteractable,
     valuesByStatus: QuestStatusStringMap | undefined,
   ): keyof QuestStatusStringMap | undefined {
     if (!valuesByStatus) {
       return undefined;
     }
 
-    return valuesByStatus[this.questState.status] !== undefined
-      ? this.questState.status
+    const status = this.isTerraceInteractable(interactable.id)
+      ? this.terraceQuestState.status
+      : this.questState.status;
+
+    return valuesByStatus[status] !== undefined
+      ? status
       : valuesByStatus.default !== undefined
         ? 'default'
         : undefined;
@@ -2700,11 +2900,11 @@ export class BootScene extends Phaser.Scene {
 
   private updateQuestUi(): void {
     this.hudQuestStatusText.setText(
-      `${this.getQuestTitle()} - ${this.getQuestStatusLabel(this.questState.status)}`,
+      `${this.getActiveQuestTitle()} - ${this.getActiveQuestStatusLabel()}`,
     );
     this.objectiveText.setText(
       this.t(firstPlayableMessageIds.ui.objective, 'Objective: {objective}', {
-        objective: this.getQuestObjectiveText(this.questState.status),
+        objective: this.getActiveQuestObjectiveText(),
       }),
     );
     this.hudInventoryText.setText(this.getHudInventoryText());
@@ -2941,7 +3141,7 @@ export class BootScene extends Phaser.Scene {
     if (target.zoneId !== this.currentZone.id) {
       this.mapObjectiveMarker.setVisible(false);
       this.mapObjectiveText.setText(
-        `${this.getZoneDisplayName(this.currentZone)}\n${this.getQuestObjectiveText(this.questState.status)}`,
+        `${this.getZoneDisplayName(this.currentZone)}\n${this.getActiveQuestObjectiveText()}`,
       );
       return;
     }
@@ -2953,7 +3153,7 @@ export class BootScene extends Phaser.Scene {
     this.mapObjectiveText.setText(
       `${this.t(firstPlayableMessageIds.ui.mapTarget, 'Target: {target}', {
         target: this.getInteractableDisplayName(target),
-      })}\n${this.getQuestObjectiveText(this.questState.status)}`,
+      })}\n${this.getActiveQuestObjectiveText()}`,
     );
   }
 
@@ -2979,15 +3179,35 @@ export class BootScene extends Phaser.Scene {
   }
 
   private getCurrentQuestTarget(): StreetInteractable | undefined {
-    if (this.questState.status === 'completed') {
+    if (this.questState.status !== 'completed') {
+      if (this.questState.status === 'accepted') {
+        return this.findInteractable('item_chalk_tag');
+      }
+
+      return this.findInteractable('npc_cafe_owner');
+    }
+
+    if (this.terraceQuestState.status === 'available') {
+      return this.findInteractable(TERRACE_SCORE_ID);
+    }
+
+    if (this.terraceQuestState.status === 'score_collected') {
+      return this.terraceQuestState.progressItems.includes(
+        TERRACE_TABLE_TWELVE_STAND_ID,
+      )
+        ? this.findInteractable(TERRACE_UMBRELLA_COVER_ID)
+        : this.findInteractable(TERRACE_TABLE_TWELVE_STAND_ID);
+    }
+
+    if (this.terraceQuestState.status === 'table_routed') {
+      return this.findInteractable(TERRACE_STRIKE_STEWARD_ID);
+    }
+
+    if (this.terraceQuestState.status === 'completed') {
       return undefined;
     }
 
-    if (this.questState.status === 'accepted') {
-      return this.findInteractable('item_chalk_tag');
-    }
-
-    return this.findInteractable('npc_cafe_owner');
+    return undefined;
   }
 
   private handleUiInput(): void {
@@ -3087,6 +3307,14 @@ export class BootScene extends Phaser.Scene {
       this.questState.status !== 'tag_collected' &&
         this.questState.status !== 'completed',
     );
+
+    if (this.player && this.mapPlayerMarker) {
+      this.updateMapPanel();
+    }
+  }
+
+  private updateTerraceScoreVisibility(): void {
+    this.terraceScore?.setVisible(this.terraceQuestState.status === 'available');
 
     if (this.player && this.mapPlayerMarker) {
       this.updateMapPanel();
@@ -3201,6 +3429,7 @@ export class BootScene extends Phaser.Scene {
       inventory: this.inventory,
       position: this.getCurrentPosition(),
       questState: this.questState,
+      terraceQuestState: this.terraceQuestState,
       zoneId: this.currentZone.id,
     });
   }
@@ -3281,6 +3510,23 @@ export class BootScene extends Phaser.Scene {
         y: this.player.y,
       },
       questId: crumbCourierQuest.id,
+      quests: [
+        {
+          questId: crumbCourierQuest.id,
+          status: this.questState.status,
+          objective: this.getQuestObjectiveText(this.questState.status),
+          completed: this.isCompleted(),
+        },
+        {
+          questId: TERRACE_QUEST_ID,
+          status: this.terraceQuestState.status,
+          objective: this.getTerraceQuestObjectiveText(
+            this.terraceQuestState.status,
+          ),
+          objectiveId: getTerraceActiveObjectiveId(this.terraceQuestState),
+          completed: isTerraceCompleted(this.terraceQuestState),
+        },
+      ],
       questState: this.questState.status,
       settings: {
         language: this.settings.language,
@@ -3472,6 +3718,19 @@ export class BootScene extends Phaser.Scene {
 
   private isCompleted(): boolean {
     return this.questState.status === 'completed';
+  }
+
+  private isAdventureComplete(): boolean {
+    return this.isCompleted() && isTerraceCompleted(this.terraceQuestState);
+  }
+
+  private isTerraceInteractable(interactableId: string): boolean {
+    return (
+      interactableId === TERRACE_SCORE_ID ||
+      interactableId === TERRACE_TABLE_TWELVE_STAND_ID ||
+      interactableId === TERRACE_UMBRELLA_COVER_ID ||
+      interactableId === TERRACE_STRIKE_STEWARD_ID
+    );
   }
 
   private isHopFlapping(): boolean {

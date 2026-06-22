@@ -1,16 +1,30 @@
 import type { CrumbCourierQuestStatus } from '../game/questState';
+import type {
+  GenericQuestCondition,
+  GenericQuestDefinition,
+  GenericQuestEffect,
+  GenericQuestObjectiveDefinition as GenericRuntimeQuestObjectiveDefinition,
+  GenericQuestValue,
+} from '../game/genericQuestRuntime';
 import {
   CRUMB_COURIER_QUEST_ID,
+  TERRACE_QUEST_ID,
+  TERRACE_QUEST_STATUSES,
+  TERRACE_REWARD_ID,
+  TERRACE_ROUTE_OPEN_FLAG_ID,
+  TERRACE_SCORE_ID,
+  TERRACE_STRIKE_STEWARD_ID,
+  TERRACE_TABLE_TWELVE_STAND_ID,
+  TERRACE_UMBRELLA_COVER_ID,
   type CrumbCourierProgressTagId,
   type CrumbCourierQuestId,
   type CrumbCourierRewardId,
+  type TerraceQuestStatus,
 } from './firstPlayableIds';
 
 export type FacingDirection = 'north' | 'east' | 'south' | 'west';
 export type InteractionKind = 'npc' | 'pickup' | 'flavor';
-export type QuestStatusStringMap = Partial<
-  Record<CrumbCourierQuestStatus | 'default', string>
->;
+export type QuestStatusStringMap = Readonly<Record<string, string>>;
 export type ZoneKind =
   | 'city'
   | 'metro'
@@ -63,6 +77,26 @@ export interface QuestObjectiveDefinition {
   readonly text: string;
 }
 
+export interface GenericQuestStatusObjectiveDefinition {
+  readonly status: string;
+  readonly text: string;
+}
+
+export type GenericAuthoredQuestObjectiveKind =
+  | 'interact'
+  | 'collect'
+  | 'deliver'
+  | 'reach-zone'
+  | 'use-item'
+  | 'custom';
+
+export interface GenericAuthoredQuestObjectiveDefinition
+  extends GenericRuntimeQuestObjectiveDefinition {
+  readonly kind: GenericAuthoredQuestObjectiveKind;
+  readonly text: string;
+  readonly targetId?: string;
+}
+
 export interface QuestDialogueDefinition {
   readonly speakerId: string;
   readonly lines: readonly string[];
@@ -74,9 +108,31 @@ export interface QuestRewardDefinition {
   readonly name: string;
 }
 
+export type GenericQuestRewardKind =
+  | 'item'
+  | 'equipment'
+  | 'appearance-option'
+  | 'currency'
+  | 'flag'
+  | 'route'
+  | 'world_state'
+  | 'custom';
+
+export interface GenericQuestRewardDefinition {
+  readonly id: string;
+  readonly kind: GenericQuestRewardKind;
+  readonly name: string;
+  readonly effectIds?: readonly string[];
+  readonly params?: Readonly<Record<string, GenericQuestValue>>;
+}
+
+export type AuthoredQuestRewardDefinition =
+  | QuestRewardDefinition
+  | GenericQuestRewardDefinition;
+
 export interface QuestStoryBeatDefinition {
   readonly id: string;
-  readonly status: CrumbCourierQuestStatus;
+  readonly status: string;
   readonly title: string;
   readonly summary: string;
   readonly stakeId: string;
@@ -103,6 +159,25 @@ export interface CrumbCourierQuestDefinition {
   readonly rewards: readonly QuestRewardDefinition[];
 }
 
+export interface GenericAuthoredQuestDefinition
+  extends Omit<GenericQuestDefinition, 'objectives'> {
+  readonly kind: 'generic';
+  readonly title: string;
+  readonly premise: string;
+  readonly storyArcId?: string;
+  readonly prerequisiteQuestIds?: readonly string[];
+  readonly actors: Readonly<Record<string, string>>;
+  readonly statusObjectives: readonly GenericQuestStatusObjectiveDefinition[];
+  readonly objectives: readonly GenericAuthoredQuestObjectiveDefinition[];
+  readonly storyBeats?: readonly QuestStoryBeatDefinition[];
+  readonly dialogue: Readonly<Record<string, QuestDialogueDefinition>>;
+  readonly rewards: readonly GenericQuestRewardDefinition[];
+}
+
+export type AuthoredQuestDefinition =
+  | CrumbCourierQuestDefinition
+  | GenericAuthoredQuestDefinition;
+
 export interface RecurringJokeDefinition {
   readonly id: string;
   readonly setup: string;
@@ -112,7 +187,7 @@ export interface RecurringJokeDefinition {
 
 export interface StoryStakeDefinition {
   readonly id: string;
-  readonly status: CrumbCourierQuestStatus;
+  readonly status: string;
   readonly title: string;
   readonly summary: string;
   readonly dialogueIds: readonly string[];
@@ -181,7 +256,7 @@ export interface ContentPackData {
   };
   readonly zones: readonly ContentPackZone[];
   readonly interactables: readonly StreetInteractable[];
-  readonly quests: readonly CrumbCourierQuestDefinition[];
+  readonly quests: readonly AuthoredQuestDefinition[];
   readonly dialogue: Readonly<Record<string, readonly DialogueLine[]>>;
   readonly storyArcs?: readonly StoryArcDefinition[];
 }
@@ -204,12 +279,33 @@ export interface FirstPlayableContent {
     readonly completionTitle: string;
     readonly completionLine: string;
   };
+  readonly terraceQuest: FirstPlayableTerraceQuestContent;
   readonly objectives: Readonly<Record<CrumbCourierQuestStatus, string>>;
   readonly blockers: readonly RectSpec[];
   readonly decorativeRects: readonly RectSpec[];
   readonly interactables: readonly StreetInteractable[];
   readonly dialogue: Readonly<Record<string, readonly DialogueLine[]>>;
   readonly storyArcs: readonly StoryArcDefinition[];
+}
+
+export interface FirstPlayableTerraceQuestContent {
+  readonly id: typeof TERRACE_QUEST_ID;
+  readonly title: string;
+  readonly premise: string;
+  readonly statuses: readonly TerraceQuestStatus[];
+  readonly actors: {
+    readonly stampedScore: typeof TERRACE_SCORE_ID;
+    readonly tableTwelveStand: typeof TERRACE_TABLE_TWELVE_STAND_ID;
+    readonly umbrellaCover: typeof TERRACE_UMBRELLA_COVER_ID;
+    readonly strikeSteward: typeof TERRACE_STRIKE_STEWARD_ID;
+  };
+  readonly reward: {
+    readonly id: typeof TERRACE_REWARD_ID;
+    readonly name: string;
+    readonly worldFlagId: typeof TERRACE_ROUTE_OPEN_FLAG_ID;
+  };
+  readonly objectives: Readonly<Record<TerraceQuestStatus, string>>;
+  readonly definition: GenericAuthoredQuestDefinition;
 }
 
 export interface FirstPlayableZone {
@@ -250,6 +346,18 @@ export function validateContentPack(
   const questIds = new Set<string>(pack.quests.map((quest) => quest.id));
   const interactableIds = new Set(
     pack.interactables.map((interactable) => interactable.id),
+  );
+  const questObjectiveIds = new Map(
+    pack.quests.map((quest) => [
+      quest.id,
+      new Set(quest.objectives.map(getQuestObjectiveId)),
+    ]),
+  );
+  const questRewardIds = new Map(
+    pack.quests.map((quest) => [
+      quest.id,
+      new Set(quest.rewards.map((reward) => reward.id)),
+    ]),
   );
   const dialogueIds = new Set(Object.keys(pack.dialogue));
   const storyArcs = pack.storyArcs ?? [];
@@ -319,10 +427,11 @@ export function validateContentPack(
   const crumbCourier = pack.quests.find(
     (quest) => quest.id === CRUMB_COURIER_QUEST_ID,
   );
+  const terraceQuest = pack.quests.find((quest) => quest.id === TERRACE_QUEST_ID);
 
   if (!crumbCourier) {
     errors.push(`Missing required quest '${CRUMB_COURIER_QUEST_ID}'.`);
-  } else {
+  } else if (isCrumbCourierQuestDefinition(crumbCourier)) {
     validateCrumbCourierQuest(
       crumbCourier,
       interactableIds,
@@ -331,6 +440,33 @@ export function validateContentPack(
       storyStakeIds,
       errors,
     );
+  } else {
+    errors.push(`Quest '${CRUMB_COURIER_QUEST_ID}' must use the Crumb Courier quest shape.`);
+  }
+
+  if (!terraceQuest) {
+    errors.push(`Missing required quest '${TERRACE_QUEST_ID}'.`);
+  } else if (!isGenericAuthoredQuestDefinition(terraceQuest)) {
+    errors.push(
+      `Quest '${TERRACE_QUEST_ID}' must use the generic authored quest shape.`,
+    );
+  }
+
+  for (const quest of pack.quests) {
+    if (isGenericAuthoredQuestDefinition(quest)) {
+      validateGenericAuthoredQuest(
+        quest,
+        questIds,
+        questObjectiveIds,
+        questRewardIds,
+        zoneIds,
+        interactableIds,
+        dialogueIds,
+        storyArcIds,
+        storyStakeIds,
+        errors,
+      );
+    }
   }
 
   for (const storyArc of storyArcs) {
@@ -365,7 +501,9 @@ export function loadFirstPlayableContent(
     `Missing start spawn '${pack.start.spawnPointId}'.`,
   );
   const quest = getCrumbCourierQuest(pack);
+  const terraceQuest = getTerraceQuest(pack);
   const completionReward = quest.rewards[0];
+  const terraceReward = getRequiredTerraceReward(terraceQuest);
 
   const zones = pack.zones.map(toFirstPlayableZone);
 
@@ -387,6 +525,30 @@ export function loadFirstPlayableContent(
       completionTitle: 'First playable complete',
       completionLine:
         'The cafe owner salutes you with a crumb and promises a tiny beret.',
+    },
+    terraceQuest: {
+      id: TERRACE_QUEST_ID,
+      title: terraceQuest.title,
+      premise: terraceQuest.premise,
+      statuses: TERRACE_QUEST_STATUSES,
+      actors: {
+        stampedScore: TERRACE_SCORE_ID,
+        tableTwelveStand: TERRACE_TABLE_TWELVE_STAND_ID,
+        umbrellaCover: TERRACE_UMBRELLA_COVER_ID,
+        strikeSteward: TERRACE_STRIKE_STEWARD_ID,
+      },
+      reward: {
+        id: TERRACE_REWARD_ID,
+        name: terraceReward.name,
+        worldFlagId: TERRACE_ROUTE_OPEN_FLAG_ID,
+      },
+      objectives: Object.fromEntries(
+        terraceQuest.statusObjectives.map((objective) => [
+          objective.status,
+          objective.text,
+        ]),
+      ) as Record<TerraceQuestStatus, string>,
+      definition: terraceQuest,
     },
     objectives: Object.fromEntries(
       quest.objectives.map((objective) => [objective.status, objective.text]),
@@ -448,11 +610,37 @@ export function resolveZoneExit(
 export function getCrumbCourierQuest(
   pack: ContentPackData,
 ): CrumbCourierQuestDefinition {
-  return findRequired(
+  const quest = findRequired(
     pack.quests,
     CRUMB_COURIER_QUEST_ID,
     `Missing required quest '${CRUMB_COURIER_QUEST_ID}'.`,
   );
+
+  if (!isCrumbCourierQuestDefinition(quest)) {
+    throw new Error(
+      `Quest '${CRUMB_COURIER_QUEST_ID}' must use the Crumb Courier quest shape.`,
+    );
+  }
+
+  return quest;
+}
+
+export function getTerraceQuest(
+  pack: ContentPackData,
+): GenericAuthoredQuestDefinition {
+  const quest = findRequired(
+    pack.quests,
+    TERRACE_QUEST_ID,
+    `Missing required quest '${TERRACE_QUEST_ID}'.`,
+  );
+
+  if (!isGenericAuthoredQuestDefinition(quest)) {
+    throw new Error(
+      `Quest '${TERRACE_QUEST_ID}' must use the generic authored quest shape.`,
+    );
+  }
+
+  return quest;
 }
 
 function validateZone(
@@ -557,6 +745,453 @@ function validateCrumbCourierQuest(
       beat.dialogueIds,
       dialogueIds,
       errors,
+    );
+  }
+}
+
+function validateGenericAuthoredQuest(
+  quest: GenericAuthoredQuestDefinition,
+  questIds: ReadonlySet<string>,
+  questObjectiveIds: ReadonlyMap<string, ReadonlySet<string>>,
+  questRewardIds: ReadonlyMap<string, ReadonlySet<string>>,
+  zoneIds: ReadonlySet<string>,
+  interactableIds: ReadonlySet<string>,
+  dialogueIds: ReadonlySet<string>,
+  storyArcIds: ReadonlySet<string>,
+  storyStakeIds: ReadonlySet<string>,
+  errors: string[],
+): void {
+  addDuplicateErrors(
+    errors,
+    `objective in quest '${quest.id}'`,
+    quest.objectives.map((objective) => objective.id),
+  );
+  addDuplicateErrors(
+    errors,
+    `transition in quest '${quest.id}'`,
+    quest.transitions.map((transition) => transition.id),
+  );
+  addDuplicateErrors(
+    errors,
+    `reward in quest '${quest.id}'`,
+    quest.rewards.map((reward) => reward.id),
+  );
+  addDuplicateErrors(
+    errors,
+    `status objective in quest '${quest.id}'`,
+    quest.statusObjectives.map((objective) => objective.status),
+  );
+
+  if (quest.rewards.length === 0) {
+    errors.push(`Quest '${quest.id}' must define at least one reward.`);
+  }
+
+  validateGenericQuestStatusObjectives(quest, errors);
+
+  if (quest.storyArcId && !storyArcIds.has(quest.storyArcId)) {
+    errors.push(
+      `Quest '${quest.id}' references missing story arc '${quest.storyArcId}'.`,
+    );
+  }
+
+  for (const prerequisiteQuestId of quest.prerequisiteQuestIds ?? []) {
+    if (!questIds.has(prerequisiteQuestId)) {
+      errors.push(
+        `Quest '${quest.id}' references missing prerequisite quest '${prerequisiteQuestId}'.`,
+      );
+    }
+  }
+
+  for (const [actorRole, actorId] of Object.entries(quest.actors)) {
+    if (!interactableIds.has(actorId)) {
+      errors.push(
+        `Quest '${quest.id}' actor '${actorRole}' references missing interactable '${actorId}'.`,
+      );
+    }
+  }
+
+  for (const objective of quest.objectives) {
+    validateGenericQuestObjective(
+      quest.id,
+      objective,
+      zoneIds,
+      interactableIds,
+      errors,
+    );
+  }
+
+  for (const [dialogueId, dialogue] of Object.entries(quest.dialogue)) {
+    if (!interactableIds.has(dialogue.speakerId)) {
+      errors.push(
+        `Quest '${quest.id}' dialogue '${dialogueId}' references missing speaker '${dialogue.speakerId}'.`,
+      );
+    }
+  }
+
+  for (const beat of quest.storyBeats ?? []) {
+    if (!storyStakeIds.has(beat.stakeId)) {
+      errors.push(
+        `Quest '${quest.id}' story beat '${beat.id}' references missing stake '${beat.stakeId}'.`,
+      );
+    }
+
+    validateDialogueReferences(
+      `Quest '${quest.id}' story beat '${beat.id}'`,
+      beat.dialogueIds,
+      dialogueIds,
+      errors,
+    );
+  }
+
+  for (const transition of quest.transitions) {
+    for (const condition of transition.conditions ?? []) {
+      validateGenericQuestCondition(
+        quest.id,
+        transition.id,
+        condition,
+        questIds,
+        questObjectiveIds,
+        questRewardIds,
+        errors,
+      );
+    }
+
+    for (const effect of transition.effects ?? []) {
+      validateGenericQuestEffect(
+        quest.id,
+        transition.id,
+        effect,
+        questIds,
+        questObjectiveIds,
+        questRewardIds,
+        errors,
+      );
+    }
+  }
+
+  if (quest.id === TERRACE_QUEST_ID) {
+    validateTerraceQuestContract(quest, errors);
+  }
+}
+
+function validateGenericQuestStatusObjectives(
+  quest: GenericAuthoredQuestDefinition,
+  errors: string[],
+): void {
+  const statusObjectiveIds = new Set(
+    quest.statusObjectives.map((objective) => objective.status),
+  );
+  const referencedStatuses = new Set<string>();
+
+  if (quest.initialStatus) {
+    referencedStatuses.add(quest.initialStatus);
+  }
+
+  for (const transition of quest.transitions) {
+    for (const status of getStatusMatcherValues(transition.fromStatus)) {
+      referencedStatuses.add(status);
+    }
+
+    if (transition.toStatus) {
+      referencedStatuses.add(transition.toStatus);
+    }
+  }
+
+  for (const status of referencedStatuses) {
+    if (!statusObjectiveIds.has(status)) {
+      errors.push(`Quest '${quest.id}' is missing status objective '${status}'.`);
+    }
+  }
+}
+
+function validateTerraceQuestContract(
+  quest: GenericAuthoredQuestDefinition,
+  errors: string[],
+): void {
+  const statusObjectiveIds = new Set(
+    quest.statusObjectives.map((objective) => objective.status),
+  );
+
+  for (const status of TERRACE_QUEST_STATUSES) {
+    if (!statusObjectiveIds.has(status)) {
+      errors.push(
+        `Quest '${quest.id}' is missing terrace status objective '${status}'.`,
+      );
+    }
+  }
+
+  if (quest.initialStatus !== 'locked') {
+    errors.push(`Quest '${quest.id}' must start with status 'locked'.`);
+  }
+
+  validateTerraceActor(
+    quest,
+    'stampedScore',
+    TERRACE_SCORE_ID,
+    errors,
+  );
+  validateTerraceActor(
+    quest,
+    'tableTwelveStand',
+    TERRACE_TABLE_TWELVE_STAND_ID,
+    errors,
+  );
+  validateTerraceActor(
+    quest,
+    'umbrellaCover',
+    TERRACE_UMBRELLA_COVER_ID,
+    errors,
+  );
+  validateTerraceActor(
+    quest,
+    'strikeSteward',
+    TERRACE_STRIKE_STEWARD_ID,
+    errors,
+  );
+
+  const terraceReward = quest.rewards.find(
+    (reward) => reward.id === TERRACE_REWARD_ID,
+  );
+  if (!terraceReward) {
+    errors.push(`Quest '${quest.id}' is missing reward '${TERRACE_REWARD_ID}'.`);
+  } else if (
+    !terraceReward.effectIds?.includes(TERRACE_ROUTE_OPEN_FLAG_ID) &&
+    terraceReward.params?.worldFlagId !== TERRACE_ROUTE_OPEN_FLAG_ID
+  ) {
+    errors.push(
+      `Quest '${quest.id}' reward '${TERRACE_REWARD_ID}' must reference world flag '${TERRACE_ROUTE_OPEN_FLAG_ID}'.`,
+    );
+  }
+
+  const effects = quest.transitions.flatMap(
+    (transition) => transition.effects ?? [],
+  );
+  const opensTerraceRoute = effects.some(
+    (effect) =>
+      (effect.type === 'set_runtime_flag' &&
+        effect.flagId === TERRACE_ROUTE_OPEN_FLAG_ID &&
+        effect.value) ||
+      (effect.type === 'emit_content_effect' &&
+        effect.contentEffect.type === 'set-flag' &&
+        effect.contentEffect.id === TERRACE_ROUTE_OPEN_FLAG_ID),
+  );
+
+  if (!opensTerraceRoute) {
+    errors.push(
+      `Quest '${quest.id}' must set world flag '${TERRACE_ROUTE_OPEN_FLAG_ID}'.`,
+    );
+  }
+}
+
+function validateTerraceActor(
+  quest: GenericAuthoredQuestDefinition,
+  actorRole: string,
+  expectedActorId: string,
+  errors: string[],
+): void {
+  if (quest.actors[actorRole] !== expectedActorId) {
+    errors.push(
+      `Quest '${quest.id}' actor '${actorRole}' must reference '${expectedActorId}'.`,
+    );
+  }
+}
+
+function validateGenericQuestObjective(
+  questId: string,
+  objective: GenericAuthoredQuestObjectiveDefinition,
+  zoneIds: ReadonlySet<string>,
+  interactableIds: ReadonlySet<string>,
+  errors: string[],
+): void {
+  if (objective.targetCount !== undefined && objective.targetCount <= 0) {
+    errors.push(
+      `Quest '${questId}' objective '${objective.id}' must have a positive target count.`,
+    );
+  }
+
+  if (!objective.targetId) {
+    return;
+  }
+
+  if (objective.kind === 'reach-zone') {
+    if (!zoneIds.has(objective.targetId)) {
+      errors.push(
+        `Quest '${questId}' objective '${objective.id}' references missing zone '${objective.targetId}'.`,
+      );
+    }
+
+    return;
+  }
+
+  if (!interactableIds.has(objective.targetId)) {
+    errors.push(
+      `Quest '${questId}' objective '${objective.id}' references missing interactable '${objective.targetId}'.`,
+    );
+  }
+}
+
+function validateGenericQuestCondition(
+  currentQuestId: string,
+  transitionId: string,
+  condition: GenericQuestCondition,
+  questIds: ReadonlySet<string>,
+  questObjectiveIds: ReadonlyMap<string, ReadonlySet<string>>,
+  questRewardIds: ReadonlyMap<string, ReadonlySet<string>>,
+  errors: string[],
+): void {
+  const explicitQuestId =
+    'questId' in condition ? condition.questId : undefined;
+  const targetQuestId = explicitQuestId ?? currentQuestId;
+
+  if (explicitQuestId && !questIds.has(explicitQuestId)) {
+    errors.push(
+      `Quest '${currentQuestId}' transition '${transitionId}' condition references missing quest '${explicitQuestId}'.`,
+    );
+    return;
+  }
+
+  if (
+    condition.type === 'objective_status' ||
+    condition.type === 'objective_progress_at_least'
+  ) {
+    validateQuestObjectiveReference(
+      currentQuestId,
+      transitionId,
+      targetQuestId,
+      condition.objectiveId,
+      questObjectiveIds,
+      'condition references missing objective',
+      errors,
+    );
+    return;
+  }
+
+  if (condition.type === 'reward_granted') {
+    validateQuestRewardReference(
+      currentQuestId,
+      transitionId,
+      targetQuestId,
+      condition.rewardId,
+      questRewardIds,
+      'condition references missing reward',
+      errors,
+    );
+  }
+}
+
+function validateGenericQuestEffect(
+  currentQuestId: string,
+  transitionId: string,
+  effect: GenericQuestEffect,
+  questIds: ReadonlySet<string>,
+  questObjectiveIds: ReadonlyMap<string, ReadonlySet<string>>,
+  questRewardIds: ReadonlyMap<string, ReadonlySet<string>>,
+  errors: string[],
+): void {
+  const explicitQuestId = 'questId' in effect ? effect.questId : undefined;
+  const targetQuestId = explicitQuestId ?? currentQuestId;
+
+  if (explicitQuestId && !questIds.has(explicitQuestId)) {
+    errors.push(
+      `Quest '${currentQuestId}' transition '${transitionId}' effect references missing quest '${explicitQuestId}'.`,
+    );
+    return;
+  }
+
+  if (
+    effect.type === 'set_objective_status' ||
+    effect.type === 'advance_objective'
+  ) {
+    validateQuestObjectiveReference(
+      currentQuestId,
+      transitionId,
+      targetQuestId,
+      effect.objectiveId,
+      questObjectiveIds,
+      'effect references missing objective',
+      errors,
+    );
+    return;
+  }
+
+  if (effect.type === 'grant_reward') {
+    validateQuestRewardReference(
+      currentQuestId,
+      transitionId,
+      targetQuestId,
+      effect.rewardId,
+      questRewardIds,
+      'grants missing reward',
+      errors,
+    );
+    return;
+  }
+
+  if (effect.type === 'emit_content_effect') {
+    validateGenericContentEffect(
+      currentQuestId,
+      transitionId,
+      effect.contentEffect.type,
+      effect.contentEffect.id,
+      questIds,
+      errors,
+    );
+  }
+}
+
+function validateGenericContentEffect(
+  questId: string,
+  transitionId: string,
+  effectType: string,
+  effectId: string | undefined,
+  questIds: ReadonlySet<string>,
+  errors: string[],
+): void {
+  if (!effectId) {
+    errors.push(
+      `Quest '${questId}' transition '${transitionId}' emits '${effectType}' effect without an id.`,
+    );
+    return;
+  }
+
+  if (
+    (effectType === 'start-quest' || effectType === 'complete-quest') &&
+    !questIds.has(effectId)
+  ) {
+    errors.push(
+      `Quest '${questId}' transition '${transitionId}' emits '${effectType}' effect for missing quest '${effectId}'.`,
+    );
+  }
+}
+
+function validateQuestObjectiveReference(
+  currentQuestId: string,
+  transitionId: string,
+  targetQuestId: string,
+  objectiveId: string,
+  questObjectiveIds: ReadonlyMap<string, ReadonlySet<string>>,
+  message: string,
+  errors: string[],
+): void {
+  if (!questObjectiveIds.get(targetQuestId)?.has(objectiveId)) {
+    errors.push(
+      `Quest '${currentQuestId}' transition '${transitionId}' ${message} '${objectiveId}' for quest '${targetQuestId}'.`,
+    );
+  }
+}
+
+function validateQuestRewardReference(
+  currentQuestId: string,
+  transitionId: string,
+  targetQuestId: string,
+  rewardId: string,
+  questRewardIds: ReadonlyMap<string, ReadonlySet<string>>,
+  message: string,
+  errors: string[],
+): void {
+  if (!questRewardIds.get(targetQuestId)?.has(rewardId)) {
+    errors.push(
+      `Quest '${currentQuestId}' transition '${transitionId}' ${message} '${rewardId}' for quest '${targetQuestId}'.`,
     );
   }
 }
@@ -707,6 +1342,44 @@ function toFirstPlayableZone(zone: ContentPackZone): FirstPlayableZone {
     blockers: zone.blockers,
     decorativeRects: zone.decorativeRects,
   };
+}
+
+function getRequiredTerraceReward(
+  quest: GenericAuthoredQuestDefinition,
+): GenericQuestRewardDefinition {
+  return findRequired(
+    quest.rewards,
+    TERRACE_REWARD_ID,
+    `Missing required reward '${TERRACE_REWARD_ID}' in '${TERRACE_QUEST_ID}'.`,
+  );
+}
+
+function getQuestObjectiveId(
+  objective: QuestObjectiveDefinition | GenericAuthoredQuestObjectiveDefinition,
+): string {
+  return 'id' in objective ? objective.id : objective.status;
+}
+
+function getStatusMatcherValues(
+  matcher: string | readonly string[] | undefined,
+): readonly string[] {
+  if (!matcher) {
+    return [];
+  }
+
+  return typeof matcher === 'string' ? [matcher] : matcher;
+}
+
+function isCrumbCourierQuestDefinition(
+  quest: AuthoredQuestDefinition,
+): quest is CrumbCourierQuestDefinition {
+  return quest.id === CRUMB_COURIER_QUEST_ID && !('kind' in quest);
+}
+
+function isGenericAuthoredQuestDefinition(
+  quest: AuthoredQuestDefinition,
+): quest is GenericAuthoredQuestDefinition {
+  return 'kind' in quest && quest.kind === 'generic';
 }
 
 function addDuplicateErrors(

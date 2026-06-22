@@ -18,5 +18,20 @@ keyboard input, verifies the local save after quest progress, reloads from that
 save, and completes the quest. Keep the debug state deterministic enough for the
 test to navigate by authored interactable IDs rather than canvas pixels.
 
+P5 terrace coverage is prepared for `street_terrasses_table_republic`. Until the
+runtime publishes that quest through the browser-visible debug surface, the test
+is skipped after loading the game. The expected generic quest surface is:
+
+- `quests[]` with an entry whose `questId` is
+  `street_terrasses_table_republic`
+- each quest entry exposes `status` plus either `objective` or `objectiveId`
+- the local save contains a matching `quests[]` entry with status `active`
+  during progress and `completed` after delivery
+- the smoke first completes `crumb_courier`, then Table Republic unlocks from
+  the authored prerequisite and reward condition
+- enabled interactables expose these IDs in order:
+  `item_fanfare_stamped_score`, `prop_chalkboard_table_12`,
+  `prop_umbrella_cover`, and `npc_strike_steward`
+
 Accessibility-focused e2e checks live in `accessibility.spec.ts` and cover the
 keyboard-only quest path plus pause settings for subtitles and reduced motion.

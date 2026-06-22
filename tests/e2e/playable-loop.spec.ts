@@ -12,11 +12,20 @@ type QuestState =
   | 'completed';
 type UiPanel = 'questLog' | 'inventory' | 'map' | 'pause' | null;
 
+interface DebugQuestState {
+  questId: string;
+  status?: string;
+  objective?: string;
+  objectiveId?: string;
+  completed?: boolean;
+}
+
 interface E2eState {
   scene: string;
   questId?: string;
   questState?: QuestState;
   objective?: string;
+  quests?: DebugQuestState[];
   uiPanel?: UiPanel;
   playerPosition?: {
     x: number;
@@ -61,6 +70,11 @@ interface SavedGameState {
 interface SavedQuestState {
   questId?: string;
   status?: string;
+  objectives?: Array<{
+    objectiveId?: string;
+    status?: string;
+    currentCount?: number;
+  }>;
   variables?: Record<string, unknown>;
 }
 
@@ -79,6 +93,38 @@ const QUEST_SAVE_STATUS_BY_RUNTIME_STATE = {
   tag_collected: 'active',
   completed: 'completed',
 } as const satisfies Record<QuestState, string>;
+const TERRACE_QUEST_ID = 'street_terrasses_table_republic';
+
+interface TerraceQuestSmokeStep {
+  readonly targetId: string;
+  readonly expectedSaveStatus: 'active' | 'completed';
+  readonly expectedObjectiveIds?: readonly string[];
+}
+
+const TERRACE_E2E_STEPS: readonly TerraceQuestSmokeStep[] = [
+  {
+    targetId: 'item_fanfare_stamped_score',
+    expectedSaveStatus: 'active',
+    expectedObjectiveIds: [
+      'collect_fanfare_stamped_score',
+      'route_table_twelve',
+    ],
+  },
+  {
+    targetId: 'prop_chalkboard_table_12',
+    expectedSaveStatus: 'active',
+    expectedObjectiveIds: ['route_table_twelve'],
+  },
+  {
+    targetId: 'prop_umbrella_cover',
+    expectedSaveStatus: 'active',
+    expectedObjectiveIds: ['deliver_score_to_steward'],
+  },
+  {
+    targetId: 'npc_strike_steward',
+    expectedSaveStatus: 'completed',
+  },
+];
 
 test('loads the game without browser errors', async ({ page }) => {
   const browserErrors = collectBrowserErrors(page);
@@ -164,6 +210,46 @@ test('starts, saves, reloads, and completes Crumb Courier with keyboard controls
   expect(browserErrors).toEqual([]);
 });
 
+test('progresses Table Republic through the generic quest debug surface', async ({
+  page,
+}) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  const initialState = await gotoFreshE2ePage(page);
+  const initialTerraceQuest = getDebugQuestState(
+    initialState,
+    TERRACE_QUEST_ID,
+  );
+
+  test.skip(
+    initialTerraceQuest === undefined,
+    `Terrace quest smoke pending: expected window.${DEBUG_STATE_KEY}.quests[] to include '${TERRACE_QUEST_ID}'.`,
+  );
+
+  await focusGameCanvas(page);
+  await waitForQuestState(page, 'not_started');
+  await interactWithTarget(page, 'npc_cafe_owner', 'accepted');
+  await interactWithTarget(page, 'item_chalk_tag', 'tag_collected');
+  await interactWithTarget(page, 'npc_cafe_owner', 'completed');
+
+  for (const step of TERRACE_E2E_STEPS) {
+    await interactWithTargetId(page, step.targetId);
+    await waitForDebugQuestStep(page, step);
+
+    const savedQuest = await waitForSavedQuestById(
+      page,
+      TERRACE_QUEST_ID,
+      step.expectedSaveStatus,
+    );
+
+    if (step.expectedObjectiveIds) {
+      expectSavedQuestIncludesObjective(savedQuest, step.expectedObjectiveIds);
+    }
+  }
+
+  expect(browserErrors).toEqual([]);
+});
+
 function collectBrowserErrors(page: Page): string[] {
   const browserErrors: string[] = [];
 
@@ -229,6 +315,31 @@ async function waitForQuestState(
   return waitForE2eState(page);
 }
 
+async function waitForDebugQuestStep(
+  page: Page,
+  step: TerraceQuestSmokeStep,
+): Promise<DebugQuestState> {
+  await expect
+    .poll(async () => {
+      return debugQuestMatchesStep(
+        getDebugQuestState(await readE2eState(page), TERRACE_QUEST_ID),
+        step,
+      );
+    }, {
+      message: `expected ${TERRACE_QUEST_ID} to progress after ${step.targetId}`,
+      timeout: 5_000,
+    })
+    .toBe(true);
+
+  const quest = getDebugQuestState(await waitForE2eState(page), TERRACE_QUEST_ID);
+
+  if (!quest) {
+    throw new Error(`Missing debug quest state for ${TERRACE_QUEST_ID}.`);
+  }
+
+  return quest;
+}
+
 async function readE2eState(page: Page): Promise<E2eState | undefined> {
   return page.evaluate((stateKey) => {
     return (window as unknown as Record<string, E2eState | undefined>)[
@@ -254,6 +365,30 @@ async function waitForSavedQuestState(
   }
 
   return savedGameState;
+}
+
+async function waitForSavedQuestById(
+  page: Page,
+  questId: string,
+  expectedStatus: string,
+): Promise<SavedQuestState> {
+  await expect
+    .poll(
+      async () => getSavedQuestById(await readSavedGameState(page), questId)?.status,
+      {
+        message: `expected persisted quest '${questId}' to be ${expectedStatus}`,
+        timeout: 5_000,
+      },
+    )
+    .toBe(expectedStatus);
+
+  const quest = getSavedQuestById(await readSavedGameState(page), questId);
+
+  if (!quest) {
+    throw new Error(`Expected saved quest '${questId}' in localStorage.`);
+  }
+
+  return quest;
 }
 
 async function readSavedGameState(
@@ -296,6 +431,77 @@ function getSavedCrumbCourierQuest(
   return save?.quests?.find(
     (quest) => quest.questId === CRUMB_COURIER_QUEST_ID,
   );
+}
+
+function getSavedQuestById(
+  save: SavedGameState | undefined,
+  questId: string,
+): SavedQuestState | undefined {
+  return save?.quests?.find((quest) => quest.questId === questId);
+}
+
+function getDebugQuestState(
+  state: E2eState | undefined,
+  questId: string,
+): DebugQuestState | undefined {
+  const quest = state?.quests?.find((candidate) => candidate.questId === questId);
+
+  if (quest) {
+    return quest;
+  }
+
+  if (state?.questId === questId) {
+    return {
+      questId,
+      status: state.questState,
+      objective: state.objective,
+      completed: state.completed,
+    };
+  }
+
+  return undefined;
+}
+
+function debugQuestMatchesStep(
+  quest: DebugQuestState | undefined,
+  step: TerraceQuestSmokeStep,
+): boolean {
+  if (!quest) {
+    return false;
+  }
+
+  if (step.expectedSaveStatus === 'completed') {
+    return quest.status === 'completed' || quest.completed === true;
+  }
+
+  const objective = getDebugQuestObjective(quest);
+
+  return (
+    quest.status !== 'completed' &&
+    objective !== undefined &&
+    step.expectedObjectiveIds !== undefined &&
+    step.expectedObjectiveIds.includes(objective)
+  );
+}
+
+function getDebugQuestObjective(
+  quest: DebugQuestState,
+): string | undefined {
+  return quest.objectiveId ?? quest.objective;
+}
+
+function expectSavedQuestIncludesObjective(
+  quest: SavedQuestState,
+  objectiveIds: readonly string[],
+): void {
+  const matchingObjective = quest.objectives?.find(
+    (objective) =>
+      objective.objectiveId !== undefined &&
+      objectiveIds.includes(objective.objectiveId) &&
+      objective.status !== 'inactive',
+  );
+
+  expect(matchingObjective).toBeDefined();
 }
 
 function isQuestState(value: unknown): value is QuestState {
@@ -355,6 +561,14 @@ async function interactWithTarget(
   await moveWithinInteractionRange(page, targetId);
   await page.keyboard.press('E');
   await waitForQuestState(page, expectedState);
+}
+
+async function interactWithTargetId(
+  page: Page,
+  targetId: string,
+): Promise<void> {
+  await moveWithinInteractionRange(page, targetId);
+  await page.keyboard.press('E');
 }
 
 async function moveWithinInteractionRange(
