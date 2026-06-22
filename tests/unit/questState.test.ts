@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CRUMB_COURIER_QUEST_ID,
   CRUMB_COURIER_REWARD_ID,
   CRUMB_COURIER_TAG_ID,
   advanceCrumbCourier,
@@ -75,5 +76,39 @@ describe('crumb courier quest state', () => {
     expect(normalizeCrumbCourierQuestState({ id: 'unknown' })).toEqual(
       createInitialQuestState(),
     );
+  });
+
+  it('normalizes generic quest save wrappers through compatibility variables', () => {
+    expect(
+      normalizeCrumbCourierQuestState({
+        questId: CRUMB_COURIER_QUEST_ID,
+        status: 'active',
+        variables: {
+          runtime_status: 'tag_collected',
+          progress_tag_ids: [CRUMB_COURIER_TAG_ID],
+          reward_ids: [],
+        },
+      }),
+    ).toMatchObject({
+      status: 'tag_collected',
+      progressTags: [CRUMB_COURIER_TAG_ID],
+      rewards: [],
+    });
+
+    expect(
+      normalizeCrumbCourierQuestState({
+        questId: CRUMB_COURIER_QUEST_ID,
+        status: 'completed',
+        variables: {
+          runtime_status: 'completed',
+          progress_tag_ids: [CRUMB_COURIER_TAG_ID],
+          reward_ids: [CRUMB_COURIER_REWARD_ID],
+        },
+      }),
+    ).toMatchObject({
+      status: 'completed',
+      progressTags: [CRUMB_COURIER_TAG_ID],
+      rewards: [{ id: CRUMB_COURIER_REWARD_ID }],
+    });
   });
 });

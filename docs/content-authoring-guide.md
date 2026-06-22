@@ -34,6 +34,9 @@ unless the matching schema documents them.
 - Adventure quest design: ADR
   [`0007`](adr/0007-adventure-quest-design-guidelines.md) defines the shared
   Paris quest loop, tone, philosophical spine, and content-pack boundaries.
+- Generic quest runtime: ADR
+  [`0008`](adr/0008-generic-quest-runtime-boundary.md) keeps reusable quest
+  progression in pure runtime code and scene-specific side effects in adapters.
 - Contracts: [`contracts/README.md`](contracts/README.md) explains schema
   versioning, stable IDs, asset-path rules, extension points, and cross-file
   validation expectations.

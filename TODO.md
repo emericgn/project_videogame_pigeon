@@ -98,9 +98,9 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] P5.6 Add a quest review checklist for content packs covering tone, active
   gameplay, clue quality, world-state changes, localization readiness, and
   validation against the content-pack contracts.
-- [ ] P5.7 Add a generic multi-quest runtime for objective progress, quest flags,
+- [x] P5.7 Add a generic multi-quest runtime for objective progress, quest flags,
   rewards, and simple content-pack effects.
-- [ ] P5.8 Keep `crumb_courier` working through the generic quest path or a
+- [x] P5.8 Keep `crumb_courier` working through the generic quest path or a
   compatibility wrapper so existing saves, tests, HUD, and e2e flows keep
   passing.
 - [ ] P5.9 Implement `street_terrasses_table_republic` from
