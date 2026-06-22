@@ -5,6 +5,15 @@ import {
 } from '../audio/defaultAudioTheme';
 import { createAudioThemeRuntime } from '../audio/audioTheme';
 import {
+  defaultAppearanceCatalog,
+  appearanceOptionIds,
+} from '../player/defaultAppearanceCatalog';
+import {
+  normalizeAppearanceForCatalog,
+  resolveAppearanceRenderStyle,
+  type AppearanceRenderStyle,
+} from '../player/appearance';
+import {
   CRUMB_COURIER_REWARD_ID,
   advanceCrumbCourier,
   crumbCourierQuest,
@@ -65,6 +74,7 @@ export class BootScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
   private playerShadow!: Phaser.GameObjects.Ellipse;
   private playerBody!: Phaser.GameObjects.Ellipse;
+  private playerHead!: Phaser.GameObjects.Ellipse;
   private playerWing!: Phaser.GameObjects.Ellipse;
   private playerBeret!: Phaser.GameObjects.Ellipse;
   private chalkTag!: Phaser.GameObjects.Container;
@@ -75,6 +85,7 @@ export class BootScene extends Phaser.Scene {
   private dialogueText!: Phaser.GameObjects.Text;
   private completionOverlay!: Phaser.GameObjects.Container;
   private pauseOverlay!: Phaser.GameObjects.Container;
+  private appearanceStyle!: AppearanceRenderStyle;
   private blockers: Phaser.Geom.Rectangle[] = [];
   private activeInteractable: StreetInteractable | undefined;
   private appearance!: AppearanceState;
@@ -95,8 +106,12 @@ export class BootScene extends Phaser.Scene {
     const snapshot = loadFirstPlayableSnapshot();
 
     this.questState = snapshot.questState;
-    this.appearance = snapshot.appearance;
     this.equipment = snapshot.equipment;
+    this.appearance = this.normalizeSceneAppearance(
+      snapshot.appearance,
+      this.equipment,
+    );
+    this.appearanceStyle = this.resolveAppearanceStyle();
     this.facing = firstPlayableContent.playerStart.facing;
 
     this.actionKeys = this.createActionKeys();
@@ -275,12 +290,20 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createPlayer(position: Vector3State): void {
-    const { player } = this.visualTheme;
+    const player = this.appearanceStyle;
+    const { player: visualPlayer } = this.visualTheme;
 
     this.player = this.add.container(position.x, position.y);
-    this.playerShadow = this.add.ellipse(0, 24, 58, 18, player.shadowColor, 0.28);
+    this.playerShadow = this.add.ellipse(
+      0,
+      24,
+      58,
+      18,
+      visualPlayer.shadowColor,
+      0.28,
+    );
     this.playerBody = this.add.ellipse(0, 0, 56, 38, player.bodyColor);
-    const head = this.add.ellipse(27, -14, 34, 28, player.headColor);
+    this.playerHead = this.add.ellipse(27, -14, 34, 28, player.headColor);
     const beak = this.add.triangle(
       48,
       -14,
@@ -290,15 +313,15 @@ export class BootScene extends Phaser.Scene {
       8,
       0,
       16,
-      player.beakColor,
+      visualPlayer.beakColor,
     );
-    const eye = this.add.circle(34, -19, 3, player.eyeColor);
+    const eye = this.add.circle(34, -19, 3, visualPlayer.eyeColor);
     this.playerWing = this.add.ellipse(-6, 6, 34, 18, player.wingColor, 0.88);
     const leftLeg = this.add
-      .line(-13, 26, 0, 0, -8, 18, player.legColor)
+      .line(-13, 26, 0, 0, -8, 18, visualPlayer.legColor)
       .setLineWidth(3);
     const rightLeg = this.add
-      .line(11, 26, 0, 0, 8, 18, player.legColor)
+      .line(11, 26, 0, 0, 8, 18, visualPlayer.legColor)
       .setLineWidth(3);
     this.playerBeret = this.add.ellipse(29, -31, 32, 12, player.beretColor);
 
@@ -306,7 +329,7 @@ export class BootScene extends Phaser.Scene {
       this.playerShadow,
       this.playerBody,
       this.playerWing,
-      head,
+      this.playerHead,
       beak,
       eye,
       leftLeg,
@@ -604,6 +627,7 @@ export class BootScene extends Phaser.Scene {
     if (this.questState.status === 'tag_collected') {
       this.questState = advanceCrumbCourier(this.questState, 'return_tag');
       this.appearance = this.unlockBeretAppearance(this.appearance);
+      this.appearanceStyle = this.resolveAppearanceStyle();
       this.equipment = this.equipBeret(this.equipment);
       this.showDialogue(firstPlayableContent.dialogue.cafeComplete);
       this.audioThemeRuntime.dispatchEvent(audioEventIds.crumbCourierCompleted);
@@ -660,7 +684,8 @@ export class BootScene extends Phaser.Scene {
 
   private updateBeretVisibility(): void {
     this.playerBeret?.setVisible(
-      Boolean(this.equipment.slotItems.head?.includes(CRUMB_COURIER_REWARD_ID)),
+      this.appearanceStyle.showBeretAccessory ||
+        Boolean(this.equipment.slotItems.head?.includes(CRUMB_COURIER_REWARD_ID)),
     );
   }
 
@@ -684,8 +709,8 @@ export class BootScene extends Phaser.Scene {
       )
       .setFillStyle(
         hop
-          ? this.visualTheme.player.wingHopColor
-          : this.visualTheme.player.wingColor,
+          ? this.appearanceStyle.wingHopColor
+          : this.appearanceStyle.wingColor,
         0.88,
       );
     this.playerShadow.setScale(hop ? 0.76 : 1, hop ? 0.76 : 1);
@@ -751,12 +776,51 @@ export class BootScene extends Phaser.Scene {
   }
 
   private unlockBeretAppearance(appearance: AppearanceState): AppearanceState {
-    return {
+    return normalizeAppearanceForCatalog(defaultAppearanceCatalog, {
       ...appearance,
+      slotSelections: {
+        ...appearance.slotSelections,
+        accessory: appearanceOptionIds.accessoryTinyBeret,
+      },
       unlockedOptionIds: Array.from(
         new Set([...(appearance.unlockedOptionIds ?? []), CRUMB_COURIER_REWARD_ID]),
       ),
-    };
+    });
+  }
+
+  private normalizeSceneAppearance(
+    appearance: AppearanceState,
+    equipment: EquipmentLoadoutState,
+  ): AppearanceState {
+    const hasEquippedBeret = equipment.slotItems.head?.includes(
+      CRUMB_COURIER_REWARD_ID,
+    );
+
+    return normalizeAppearanceForCatalog(defaultAppearanceCatalog, {
+      ...appearance,
+      slotSelections: {
+        ...appearance.slotSelections,
+        ...(hasEquippedBeret
+          ? { accessory: appearanceOptionIds.accessoryTinyBeret }
+          : {}),
+      },
+      unlockedOptionIds: hasEquippedBeret
+        ? Array.from(
+            new Set([
+              ...(appearance.unlockedOptionIds ?? []),
+              CRUMB_COURIER_REWARD_ID,
+            ]),
+          )
+        : appearance.unlockedOptionIds,
+    });
+  }
+
+  private resolveAppearanceStyle(): AppearanceRenderStyle {
+    return resolveAppearanceRenderStyle(
+      defaultAppearanceCatalog,
+      this.appearance,
+      this.visualTheme.player,
+    );
   }
 
   private equipBeret(equipment: EquipmentLoadoutState): EquipmentLoadoutState {
