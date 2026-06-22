@@ -1,0 +1,63 @@
+import type { CrumbCourierQuestStatus } from '../game/questState';
+
+export interface DebugPosition {
+  x: number;
+  y: number;
+}
+
+export interface DebugInteractable extends DebugPosition {
+  id: string;
+  enabled?: boolean;
+  interactionRadius?: number;
+  prompt?: string;
+}
+
+export interface ParisPigeonDebugState {
+  scene: string;
+  questId?: string;
+  questState?: CrumbCourierQuestStatus;
+  objective?: string;
+  playerPosition?: DebugPosition;
+  activePrompt?: {
+    targetId: string;
+    text: string;
+  } | null;
+  interactables?: DebugInteractable[];
+  completed?: boolean;
+  updatedAt: number;
+}
+
+export type ParisPigeonDebugStateUpdate = Omit<
+  Partial<ParisPigeonDebugState>,
+  'updatedAt'
+> & {
+  scene: string;
+};
+
+declare global {
+  interface Window {
+    __PARIS_PIGEON_DEBUG__?: ParisPigeonDebugState;
+  }
+}
+
+export function isDebugStateEnabled(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  const searchParams = new URLSearchParams(window.location.search);
+
+  return searchParams.has('debug') || searchParams.has('e2e');
+}
+
+export function publishDebugState(update: ParisPigeonDebugStateUpdate): void {
+  if (!isDebugStateEnabled()) {
+    return;
+  }
+
+  window.__PARIS_PIGEON_DEBUG__ = {
+    ...window.__PARIS_PIGEON_DEBUG__,
+    ...update,
+    updatedAt: performance.now(),
+  };
+}

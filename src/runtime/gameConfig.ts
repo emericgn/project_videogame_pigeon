@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BootScene } from '../scenes/BootScene';
+import { isDebugStateEnabled } from './debugState';
 
 export const gameViewport = {
   width: 960,
@@ -8,7 +9,7 @@ export const gameViewport = {
 
 export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
   return {
-    type: Phaser.AUTO,
+    type: isDebugStateEnabled() ? Phaser.CANVAS : Phaser.AUTO,
     parent,
     width: gameViewport.width,
     height: gameViewport.height,

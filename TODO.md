@@ -18,13 +18,13 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## P1 Core Prototype
 
-- [ ] Implement a minimal 2.5D movement prototype with camera follow.
-- [ ] Build a small Paris street slice with collisions and depth sorting.
-- [ ] Add player pigeon controller, idle/walk/fly-hop animation states, and
+- [x] Implement a minimal 2.5D movement prototype with camera follow.
+- [x] Build a small Paris street slice with collisions and depth sorting.
+- [x] Add player pigeon controller, idle/walk/fly-hop animation states, and
   interaction prompts.
-- [ ] Implement quest state: accept, progress, complete, reward.
-- [ ] Add dialogue with a funny NPC and one short fetch/delivery quest.
-- [ ] Add save/load for position, quest state, appearance, and equipment.
+- [x] Implement quest state: accept, progress, complete, reward.
+- [x] Add dialogue with a funny NPC and one short fetch/delivery quest.
+- [x] Add save/load for position, quest state, appearance, and equipment.
 
 ## P2 Modular Systems
 

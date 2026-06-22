@@ -7,9 +7,10 @@ visual themes, audio themes, player appearance, and equipment.
 
 ## Current Phase
 
-This repository is in P0 foundation work. The active roadmap lives in
-`TODO.md`. Before adding implementation code, contributors should work from a
-TODO item, issue, spec, or accepted ADR.
+This repository has completed P0 foundation work and now contains the P1 core
+prototype for the first playable Rue des Miettes slice. The active roadmap
+lives in `TODO.md`. Before adding implementation code, contributors should work
+from a TODO item, issue, spec, or accepted ADR.
 
 The browser engine and architecture decision is tracked in ADR `0001`
 (`docs/adr/0001-*.md`). If that ADR does not exist yet, create and accept it
@@ -47,5 +48,5 @@ npm run test:e2e
 ```
 
 GitHub Actions runs `npm ci`, typecheck, lint, unit tests, and build on pull
-requests and pushes to `main`. Playwright is configured for future browser
-smoke tests, but those tests are not part of CI until a playable loop exists.
+requests and pushes to `main`. Playwright is configured for local browser smoke
+tests with `npm run test:e2e`.
