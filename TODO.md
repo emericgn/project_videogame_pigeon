@@ -50,13 +50,13 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## P4 Production
 
-- [ ] Add browser smoke tests for loading, starting, saving, and completing a
+- [x] Add browser smoke tests for loading, starting, saving, and completing a
   quest.
-- [ ] Add performance budgets for asset size, load time, and frame rate.
-- [ ] Add accessibility review and keyboard-only playthrough checks.
-- [ ] Add localization pipeline for story, UI, and item text.
-- [ ] Add release packaging and deployment workflow after an ADR.
-- [ ] Build a content authoring guide for future agent-created stories, themes,
+- [x] Add performance budgets for asset size, load time, and frame rate.
+- [x] Add accessibility review and keyboard-only playthrough checks.
+- [x] Add localization pipeline for story, UI, and item text.
+- [x] Add release packaging and deployment workflow after an ADR.
+- [x] Build a content authoring guide for future agent-created stories, themes,
   zones, equipment, and music.
 
 ## P5 Adventure And Quest Design
