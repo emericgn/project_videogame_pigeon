@@ -20,6 +20,13 @@ export interface DebugZoneExit extends DebugPosition {
   targetZoneId: string;
 }
 
+export interface DebugFrameRateSample {
+  averageFps: number;
+  minimumFps: number;
+  sampledFrames: number;
+  windowMs: number;
+}
+
 export interface ParisPigeonDebugState {
   scene: string;
   zoneId?: string;
@@ -42,6 +49,9 @@ export interface ParisPigeonDebugState {
     muted: boolean;
     reducedMotion: boolean;
     subtitles: boolean;
+  };
+  performance?: {
+    frameRate?: DebugFrameRateSample;
   };
   updatedAt: number;
 }

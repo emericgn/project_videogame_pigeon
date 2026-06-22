@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test --pass-with-no-tests"
+    "test:e2e": "playwright test --pass-with-no-tests",
+    "performance:budgets": "npm run build && node scripts/check-performance-budgets.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"
