@@ -25,7 +25,6 @@ import {
   CRUMB_COURIER_REWARD_ID,
   advanceCrumbCourier,
   crumbCourierQuest,
-  getObjectiveText,
   type CrumbCourierQuestStatus,
   type CrumbCourierRuntimeState,
 } from '../game/questState';
@@ -77,6 +76,11 @@ import {
   toggleSettingsSubtitles,
   type GameSettings,
 } from '../runtime/settingsState';
+import {
+  firstPlayableMessageIds,
+  localizeFirstPlayableMessage,
+} from '../localization/firstPlayableLocalization';
+import type { MessageId, MessageVariables } from '../localization/localization';
 import type {
   AppearanceState,
   EquipmentLoadoutState,
@@ -148,17 +152,11 @@ const questStatusOrder: readonly CrumbCourierQuestStatus[] = [
   'tag_collected',
   'completed',
 ];
-const questStatusLabels = {
-  not_started: 'Available',
-  accepted: 'Active',
-  tag_collected: 'Delivery',
-  completed: 'Complete',
-} as const satisfies Record<CrumbCourierQuestStatus, string>;
-const uiPanelLabels = {
-  questLog: 'Quest',
-  inventory: 'Bag',
-  map: 'Map',
-} as const satisfies Record<UiPanelId, string>;
+const uiPanelMessageIds = {
+  questLog: firstPlayableMessageIds.ui.panelQuestLog,
+  inventory: firstPlayableMessageIds.ui.panelInventory,
+  map: firstPlayableMessageIds.ui.panelMap,
+} as const satisfies Record<UiPanelId, MessageId>;
 
 export class BootScene extends Phaser.Scene {
   private readonly visualTheme = defaultVisualTheme;
@@ -179,6 +177,7 @@ export class BootScene extends Phaser.Scene {
   private hudZoneText: Phaser.GameObjects.Text | undefined;
   private hudQuestStatusText!: Phaser.GameObjects.Text;
   private hudInventoryText!: Phaser.GameObjects.Text;
+  private hudKitTitleText!: Phaser.GameObjects.Text;
   private hudPanelNavTexts!: Record<UiPanelId, Phaser.GameObjects.Text>;
   private promptText!: Phaser.GameObjects.Text;
   private dialoguePanel!: Phaser.GameObjects.Container;
@@ -442,7 +441,7 @@ export class BootScene extends Phaser.Scene {
     if (rect.label) {
       this.addWorldObject(
         this.add
-          .text(rect.x + rect.width / 2, rect.y + 18, rect.label, {
+          .text(rect.x + rect.width / 2, rect.y + 18, this.getRectLabel(rect), {
             color: '#1d2732',
             fontFamily: 'Arial, Helvetica, sans-serif',
             fontSize: '18px',
@@ -503,7 +502,7 @@ export class BootScene extends Phaser.Scene {
           .text(
             exit.position.x,
             exit.position.y - exit.radius - 16,
-            exit.label,
+            this.getZoneExitLabel(zone.id, exit),
             {
               align: 'center',
               backgroundColor: '#fff8e8',
@@ -621,7 +620,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private getInteractableInitial(interactable: StreetInteractable): string {
-    return interactable.name.trim().slice(0, 1).toUpperCase() || '?';
+    return this.getInteractableDisplayName(interactable).trim().slice(0, 1).toUpperCase() || '?';
   }
 
   private createPlayer(position: Vector3State): void {
@@ -686,7 +685,7 @@ export class BootScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH);
     hudPanel.add(this.createPanelBackground(430, 128, 'panel', 'accent', 0.9));
-    this.hudZoneText = this.add.text(18, 14, this.currentZone.displayName, {
+    this.hudZoneText = this.add.text(18, 14, this.getZoneDisplayName(this.currentZone), {
       color: uiSkin.colors.accent,
       fontFamily: uiSkin.fontFamilies.heading,
       fontSize: '18px',
@@ -722,18 +721,34 @@ export class BootScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH);
     navPanel.add(this.createPanelBackground(250, 128, 'panel', 'accent', 0.9));
-    navPanel.add(
-      this.add.text(18, 14, 'Pigeon Kit', {
+    this.hudKitTitleText = this.add.text(
+      18,
+      14,
+      this.t(firstPlayableMessageIds.ui.kitTitle, 'Pigeon Kit'),
+      {
         color: uiSkin.colors.accent,
         fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '16px',
         fontStyle: 'bold',
-      }),
+      },
     );
+    navPanel.add(this.hudKitTitleText);
     this.hudPanelNavTexts = {
-      questLog: this.createHudNavText(18, 44, 'J', uiPanelLabels.questLog),
-      inventory: this.createHudNavText(18, 72, 'I', uiPanelLabels.inventory),
-      map: this.createHudNavText(18, 100, 'M', uiPanelLabels.map),
+      questLog: this.createHudNavText(
+        18,
+        44,
+        'J',
+        uiPanelMessageIds.questLog,
+        'Quest',
+      ),
+      inventory: this.createHudNavText(
+        18,
+        72,
+        'I',
+        uiPanelMessageIds.inventory,
+        'Bag',
+      ),
+      map: this.createHudNavText(18, 100, 'M', uiPanelMessageIds.map, 'Map'),
     };
     navPanel.add(Object.values(this.hudPanelNavTexts));
 
@@ -763,22 +778,32 @@ export class BootScene extends Phaser.Scene {
         .rectangle(0, 0, 820, 138, this.hexThemeColor('panel'), 0.96)
         .setStrokeStyle(3, this.hexThemeColor('accent'), 0.86),
       this.add.ellipse(-350, -12, 82, 82, this.hexThemeColor('promptPanel'), 0.95),
-      this.add.text(-350, -36, 'PARIS', {
+      this.add.text(
+        -350,
+        -36,
+        this.t(firstPlayableMessageIds.ui.brandParis, 'PARIS'),
+        {
         align: 'center',
         color: uiSkin.colors.promptText,
         fixedWidth: 76,
         fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '12px',
         fontStyle: 'bold',
-      }).setOrigin(0.5),
-      this.add.text(-350, -12, 'PIGEON', {
+        },
+      ).setOrigin(0.5),
+      this.add.text(
+        -350,
+        -12,
+        this.t(firstPlayableMessageIds.ui.brandPigeon, 'PIGEON'),
+        {
         align: 'center',
         color: uiSkin.colors.promptText,
         fixedWidth: 76,
         fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '12px',
         fontStyle: 'bold',
-      }).setOrigin(0.5),
+        },
+      ).setOrigin(0.5),
     ]);
     this.dialogueSpeaker = this.add.text(-292, -52, '', {
       color: uiSkin.colors.accent,
@@ -800,8 +825,11 @@ export class BootScene extends Phaser.Scene {
     this.mapPanel = this.createMapPanel().setVisible(false);
 
     this.completionOverlay = this.createOverlay(
-      'First playable complete',
-      'Madame Brioche declares you an accredited crumb courier. Press R to restart.',
+      this.t(firstPlayableMessageIds.ui.completionTitle, 'First playable complete'),
+      this.t(
+        firstPlayableMessageIds.ui.completionBody,
+        'Madame Brioche declares you an accredited crumb courier. Press R to restart.',
+      ),
     ).setVisible(this.isCompleted());
 
     this.pauseOverlay = this.createPauseOverlay().setVisible(false);
@@ -824,11 +852,12 @@ export class BootScene extends Phaser.Scene {
     x: number,
     y: number,
     key: string,
-    label: string,
+    labelId: MessageId,
+    labelFallback: string,
   ): Phaser.GameObjects.Text {
     const { uiSkin } = this.visualTheme;
 
-    return this.add.text(x, y, `${key}  ${label}`, {
+    return this.add.text(x, y, `${key}  ${this.t(labelId, labelFallback)}`, {
       color: uiSkin.colors.panelText,
       fixedWidth: 210,
       fontFamily: uiSkin.fontFamilies.body,
@@ -845,7 +874,7 @@ export class BootScene extends Phaser.Scene {
 
     panel.add(this.createPanelBackground(776, 360, 'panel', 'accent', 1));
     panel.add(
-      this.add.text(28, 24, crumbCourierQuest.title, {
+      this.add.text(28, 24, this.getQuestTitle(), {
         color: uiSkin.colors.accent,
         fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '24px',
@@ -853,7 +882,7 @@ export class BootScene extends Phaser.Scene {
       }),
     );
     panel.add(
-      this.add.text(28, 62, crumbCourierQuest.premise, {
+      this.add.text(28, 62, this.getQuestPremise(), {
         color: uiSkin.colors.panelText,
         fixedWidth: 712,
         fontFamily: uiSkin.fontFamilies.body,
@@ -892,7 +921,7 @@ export class BootScene extends Phaser.Scene {
 
     panel.add(this.createPanelBackground(736, 372, 'panel', 'accent', 1));
     panel.add(
-      this.add.text(28, 24, 'Inventory', {
+      this.add.text(28, 24, this.t(firstPlayableMessageIds.ui.inventoryTitle, 'Inventory'), {
         color: uiSkin.colors.accent,
         fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '24px',
@@ -900,7 +929,7 @@ export class BootScene extends Phaser.Scene {
       }),
     );
     panel.add(
-      this.add.text(28, 62, defaultEquipmentCatalog.displayName, {
+      this.add.text(28, 62, this.getEquipmentCatalogDisplayName(), {
         color: uiSkin.colors.panelText,
         fontFamily: uiSkin.fontFamilies.body,
         fontSize: '15px',
@@ -955,7 +984,7 @@ export class BootScene extends Phaser.Scene {
 
     panel.add(this.createPanelBackground(350, 356, 'panel', 'accent', 1));
     panel.add(
-      this.add.text(26, 24, 'Map', {
+      this.add.text(26, 24, this.t(firstPlayableMessageIds.ui.mapTitle, 'Map'), {
         color: uiSkin.colors.accent,
         fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '24px',
@@ -963,7 +992,7 @@ export class BootScene extends Phaser.Scene {
       }),
     );
     panel.add(
-      this.add.text(26, 58, mapZone.displayName, {
+      this.add.text(26, 58, this.getZoneDisplayName(mapZone), {
         color: uiSkin.colors.panelText,
         fontFamily: uiSkin.fontFamilies.body,
         fontSize: '15px',
@@ -1067,11 +1096,21 @@ export class BootScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 10);
     const menuRows = [
-      `${this.formatActionControls('pause')}  Resume`,
-      `${this.formatActionControls('questLog')}  Quest log`,
-      `${this.formatActionControls('inventory')}  Inventory`,
-      `${this.formatActionControls('map')}  Map`,
-      `${this.formatActionControls('restart')}  Restart`,
+      this.t(firstPlayableMessageIds.ui.pauseMenuResume, '{keys}  Resume', {
+        keys: this.formatActionControls('pause'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuQuestLog, '{keys}  Quest log', {
+        keys: this.formatActionControls('questLog'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuInventory, '{keys}  Inventory', {
+        keys: this.formatActionControls('inventory'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuMap, '{keys}  Map', {
+        keys: this.formatActionControls('map'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuRestart, '{keys}  Restart', {
+        keys: this.formatActionControls('restart'),
+      }),
     ];
 
     this.settingsText = this.add.text(238, 252, '', {
@@ -1097,14 +1136,19 @@ export class BootScene extends Phaser.Scene {
       this.add
         .rectangle(480, 270, 580, 430, this.hexThemeColor('overlayPanel'), 0.98)
         .setStrokeStyle(4, this.hexThemeColor('panel')),
-      this.add.text(480, 98, 'Paused', {
+      this.add.text(
+        480,
+        98,
+        this.t(firstPlayableMessageIds.ui.pauseTitle, 'Paused'),
+        {
         align: 'center',
         color: uiSkin.colors.panel,
         fixedWidth: 500,
         fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '32px',
         fontStyle: 'bold',
-      }).setOrigin(0.5),
+        },
+      ).setOrigin(0.5),
       this.add.text(238, 140, menuRows.join('\n'), {
         color: uiSkin.colors.overlayText,
         fixedWidth: 484,
@@ -1193,8 +1237,32 @@ export class BootScene extends Phaser.Scene {
   }
 
   private updateSettings(settings: GameSettings): void {
+    const previousLanguage = this.settings.language;
     this.settings = saveGameSettings(settings);
     this.applySettings();
+
+    if (previousLanguage !== this.settings.language) {
+      this.refreshLocalizedUi();
+    }
+  }
+
+  private refreshLocalizedUi(): void {
+    this.hudZoneText?.setText(this.getZoneDisplayName(this.currentZone));
+    this.hudKitTitleText?.setText(
+      this.t(firstPlayableMessageIds.ui.kitTitle, 'Pigeon Kit'),
+    );
+    this.hudPanelNavTexts.questLog.setText(
+      `J  ${this.t(uiPanelMessageIds.questLog, 'Quest')}`,
+    );
+    this.hudPanelNavTexts.inventory.setText(
+      `I  ${this.t(uiPanelMessageIds.inventory, 'Bag')}`,
+    );
+    this.hudPanelNavTexts.map.setText(
+      `M  ${this.t(uiPanelMessageIds.map, 'Map')}`,
+    );
+    this.updateQuestUi();
+    this.rebuildMapPanel();
+    this.updateSettingsUi();
   }
 
   private updateSettingsUi(): void {
@@ -1203,30 +1271,71 @@ export class BootScene extends Phaser.Scene {
     }
 
     const volumeText = this.settings.volume.muted
-      ? 'Muted'
+      ? this.t(firstPlayableMessageIds.ui.statusMuted, 'Muted')
       : `${Math.round(this.settings.volume.master * 100)}%`;
-    const subtitlesText = this.settings.subtitles ? 'On' : 'Off';
-    const reducedMotionText = this.settings.reducedMotion ? 'On' : 'Off';
+    const subtitlesText = this.getOnOffText(this.settings.subtitles);
+    const reducedMotionText = this.getOnOffText(this.settings.reducedMotion);
+    const mutedText = this.getOnOffText(this.settings.volume.muted);
 
     this.settingsText.setText(
       [
-        `Volume: ${volumeText}  [ / ]`,
-        `Subtitles: ${subtitlesText}  T`,
-        `Language: ${this.getLanguageLabel()}  L`,
-        `Reduced motion: ${reducedMotionText}  M`,
-        `Mute: ${this.settings.volume.muted ? 'On' : 'Off'}  V`,
+        this.t(firstPlayableMessageIds.ui.settingsVolume, 'Volume: {volume}  [ / ]', {
+          volume: volumeText,
+        }),
+        this.t(firstPlayableMessageIds.ui.settingsSubtitles, 'Subtitles: {status}  T', {
+          status: subtitlesText,
+        }),
+        this.t(firstPlayableMessageIds.ui.settingsLanguage, 'Language: {language}  L', {
+          language: this.getLanguageLabel(),
+        }),
+        this.t(
+          firstPlayableMessageIds.ui.settingsReducedMotion,
+          'Reduced motion: {status}  M',
+          {
+            status: reducedMotionText,
+          },
+        ),
+        this.t(firstPlayableMessageIds.ui.settingsMute, 'Mute: {status}  V', {
+          status: mutedText,
+        }),
         '',
-        `Move: ${this.formatActionControls('moveUp')} / ${this.formatActionControls('moveLeft')} / ${this.formatActionControls('moveDown')} / ${this.formatActionControls('moveRight')}`,
-        `Interact: ${this.formatActionControls('interact')}`,
-        `Hop-flap: ${this.formatActionControls('hopFlap')}`,
-        `Panels: ${this.formatActionControls('questLog')} quest / ${this.formatActionControls('inventory')} bag / ${this.formatActionControls('map')} map`,
-        `Pause: ${this.formatActionControls('pause')}    Restart: ${this.formatActionControls('restart')}`,
+        this.t(firstPlayableMessageIds.ui.pauseMove, 'Move: {up} / {left} / {down} / {right}', {
+          down: this.formatActionControls('moveDown'),
+          left: this.formatActionControls('moveLeft'),
+          right: this.formatActionControls('moveRight'),
+          up: this.formatActionControls('moveUp'),
+        }),
+        this.t(firstPlayableMessageIds.ui.pauseInteract, 'Interact: {keys}', {
+          keys: this.formatActionControls('interact'),
+        }),
+        this.t(firstPlayableMessageIds.ui.pauseHopFlap, 'Hop-flap: {keys}', {
+          keys: this.formatActionControls('hopFlap'),
+        }),
+        this.t(
+          firstPlayableMessageIds.ui.settingsPanels,
+          'Panels: {questKeys} quest / {inventoryKeys} bag / {mapKeys} map',
+          {
+            inventoryKeys: this.formatActionControls('inventory'),
+            mapKeys: this.formatActionControls('map'),
+            questKeys: this.formatActionControls('questLog'),
+          },
+        ),
+        this.t(
+          firstPlayableMessageIds.ui.settingsPause,
+          'Pause: {pauseKeys}    Restart: {restartKeys}',
+          {
+            pauseKeys: this.formatActionControls('pause'),
+            restartKeys: this.formatActionControls('restart'),
+          },
+        ),
       ].join('\n'),
     );
   }
 
   private getLanguageLabel(): string {
-    return this.settings.language === 'fr' ? 'French' : 'English';
+    return this.settings.language === 'fr'
+      ? this.t(firstPlayableMessageIds.ui.languageFrench, 'French')
+      : this.t(firstPlayableMessageIds.ui.languageEnglish, 'English');
   }
 
   private formatActionControls(action: PlayerInputAction): string {
@@ -1245,6 +1354,130 @@ export class BootScene extends Phaser.Scene {
     if (hasAudibleCue) {
       this.audioThemeRuntime.dispatchEvent(eventId);
     }
+  }
+
+  private t(
+    id: MessageId,
+    fallback: string,
+    variables?: MessageVariables,
+  ): string {
+    return localizeFirstPlayableMessage(
+      id,
+      this.settings?.language ?? 'en',
+      fallback,
+      variables,
+    );
+  }
+
+  private getOnOffText(value: boolean): string {
+    return value
+      ? this.t(firstPlayableMessageIds.ui.statusOn, 'On')
+      : this.t(firstPlayableMessageIds.ui.statusOff, 'Off');
+  }
+
+  private getZoneDisplayName(zone: FirstPlayableZone): string {
+    return this.t(
+      firstPlayableMessageIds.story.zoneTitle(zone.id),
+      zone.displayName,
+    );
+  }
+
+  private getZoneExitLabel(zoneId: string, exit: ContentPackZoneExit): string {
+    return this.t(
+      firstPlayableMessageIds.story.zoneExitLabel(zoneId, exit.id),
+      exit.label,
+    );
+  }
+
+  private getRectLabel(rect: RectSpec): string {
+    return this.t(
+      firstPlayableMessageIds.story.rectLabel(this.currentZone.id, rect.id),
+      rect.label ?? '',
+    );
+  }
+
+  private getInteractableDisplayName(interactable: StreetInteractable): string {
+    return this.t(
+      firstPlayableMessageIds.story.interactableName(interactable.id),
+      interactable.name,
+    );
+  }
+
+  private getQuestTitle(): string {
+    return this.t(
+      firstPlayableMessageIds.story.questTitle(crumbCourierQuest.id),
+      crumbCourierQuest.title,
+    );
+  }
+
+  private getQuestPremise(): string {
+    return this.t(
+      firstPlayableMessageIds.story.questPremise(crumbCourierQuest.id),
+      crumbCourierQuest.premise,
+    );
+  }
+
+  private getQuestStatusLabel(status: CrumbCourierQuestStatus): string {
+    const fallback = {
+      not_started: 'Available',
+      accepted: 'Active',
+      tag_collected: 'Delivery',
+      completed: 'Complete',
+    } as const satisfies Record<CrumbCourierQuestStatus, string>;
+
+    return this.t(firstPlayableMessageIds.ui.questStatus(status), fallback[status]);
+  }
+
+  private getQuestObjectiveText(status: CrumbCourierQuestStatus): string {
+    const objective = crumbCourierQuest.objectives.find(
+      (candidate) => candidate.status === status,
+    );
+
+    return this.t(
+      firstPlayableMessageIds.story.questObjective(crumbCourierQuest.id, status),
+      objective?.text ?? '',
+    );
+  }
+
+  private getQuestRewardName(rewardId: string, fallback: string): string {
+    return this.t(
+      firstPlayableMessageIds.story.questRewardName(
+        crumbCourierQuest.id,
+        rewardId,
+      ),
+      fallback,
+    );
+  }
+
+  private getEquipmentCatalogDisplayName(): string {
+    return this.t(
+      firstPlayableMessageIds.item.catalogDisplayName(defaultEquipmentCatalog.id),
+      defaultEquipmentCatalog.displayName,
+    );
+  }
+
+  private getEquipmentSlotDisplayName(
+    slotId: string,
+    fallback: string,
+  ): string {
+    return this.t(
+      firstPlayableMessageIds.item.slotDisplayName(slotId),
+      fallback,
+    );
+  }
+
+  private getItemDisplayName(item: ItemDefinition): string {
+    return this.t(
+      firstPlayableMessageIds.item.itemDisplayName(item.id),
+      item.displayName,
+    );
+  }
+
+  private getItemDescription(item: ItemDefinition): string {
+    return this.t(
+      firstPlayableMessageIds.item.itemDescription(item.id),
+      item.description,
+    );
   }
 
   private updateMovement(delta: number): void {
@@ -1375,7 +1608,12 @@ export class BootScene extends Phaser.Scene {
     }
 
     this.promptText
-      .setText(`E - ${this.getActivePromptText(activeInteraction)}`)
+      .setText(
+        this.t(firstPlayableMessageIds.ui.promptInteract, '{key} - {action}', {
+          action: this.getActivePromptText(activeInteraction),
+          key: 'E',
+        }),
+      )
       .setVisible(true);
 
     if (this.getActiveInteractionId(activeInteraction) !== previousTargetId) {
@@ -1442,7 +1680,16 @@ export class BootScene extends Phaser.Scene {
   }
 
   private getPromptText(interactable: StreetInteractable): string {
-    const authoredPrompt = this.getQuestStatusString(interactable.promptByStatus);
+    const promptStatus = this.getQuestStatusKey(interactable.promptByStatus);
+    const authoredPrompt = promptStatus
+      ? this.t(
+          firstPlayableMessageIds.story.interactablePrompt(
+            interactable.id,
+            promptStatus,
+          ),
+          interactable.promptByStatus?.[promptStatus] ?? '',
+        )
+      : undefined;
 
     if (authoredPrompt) {
       return authoredPrompt;
@@ -1461,13 +1708,19 @@ export class BootScene extends Phaser.Scene {
     }
 
     return interactable.kind === 'npc'
-      ? `talk to ${interactable.name}`
-      : `inspect ${interactable.name.toLowerCase()}`;
+      ? this.t(firstPlayableMessageIds.ui.promptTalkTo, 'talk to {name}', {
+          name: this.getInteractableDisplayName(interactable),
+        })
+      : this.t(firstPlayableMessageIds.ui.promptInspect, 'inspect {name}', {
+          name: this.getInteractableDisplayName(interactable).toLowerCase(),
+        });
   }
 
   private getActivePromptText(activeInteraction: ActiveInteraction): string {
     if (activeInteraction.kind === 'exit') {
-      return `go to ${activeInteraction.exit.label}`;
+      return this.t(firstPlayableMessageIds.ui.promptExit, 'go to {label}', {
+        label: this.getZoneExitLabel(this.currentZone.id, activeInteraction.exit),
+      });
     }
 
     return this.getPromptText(activeInteraction.interactable);
@@ -1513,7 +1766,11 @@ export class BootScene extends Phaser.Scene {
       this.dispatchAudioEvent(audioEventIds.fountainInspected);
     }
 
-    this.showDialogue(this.getInteractableDialogue(interactable));
+    const dialogueId = this.getInteractableDialogueId(interactable);
+
+    if (dialogueId) {
+      this.showDialogueById(dialogueId);
+    }
   }
 
   private useZoneExit(exit: ContentPackZoneExit): void {
@@ -1532,7 +1789,7 @@ export class BootScene extends Phaser.Scene {
     this.movementVelocity = { x: 0, y: 0 };
     this.movementSpeedRatio = 0;
     this.dialoguePanel.setVisible(false);
-    this.hudZoneText?.setText(transition.targetZone.displayName);
+    this.hudZoneText?.setText(this.getZoneDisplayName(transition.targetZone));
     this.rebuildMapPanel();
     this.updateCameraFocus();
     this.updatePlayerDepth();
@@ -1545,7 +1802,7 @@ export class BootScene extends Phaser.Scene {
   private useCafeOwnerInteraction(): void {
     if (this.questState.status === 'not_started') {
       this.questState = advanceCrumbCourier(this.questState, 'accept');
-      this.showDialogue(firstPlayableContent.dialogue.cafeIntro);
+      this.showDialogueById('cafeIntro');
       this.dispatchAudioEvent(audioEventIds.crumbCourierAccepted);
       this.persistSnapshot();
       this.updateQuestUi();
@@ -1553,7 +1810,7 @@ export class BootScene extends Phaser.Scene {
     }
 
     if (this.questState.status === 'accepted') {
-      this.showDialogue(firstPlayableContent.dialogue.cafeReminder);
+      this.showDialogueById('cafeReminder');
       return;
     }
 
@@ -1567,7 +1824,7 @@ export class BootScene extends Phaser.Scene {
         CRUMB_COURIER_REWARD_ID,
       );
       this.equipment = this.equipBeret(this.inventory, this.equipment);
-      this.showDialogue(firstPlayableContent.dialogue.cafeComplete);
+      this.showDialogueById('cafeComplete');
       this.dispatchAudioEvent(audioEventIds.crumbCourierCompleted);
       this.persistSnapshot();
       this.updateQuestUi();
@@ -1576,24 +1833,28 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
-    this.showDialogue(firstPlayableContent.dialogue.cafeAfterComplete);
+    this.showDialogueById('cafeAfterComplete');
   }
 
   private useChalkTagInteraction(): void {
     if (this.questState.status !== 'accepted') {
-      this.showDialogue(firstPlayableContent.dialogue.chalkBeforeQuest);
+      this.showDialogueById('chalkBeforeQuest');
       return;
     }
 
     this.questState = advanceCrumbCourier(this.questState, 'collect_tag');
-    this.showDialogue(firstPlayableContent.dialogue.chalkCollected);
+    this.showDialogueById('chalkCollected');
     this.dispatchAudioEvent(audioEventIds.chalkTagCollected);
     this.updateChalkVisibility();
     this.persistSnapshot();
     this.updateQuestUi();
   }
 
-  private showDialogue(lines: readonly DialogueLine[]): void {
+  private showDialogueById(dialogueId: string): void {
+    this.showDialogue(dialogueId, firstPlayableContent.dialogue[dialogueId] ?? []);
+  }
+
+  private showDialogue(dialogueId: string, lines: readonly DialogueLine[]): void {
     this.dialogueTimer?.remove(false);
 
     if (lines.length === 0) {
@@ -1601,10 +1862,11 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
-    this.showDialogueLine(lines, 0);
+    this.showDialogueLine(dialogueId, lines, 0);
   }
 
   private showDialogueLine(
+    dialogueId: string,
     lines: readonly DialogueLine[],
     lineIndex: number,
   ): void {
@@ -1622,8 +1884,18 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
-    this.dialogueSpeaker.setText(line.speaker);
-    this.dialogueText.setText(line.text);
+    this.dialogueSpeaker.setText(
+      this.t(
+        firstPlayableMessageIds.story.dialogueLineSpeaker(dialogueId, lineIndex),
+        line.speaker,
+      ),
+    );
+    this.dialogueText.setText(
+      this.t(
+        firstPlayableMessageIds.story.dialogueLineText(dialogueId, lineIndex),
+        line.text,
+      ),
+    );
     this.dialoguePanel.setVisible(true);
     this.promptText.setVisible(false);
 
@@ -1632,7 +1904,7 @@ export class BootScene extends Phaser.Scene {
 
     this.dialogueTimer = this.time.delayedCall(delayMs, () => {
       if (nextLineIndex < lines.length) {
-        this.showDialogueLine(lines, nextLineIndex);
+        this.showDialogueLine(dialogueId, lines, nextLineIndex);
         return;
       }
 
@@ -1640,25 +1912,47 @@ export class BootScene extends Phaser.Scene {
     });
   }
 
-  private getInteractableDialogue(
+  private getInteractableDialogueId(
     interactable: StreetInteractable,
-  ): readonly DialogueLine[] {
+  ): string | undefined {
     const dialogueId = this.getQuestStatusString(interactable.dialogueByStatus);
 
-    return dialogueId ? firstPlayableContent.dialogue[dialogueId] ?? [] : [];
+    return dialogueId && firstPlayableContent.dialogue[dialogueId]
+      ? dialogueId
+      : undefined;
   }
 
   private getQuestStatusString(
     valuesByStatus: QuestStatusStringMap | undefined,
   ): string | undefined {
-    return valuesByStatus?.[this.questState.status] ?? valuesByStatus?.default;
+    const statusKey = this.getQuestStatusKey(valuesByStatus);
+
+    return statusKey ? valuesByStatus?.[statusKey] : undefined;
+  }
+
+  private getQuestStatusKey(
+    valuesByStatus: QuestStatusStringMap | undefined,
+  ): keyof QuestStatusStringMap | undefined {
+    if (!valuesByStatus) {
+      return undefined;
+    }
+
+    return valuesByStatus[this.questState.status] !== undefined
+      ? this.questState.status
+      : valuesByStatus.default !== undefined
+        ? 'default'
+        : undefined;
   }
 
   private updateQuestUi(): void {
     this.hudQuestStatusText.setText(
-      `${crumbCourierQuest.title} - ${questStatusLabels[this.questState.status]}`,
+      `${this.getQuestTitle()} - ${this.getQuestStatusLabel(this.questState.status)}`,
     );
-    this.objectiveText.setText(`Objective: ${getObjectiveText(this.questState)}`);
+    this.objectiveText.setText(
+      this.t(firstPlayableMessageIds.ui.objective, 'Objective: {objective}', {
+        objective: this.getQuestObjectiveText(this.questState.status),
+      }),
+    );
     this.hudInventoryText.setText(this.getHudInventoryText());
     this.updateQuestLogPanel();
     this.updateInventoryPanel();
@@ -1678,7 +1972,9 @@ export class BootScene extends Phaser.Scene {
       const stageText = this.questStageTexts[index];
 
       stageText
-        ?.setText(`${marker} ${objective.text}`)
+        ?.setText(
+          `${marker} ${this.getQuestObjectiveText(objective.status)}`,
+        )
         .setColor(
           stageState === 'active'
             ? this.visualTheme.uiSkin.colors.accent
@@ -1688,13 +1984,18 @@ export class BootScene extends Phaser.Scene {
     });
 
     const rewardNames = crumbCourierQuest.rewards
-      .map((reward) => reward.name)
+      .map((reward) => this.getQuestRewardName(reward.id, reward.name))
       .join(', ');
     const rewardClaimed = this.questState.rewards.some(
       (reward) => reward.id === CRUMB_COURIER_REWARD_ID,
     );
     this.questRewardText.setText(
-      `Reward: ${rewardNames}${rewardClaimed ? ' claimed' : ' pending'}`,
+      this.t(firstPlayableMessageIds.ui.questReward, 'Reward: {rewards} {status}', {
+        rewards: rewardNames,
+        status: rewardClaimed
+          ? this.t(firstPlayableMessageIds.ui.questRewardClaimed, 'claimed')
+          : this.t(firstPlayableMessageIds.ui.questRewardPending, 'pending'),
+      }),
     );
   }
 
@@ -1719,22 +2020,34 @@ export class BootScene extends Phaser.Scene {
 
       if (!entry) {
         text
-          .setText(index === 0 && entries.length === 0 ? 'Satchel empty.' : '')
+          .setText(
+            index === 0 && entries.length === 0
+              ? this.t(firstPlayableMessageIds.ui.inventoryEmpty, 'Satchel empty.')
+              : '',
+          )
           .setAlpha(0.68);
         return;
       }
 
       const quantity = entry.quantity > 1 ? ` x${entry.quantity}` : '';
       const source =
-        entry.source === 'quest' ? 'Quest item' : this.formatItemType(entry.item);
+        entry.source === 'quest'
+          ? this.t(firstPlayableMessageIds.ui.itemType('quest'), 'Quest item')
+          : this.formatItemType(entry.item);
       const equipped =
         entry.equippedSlotNames.length > 0
-          ? ` - equipped: ${entry.equippedSlotNames.join(', ')}`
+          ? ` - ${this.t(
+              firstPlayableMessageIds.ui.inventoryEquipped,
+              'equipped: {slots}',
+              {
+                slots: entry.equippedSlotNames.join(', '),
+              },
+            )}`
           : '';
 
       text
         .setText(
-          `${entry.item.displayName}${quantity} - ${source}${equipped}\n${entry.item.description}`,
+          `${this.getItemDisplayName(entry.item)}${quantity} - ${source}${equipped}\n${this.getItemDescription(entry.item)}`,
         )
         .setAlpha(1);
     });
@@ -1790,33 +2103,57 @@ export class BootScene extends Phaser.Scene {
       (count, itemIds) => count + itemIds.length,
       0,
     );
-    const itemLabel = itemCount === 1 ? 'item' : 'items';
+    const itemLabel = itemCount === 1
+      ? this.t(firstPlayableMessageIds.ui.hudItemSingular, 'item')
+      : this.t(firstPlayableMessageIds.ui.hudItemPlural, 'items');
 
-    return `Satchel: ${itemCount} ${itemLabel} | Equipped: ${equippedCount}`;
+    return this.t(
+      firstPlayableMessageIds.ui.hudInventory,
+      'Satchel: {itemCount} {itemLabel} | Equipped: {equippedCount}',
+      {
+        equippedCount,
+        itemCount,
+        itemLabel,
+      },
+    );
   }
 
   private getEquipmentSummaryText(): string {
     const slotSummaries = defaultEquipmentCatalog.slots.map((slot) => {
       const itemNames = (this.equipment.slotItems[slot.id] ?? [])
-        .map((itemId) => this.findItemDefinition(itemId)?.displayName)
+        .map((itemId) => {
+          const item = this.findItemDefinition(itemId);
+
+          return item ? this.getItemDisplayName(item) : undefined;
+        })
         .filter((name): name is string => Boolean(name));
 
-      return `${slot.displayName}: ${
-        itemNames.length > 0 ? itemNames.join(', ') : 'Empty'
+      return `${this.getEquipmentSlotDisplayName(slot.id, slot.displayName)}: ${
+        itemNames.length > 0
+          ? itemNames.join(', ')
+          : this.t(firstPlayableMessageIds.ui.equipmentEmpty, 'Empty')
       }`;
     });
 
-    return `Equipment - ${slotSummaries.join(' | ')}`;
+    return this.t(
+      firstPlayableMessageIds.ui.equipmentSummary,
+      'Equipment - {slots}',
+      {
+        slots: slotSummaries.join(' | '),
+      },
+    );
   }
 
   private getEquippedSlotNames(itemId: string): readonly string[] {
     return defaultEquipmentCatalog.slots
       .filter((slot) => this.equipment.slotItems[slot.id]?.includes(itemId))
-      .map((slot) => slot.displayName);
+      .map((slot) => this.getEquipmentSlotDisplayName(slot.id, slot.displayName));
   }
 
   private formatItemType(item: ItemDefinition): string {
-    return item.itemType.charAt(0).toUpperCase() + item.itemType.slice(1);
+    const fallback = item.itemType.charAt(0).toUpperCase() + item.itemType.slice(1);
+
+    return this.t(firstPlayableMessageIds.ui.itemType(item.itemType), fallback);
   }
 
   private findItemDefinition(itemId: string): ItemDefinition | undefined {
@@ -1838,14 +2175,19 @@ export class BootScene extends Phaser.Scene {
 
     if (!target) {
       this.mapObjectiveMarker.setVisible(false);
-      this.mapObjectiveText.setText('Route complete. Rue des Miettes is open.');
+      this.mapObjectiveText.setText(
+        this.t(
+          firstPlayableMessageIds.ui.mapRouteComplete,
+          'Route complete. Rue des Miettes is open.',
+        ),
+      );
       return;
     }
 
     if (target.zoneId !== this.currentZone.id) {
       this.mapObjectiveMarker.setVisible(false);
       this.mapObjectiveText.setText(
-        `${this.currentZone.displayName}\n${getObjectiveText(this.questState)}`,
+        `${this.getZoneDisplayName(this.currentZone)}\n${this.getQuestObjectiveText(this.questState.status)}`,
       );
       return;
     }
@@ -1855,7 +2197,9 @@ export class BootScene extends Phaser.Scene {
       .setPosition(targetPoint.x, targetPoint.y)
       .setVisible(true);
     this.mapObjectiveText.setText(
-      `Target: ${target.name}\n${getObjectiveText(this.questState)}`,
+      `${this.t(firstPlayableMessageIds.ui.mapTarget, 'Target: {target}', {
+        target: this.getInteractableDisplayName(target),
+      })}\n${this.getQuestObjectiveText(this.questState.status)}`,
     );
   }
 
@@ -2162,7 +2506,7 @@ export class BootScene extends Phaser.Scene {
           y: interactable.position.y,
         }),
       ),
-      objective: getObjectiveText(this.questState),
+      objective: this.getQuestObjectiveText(this.questState.status),
       playerPosition: {
         x: this.player.x,
         y: this.player.y,
@@ -2181,7 +2525,9 @@ export class BootScene extends Phaser.Scene {
       zoneExits: this.currentZone.exits.map((exit) => ({
         id: exit.id,
         interactionRadius: exit.radius,
-        prompt: `go to ${exit.label}`,
+        prompt: this.t(firstPlayableMessageIds.ui.promptExit, 'go to {label}', {
+          label: this.getZoneExitLabel(this.currentZone.id, exit),
+        }),
         targetZoneId: exit.targetZoneId,
         x: exit.position.x,
         y: exit.position.y,
