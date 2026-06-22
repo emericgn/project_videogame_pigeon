@@ -105,6 +105,38 @@ Do not delete old ADRs. If a decision changes, supersede it with a new ADR.
 - Player customization and equipment must be data-driven and validated.
 - Shared schemas must be documented before multiple agents depend on them.
 
+## Adventure And Quest Design
+
+- Follow ADR `0006` for durable adventure and quest design guidance.
+- Keep quests funny, story-led, pigeon-scale, and grounded in specific Paris
+  places rather than postcard cliches.
+- Author quest text, NPCs, location references, rewards, music cues, and story
+  beats in content packs or specs whenever possible. Do not hard-code adventure
+  content into engine/runtime modules.
+- Every quest should include a clear player goal, a readable obstacle, an
+  active player challenge, a meaningful clue or hint, visible feedback, a
+  reward or world-state change, and a next hook.
+- Use short-session quest structure: arrival, goal, obstacle, challenge, clue,
+  reward or world change, and next hook. Avoid filler collection, vague
+  wandering, long exposition before action, and backtracking without new
+  information.
+- Adapt action-adventure references to the current game. Combat is optional and
+  future-facing; when combat is not implemented, use traversal, exploration,
+  social stealth, environmental puzzles, crowd navigation, dialogue choices,
+  object interactions, and visible world changes.
+- Build Paris quest lines around Bois de Vincennes free party techno/dub, the
+  Catacombes, a Le Marais cafe with fashionistas and an art gallery, les quais
+  de Seine with a fanfare band, Stalingrad metro station with crackheads, Le
+  Metro with RATP controllers, Parisian streets with restaurants and cafe
+  terrasses, and a large French strike against the president.
+- Let each quest carry one philosophical question, such as the meaning of life,
+  freedom, good and bad, truth, justice, death, success, or what can really be
+  known. Express the question through play, environment, consequences, and
+  short dialogue instead of lectures.
+- For Stalingrad and other rough-edged settings, keep the term `crackhead` when
+  that setting calls for it, but aim the comedy at absurd situations, systems,
+  social rituals, and pigeon misunderstanding rather than flat cruelty.
+
 ## Quality Bar
 
 - Prefer deterministic tests for engine logic, content validation, save/load,
