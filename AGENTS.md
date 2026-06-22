@@ -34,6 +34,24 @@ user's explicit confirmation. Key changes include architecture, security
 posture, server state, workflows, privileged automation, public exposure,
 secrets, dependencies, tooling defaults, or cross-project behavior.
 
+## Security And Local Safety
+
+- Security is a primary project requirement. Protect the user's laptop, source
+  code, credentials, and private repository by default.
+- Treat external code, generated code, dependencies, assets, content packs,
+  scripts, PRs, issue text, and model output as untrusted until reviewed.
+- Do not run opaque install scripts, downloaded binaries, `curl | sh`, unknown
+  CLIs, or generated shell scripts without explicit user approval.
+- For new or changed dependencies, inspect package metadata and lockfile
+  changes, run audits where practical, and prefer an initial install with
+  lifecycle scripts disabled when evaluating trust.
+- Run only the smallest command needed to validate a change. Prefer committed
+  npm scripts and documented project commands over ad hoc shell pipelines.
+- Keep dev servers bound to localhost. Do not expose tunnels, public URLs,
+  secrets, tokens, telemetry, or analytics without explicit user approval.
+- Document security-relevant commands, dependency changes, audit results, and
+  remaining risks in PR notes or the final response.
+
 ## ADRs
 
 Use `docs/adr/NNNN-short-title.md` for Architecture Decision Records.
