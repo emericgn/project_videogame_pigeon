@@ -1,5 +1,10 @@
 import Phaser from 'phaser';
 import {
+  audioEventIds,
+  defaultAudioTheme,
+} from '../audio/defaultAudioTheme';
+import { createAudioThemeRuntime } from '../audio/audioTheme';
+import {
   CRUMB_COURIER_REWARD_ID,
   advanceCrumbCourier,
   crumbCourierQuest,
@@ -55,6 +60,7 @@ const inputActions: readonly PlayerInputAction[] = [
 
 export class BootScene extends Phaser.Scene {
   private readonly visualTheme = defaultVisualTheme;
+  private readonly audioThemeRuntime = createAudioThemeRuntime(defaultAudioTheme);
   private actionKeys!: ActionKeys;
   private player!: Phaser.GameObjects.Container;
   private playerShadow!: Phaser.GameObjects.Ellipse;
@@ -116,6 +122,7 @@ export class BootScene extends Phaser.Scene {
     this.createInteractables();
     this.createPlayer(snapshot.position);
     this.createHud();
+    this.audioThemeRuntime.dispatchEvent(audioEventIds.zoneEnterRueDesMiettes);
     this.updateQuestUi();
     this.updateChalkVisibility();
     this.updateBeretVisibility();
@@ -494,6 +501,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private updateInteractionPrompt(): void {
+    const previousInteractableId = this.activeInteractable?.id;
     const activeInteractable = this.getNearestInteractable();
     this.activeInteractable = activeInteractable;
 
@@ -505,6 +513,10 @@ export class BootScene extends Phaser.Scene {
     this.promptText
       .setText(`E - ${this.getPromptText(activeInteractable)}`)
       .setVisible(true);
+
+    if (activeInteractable.id !== previousInteractableId) {
+      this.audioThemeRuntime.dispatchEvent(audioEventIds.interactionPrompt);
+    }
   }
 
   private getNearestInteractable(): StreetInteractable | undefined {
@@ -594,6 +606,7 @@ export class BootScene extends Phaser.Scene {
       this.appearance = this.unlockBeretAppearance(this.appearance);
       this.equipment = this.equipBeret(this.equipment);
       this.showDialogue(firstPlayableContent.dialogue.cafeComplete);
+      this.audioThemeRuntime.dispatchEvent(audioEventIds.crumbCourierCompleted);
       this.persistSnapshot();
       this.updateQuestUi();
       this.updateBeretVisibility();
@@ -612,6 +625,7 @@ export class BootScene extends Phaser.Scene {
 
     this.questState = advanceCrumbCourier(this.questState, 'collect_tag');
     this.showDialogue(firstPlayableContent.dialogue.chalkCollected);
+    this.audioThemeRuntime.dispatchEvent(audioEventIds.chalkTagCollected);
     this.updateChalkVisibility();
     this.persistSnapshot();
     this.updateQuestUi();

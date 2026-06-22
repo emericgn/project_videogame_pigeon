@@ -5,6 +5,7 @@ import {
   advanceCrumbCourier,
   createInitialQuestState,
 } from '../../src/game/questState';
+import { DEFAULT_AUDIO_THEME_ID } from '../../src/audio/defaultAudioTheme';
 import {
   SAVE_KIND,
   SAVE_SCHEMA_VERSION,
@@ -39,7 +40,7 @@ describe('game save state', () => {
         contentPackVersion: '0.1.0',
         visualThemeId: DEFAULT_VISUAL_THEME_ID,
         visualThemeVersion: '0.1.0',
-        audioThemeId: 'placeholder_audio',
+        audioThemeId: DEFAULT_AUDIO_THEME_ID,
         audioThemeVersion: '0.1.0',
         equipmentCatalogIds: ['first_playable_equipment'],
         appearanceCatalogIds: ['first_playable_appearance'],
