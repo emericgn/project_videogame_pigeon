@@ -4,75 +4,75 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## P0 Foundation
 
-- [x] Create ADR `0001` choosing the browser game engine and architecture.
-- [x] Define the first playable spec: scope, controls, camera, win condition,
+- [x] P0.1 Create ADR `0001` choosing the browser game engine and architecture.
+- [x] P0.2 Define the first playable spec: scope, controls, camera, win condition,
   and one Paris city quest.
-- [x] Initialize the private GitHub repo workflow: branches, PR template, issue
+- [x] P0.3 Initialize the private GitHub repo workflow: branches, PR template, issue
   labels, CODEOWNERS if useful.
-- [x] Add project stack after ADR: package manager, dev server, build, tests,
+- [x] P0.4 Add project stack after ADR: package manager, dev server, build, tests,
   lint, typecheck, and CI.
-- [x] Create base docs: `README.md`, `docs/specs/`, `docs/adr/`, asset policy,
+- [x] P0.5 Create base docs: `README.md`, `docs/specs/`, `docs/adr/`, asset policy,
   and contribution workflow.
-- [x] Define data contracts for content packs, visual themes, audio themes,
+- [x] P0.6 Define data contracts for content packs, visual themes, audio themes,
   player customization, equipment, and save files.
 
 ## P1 Core Prototype
 
-- [x] Implement a minimal 2.5D movement prototype with camera follow.
-- [x] Build a small Paris street slice with collisions and depth sorting.
-- [x] Add player pigeon controller, idle/walk/fly-hop animation states, and
+- [x] P1.1 Implement a minimal 2.5D movement prototype with camera follow.
+- [x] P1.2 Build a small Paris street slice with collisions and depth sorting.
+- [x] P1.3 Add player pigeon controller, idle/walk/fly-hop animation states, and
   interaction prompts.
-- [x] Implement quest state: accept, progress, complete, reward.
-- [x] Add dialogue with a funny NPC and one short fetch/delivery quest.
-- [x] Add save/load for position, quest state, appearance, and equipment.
+- [x] P1.4 Implement quest state: accept, progress, complete, reward.
+- [x] P1.5 Add dialogue with a funny NPC and one short fetch/delivery quest.
+- [x] P1.6 Add save/load for position, quest state, appearance, and equipment.
 
 ## P2 Modular Systems
 
-- [x] Load story and quest content from data, not engine code.
-- [x] Load replaceable visual theme packs from manifests.
-- [x] Load music, ambience, and sound effects through audio theme mappings.
-- [x] Add player appearance customization: body, feathers, accessory slots.
-- [x] Add equipment inventory with wearable and usable item types.
-- [x] Add content validation tests for malformed packs and missing assets.
+- [x] P2.1 Load story and quest content from data, not engine code.
+- [x] P2.2 Load replaceable visual theme packs from manifests.
+- [x] P2.3 Load music, ambience, and sound effects through audio theme mappings.
+- [x] P2.4 Add player appearance customization: body, feathers, accessory slots.
+- [x] P2.5 Add equipment inventory with wearable and usable item types.
+- [x] P2.6 Add content validation tests for malformed packs and missing assets.
 
 ## P3 Game Feel
 
-- [x] Design UI patterns inspired by strong 2.5D games: readable HUD, quest log,
+- [x] P3.1 Design UI patterns inspired by strong 2.5D games: readable HUD, quest log,
   inventory, dialogue, map, and pause menu.
-- [x] Create three playable zone slices: city, metro, restaurant, and nature.
-- [x] Expand the Paris story arc with recurring jokes, memorable NPCs, and
+- [x] P3.2 Create three playable zone slices: city, metro, restaurant, and nature.
+- [x] P3.3 Expand the Paris story arc with recurring jokes, memorable NPCs, and
   escalating pigeon-sized stakes.
-- [x] Add movement polish: shadows, parallax, depth cues, transitions, and
+- [x] P3.4 Add movement polish: shadows, parallax, depth cues, transitions, and
   responsive input.
-- [x] Add audio polish: main theme, zone ambience, interaction sounds, and
+- [x] P3.5 Add audio polish: main theme, zone ambience, interaction sounds, and
   quest stingers.
-- [x] Add settings: controls, volume, subtitles, language, and reduced motion.
-- [ ] Define a premium pixel-art visual direction for the 2.5D Paris zones,
+- [x] P3.6 Add settings: controls, volume, subtitles, language, and reduced motion.
+- [ ] P3.7 Define a premium pixel-art visual direction for the 2.5D Paris zones,
   inspired by top-tier adventure game presentation without copying protected
   assets, layouts, names, or trademarked style.
-- [ ] Replace prototype visuals with cohesive pixel-art visual theme assets for
+- [ ] P3.8 Replace prototype visuals with cohesive pixel-art visual theme assets for
   streets, metro, restaurants, cafe terrasses, nature, crowds, props, and quest
   landmarks.
-- [ ] Improve visual depth with layered scenery, pixel-consistent lighting,
+- [ ] P3.9 Improve visual depth with layered scenery, pixel-consistent lighting,
   richer palettes, readable shadows, parallax, atmospheric detail, and clear
   foreground/background separation.
-- [ ] Add expressive pixel-art animation polish for the pigeon, NPCs, crowds,
+- [ ] P3.10 Add expressive pixel-art animation polish for the pigeon, NPCs, crowds,
   equipment, props, object interactions, and quest feedback moments.
-- [ ] Bring HUD, dialogue, quest markers, map, inventory, and pause UI into the
+- [ ] P3.11 Bring HUD, dialogue, quest markers, map, inventory, and pause UI into the
   same pixel-art skin while keeping text legible and controls readable.
-- [x] Create an art review checklist covering charm, readability, animation
+- [x] P3.12 Create an art review checklist covering charm, readability, animation
   feel, modular visual-theme boundaries, asset originality, and performance
   budget impact.
 
 ## P4 Production
 
-- [x] Add browser smoke tests for loading, starting, saving, and completing a
+- [x] P4.1 Add browser smoke tests for loading, starting, saving, and completing a
   quest.
-- [x] Add performance budgets for asset size, load time, and frame rate.
-- [x] Add accessibility review and keyboard-only playthrough checks.
-- [x] Add localization pipeline for story, UI, and item text.
-- [x] Add release packaging and deployment workflow after an ADR.
-- [x] Build a content authoring guide for future agent-created stories, themes,
+- [x] P4.2 Add performance budgets for asset size, load time, and frame rate.
+- [x] P4.3 Add accessibility review and keyboard-only playthrough checks.
+- [x] P4.4 Add localization pipeline for story, UI, and item text.
+- [x] P4.5 Add release packaging and deployment workflow after an ADR.
+- [x] P4.6 Build a content authoring guide for future agent-created stories, themes,
   zones, equipment, and music.
 
 ## P5 Adventure And Quest Design
