@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CRUMB_COURIER_QUEST_ID,
   CRUMB_COURIER_REWARD_ID,
   CRUMB_COURIER_TAG_ID,
   advanceCrumbCourier,
@@ -12,6 +13,7 @@ import {
   SAVE_STORAGE_KEY,
   type GameSaveState,
   type GameSaveStorage,
+  type QuestSaveState,
   clearGameSave,
   createDefaultGameSave,
   getCrumbCourierQuestState,
@@ -148,6 +150,131 @@ describe('game save state', () => {
       }),
     );
     expect(getCrumbCourierQuestState(updatedSave).status).toBe('accepted');
+  });
+
+  it('normalizes generic Crumb Courier quest saves into compatibility variables', () => {
+    const genericQuestCases: {
+      readonly quest: QuestSaveState;
+      readonly expectedState: 'accepted' | 'tag_collected' | 'completed';
+      readonly expectedProgressTags: readonly string[];
+      readonly expectedRewardIds: readonly string[];
+    }[] = [
+      {
+        quest: {
+          questId: CRUMB_COURIER_QUEST_ID,
+          status: 'active',
+          objectives: [
+            {
+              objectiveId: 'collect_chalk_tag',
+              status: 'active',
+              currentCount: 0,
+            },
+          ],
+        },
+        expectedState: 'accepted',
+        expectedProgressTags: [],
+        expectedRewardIds: [],
+      },
+      {
+        quest: {
+          questId: CRUMB_COURIER_QUEST_ID,
+          status: 'active',
+          objectives: [
+            {
+              objectiveId: 'collect_chalk_tag',
+              status: 'completed',
+              currentCount: 1,
+            },
+            {
+              objectiveId: 'return_to_cafe_owner',
+              status: 'active',
+            },
+          ],
+        },
+        expectedState: 'tag_collected',
+        expectedProgressTags: [CRUMB_COURIER_TAG_ID],
+        expectedRewardIds: [],
+      },
+      {
+        quest: {
+          questId: CRUMB_COURIER_QUEST_ID,
+          status: 'completed',
+          objectives: [
+            {
+              objectiveId: 'collect_chalk_tag',
+              status: 'completed',
+              currentCount: 1,
+            },
+            {
+              objectiveId: 'return_to_cafe_owner',
+              status: 'completed',
+            },
+          ],
+        },
+        expectedState: 'completed',
+        expectedProgressTags: [CRUMB_COURIER_TAG_ID],
+        expectedRewardIds: [CRUMB_COURIER_REWARD_ID],
+      },
+    ];
+
+    for (const {
+      quest,
+      expectedState,
+      expectedProgressTags,
+      expectedRewardIds,
+    } of genericQuestCases) {
+      const normalizedSave = parseSaveWithQuests([quest]);
+      const normalizedQuest = getSavedQuest(
+        normalizedSave,
+        CRUMB_COURIER_QUEST_ID,
+      );
+
+      expect(getCrumbCourierQuestState(normalizedSave)).toMatchObject({
+        status: expectedState,
+        progressTags: expectedProgressTags,
+      });
+      expect(normalizedQuest?.variables).toEqual({
+        runtime_status: expectedState,
+        progress_tag_ids: expectedProgressTags,
+        reward_ids: expectedRewardIds,
+      });
+    }
+  });
+
+  it('preserves unrelated generic quest saves beside the Crumb Courier wrapper', () => {
+    const terraceQuest: QuestSaveState = {
+      questId: 'street_terrasses_table_republic',
+      status: 'active',
+      objectives: [
+        {
+          objectiveId: 'borrow_tiny_menu',
+          status: 'active',
+          currentCount: 1,
+        },
+      ],
+      variables: {
+        table_claimed: false,
+      },
+    };
+
+    const normalizedSave = parseSaveWithQuests([
+      {
+        questId: CRUMB_COURIER_QUEST_ID,
+        status: 'active',
+        objectives: [
+          {
+            objectiveId: 'collect_chalk_tag',
+            status: 'active',
+          },
+        ],
+      },
+      terraceQuest,
+    ]);
+
+    expect(getSavedQuest(normalizedSave, terraceQuest.questId)).toEqual(
+      terraceQuest,
+    );
+    expect(getCrumbCourierQuestState(normalizedSave).status).toBe('accepted');
   });
 
   it('defaults missing or malformed saves deterministically', () => {
@@ -351,4 +478,22 @@ function createMemoryStorage(): GameSaveStorage {
       values.delete(key);
     },
   };
+}
+
+function parseSaveWithQuests(
+  quests: readonly QuestSaveState[],
+): GameSaveState {
+  return parseGameSave(
+    JSON.stringify({
+      ...createDefaultGameSave(),
+      quests,
+    }),
+  );
+}
+
+function getSavedQuest(
+  save: GameSaveState,
+  questId: string,
+): QuestSaveState | undefined {
+  return save.quests.find((quest) => quest.questId === questId);
 }

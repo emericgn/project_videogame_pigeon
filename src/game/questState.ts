@@ -7,6 +7,13 @@ import {
   type CrumbCourierQuestId,
   type CrumbCourierRewardId,
 } from '../content/firstPlayableIds';
+import {
+  advanceGenericQuestRuntime,
+  normalizeGenericQuestRuntime,
+  type GenericQuestDefinition,
+  type GenericQuestRuntimeEvent,
+  type GenericQuestRuntimeState,
+} from './genericQuestRuntime';
 
 export {
   CRUMB_COURIER_QUEST_ID,
@@ -80,6 +87,114 @@ const crumbCourierRewards: ReadonlySet<string> = new Set([
   CRUMB_COURIER_REWARD_ID,
 ]);
 
+const crumbCourierObjectiveIds = {
+  talkToCafeOwner: 'talk_to_cafe_owner',
+  collectChalkTag: 'collect_chalk_tag',
+  returnToCafeOwner: 'return_to_cafe_owner',
+} as const;
+
+const crumbCourierGenericQuestDefinitions = [
+  {
+    id: CRUMB_COURIER_QUEST_ID,
+    initialStatus: 'not_started',
+    objectives: [
+      {
+        id: crumbCourierObjectiveIds.talkToCafeOwner,
+        initialStatus: 'active',
+        targetCount: 1,
+      },
+      {
+        id: crumbCourierObjectiveIds.collectChalkTag,
+        initialStatus: 'inactive',
+        targetCount: 1,
+      },
+      {
+        id: crumbCourierObjectiveIds.returnToCafeOwner,
+        initialStatus: 'inactive',
+        targetCount: 1,
+      },
+    ],
+    transitions: [
+      {
+        id: 'accept_crumb_courier',
+        eventType: 'accept',
+        fromStatus: 'not_started',
+        toStatus: 'accepted',
+        effects: [
+          {
+            type: 'set_objective_status',
+            objectiveId: crumbCourierObjectiveIds.talkToCafeOwner,
+            status: 'completed',
+          },
+          {
+            type: 'set_objective_status',
+            objectiveId: crumbCourierObjectiveIds.collectChalkTag,
+            status: 'active',
+          },
+        ],
+      },
+      {
+        id: 'collect_chalk_tag',
+        eventType: 'collect_tag',
+        fromStatus: 'accepted',
+        toStatus: 'tag_collected',
+        effects: [
+          {
+            type: 'advance_objective',
+            objectiveId: crumbCourierObjectiveIds.collectChalkTag,
+            amount: 1,
+            targetCount: 1,
+          },
+          {
+            type: 'set_objective_status',
+            objectiveId: crumbCourierObjectiveIds.returnToCafeOwner,
+            status: 'active',
+          },
+          {
+            type: 'set_quest_flag',
+            flagId: CRUMB_COURIER_TAG_ID,
+            value: true,
+          },
+        ],
+      },
+      {
+        id: 'return_chalk_tag',
+        eventType: 'return_tag',
+        fromStatus: 'tag_collected',
+        toStatus: 'completed',
+        effects: [
+          {
+            type: 'set_objective_status',
+            objectiveId: crumbCourierObjectiveIds.returnToCafeOwner,
+            status: 'completed',
+          },
+          {
+            type: 'grant_reward',
+            rewardId: CRUMB_COURIER_REWARD_ID,
+          },
+        ],
+      },
+      {
+        id: 'complete_crumb_courier',
+        eventType: 'complete',
+        fromStatus: 'tag_collected',
+        toStatus: 'completed',
+        effects: [
+          {
+            type: 'set_objective_status',
+            objectiveId: crumbCourierObjectiveIds.returnToCafeOwner,
+            status: 'completed',
+          },
+          {
+            type: 'grant_reward',
+            rewardId: CRUMB_COURIER_REWARD_ID,
+          },
+        ],
+      },
+    ],
+  },
+] as const satisfies readonly GenericQuestDefinition[];
+
 export function createInitialQuestState(): CrumbCourierRuntimeState {
   return {
     id: CRUMB_COURIER_QUEST_ID,
@@ -95,39 +210,24 @@ export function advanceCrumbCourier(
 ): CrumbCourierRuntimeState {
   const normalizedAction = normalizeCrumbCourierAction(action);
 
-  if (state.status === 'not_started' && normalizedAction.type === 'accept') {
-    return {
-      ...state,
-      status: 'accepted',
-    };
-  }
-
   if (
-    state.status === 'accepted' &&
     normalizedAction.type === 'collect_tag' &&
-    normalizedAction.tagId === CRUMB_COURIER_TAG_ID
+    normalizedAction.tagId !== CRUMB_COURIER_TAG_ID
   ) {
-    return {
-      ...state,
-      status: 'tag_collected',
-      progressTags: [CRUMB_COURIER_TAG_ID],
-    };
+    return state;
   }
 
-  if (
-    state.status === 'tag_collected' &&
-    (normalizedAction.type === 'return_tag' ||
-      normalizedAction.type === 'complete')
-  ) {
-    return {
-      ...state,
-      status: 'completed',
-      progressTags: [CRUMB_COURIER_TAG_ID],
-      rewards: recordCrumbCourierReward(state.rewards),
-    };
+  const update = advanceGenericQuestRuntime(
+    createCrumbCourierGenericRuntime(state),
+    crumbCourierGenericQuestDefinitions,
+    createCrumbCourierGenericEvent(normalizedAction),
+  );
+
+  if (update.appliedTransitions.length === 0) {
+    return state;
   }
 
-  return state;
+  return createCrumbCourierStateFromGenericRuntime(update.state);
 }
 
 export function getObjectiveText(
@@ -149,15 +249,22 @@ export function normalizeCrumbCourierQuestState(
     return createInitialQuestState();
   }
 
-  if (value.id !== CRUMB_COURIER_QUEST_ID) {
+  if ((value.id ?? value.questId) !== CRUMB_COURIER_QUEST_ID) {
     return createInitialQuestState();
   }
 
-  if (!isCrumbCourierQuestStatus(value.status)) {
+  const variables = isRecord(value.variables) ? value.variables : {};
+  const status = resolveCrumbCourierStatus(value.status, variables.runtime_status);
+
+  if (!status) {
     return createInitialQuestState();
   }
 
-  return normalizeStateForStatus(value.status, value);
+  return normalizeStateForStatus(status, {
+    ...value,
+    progressTags: value.progressTags ?? variables.progress_tag_ids,
+    rewards: value.rewards ?? createRewardGrantsFromIds(variables.reward_ids),
+  });
 }
 
 function normalizeCrumbCourierAction(
@@ -182,14 +289,116 @@ function normalizeCrumbCourierAction(
   return { type: 'accept' };
 }
 
-function recordCrumbCourierReward(
-  rewards: readonly QuestRewardGrant[],
-): readonly QuestRewardGrant[] {
-  if (rewards.some((reward) => reward.id === CRUMB_COURIER_REWARD_ID)) {
-    return rewards;
+function resolveCrumbCourierStatus(
+  status: unknown,
+  runtimeStatus: unknown,
+): CrumbCourierQuestStatus | undefined {
+  if (isCrumbCourierQuestStatus(status)) {
+    return status;
   }
 
-  return [...rewards, crumbCourierRewardGrant];
+  return isCrumbCourierQuestStatus(runtimeStatus) ? runtimeStatus : undefined;
+}
+
+function createRewardGrantsFromIds(value: unknown): unknown {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+
+  return value.map((id) => ({
+    id,
+    sourceQuestId: CRUMB_COURIER_QUEST_ID,
+  }));
+}
+
+function createCrumbCourierGenericRuntime(
+  state: CrumbCourierRuntimeState,
+): GenericQuestRuntimeState {
+  const normalizedState = normalizeCrumbCourierQuestState(state);
+
+  return normalizeGenericQuestRuntime(crumbCourierGenericQuestDefinitions, {
+    quests: {
+      [CRUMB_COURIER_QUEST_ID]: {
+        status: normalizedState.status,
+        objectives: createGenericObjectivesFromCrumbCourierStatus(
+          normalizedState.status,
+        ),
+        flags: {
+          [CRUMB_COURIER_TAG_ID]: normalizedState.progressTags.includes(
+            CRUMB_COURIER_TAG_ID,
+          ),
+        },
+      },
+    },
+    rewards: normalizedState.rewards.map((reward) => ({
+      rewardId: reward.id,
+      sourceQuestId: reward.sourceQuestId,
+      grantedAtStatus: reward.recordedAtStatus,
+    })),
+  });
+}
+
+function createCrumbCourierGenericEvent(
+  action: Extract<CrumbCourierQuestAction, { type: string }>,
+): GenericQuestRuntimeEvent {
+  return {
+    type: action.type,
+    questId: CRUMB_COURIER_QUEST_ID,
+  };
+}
+
+function createGenericObjectivesFromCrumbCourierStatus(
+  status: CrumbCourierQuestStatus,
+): Record<string, Record<string, number | string>> {
+  return {
+    [crumbCourierObjectiveIds.talkToCafeOwner]: {
+      status: status === 'not_started' ? 'active' : 'completed',
+      currentCount: status === 'not_started' ? 0 : 1,
+    },
+    [crumbCourierObjectiveIds.collectChalkTag]: {
+      status:
+        status === 'not_started'
+          ? 'inactive'
+          : status === 'accepted'
+            ? 'active'
+            : 'completed',
+      currentCount:
+        status === 'tag_collected' || status === 'completed' ? 1 : 0,
+    },
+    [crumbCourierObjectiveIds.returnToCafeOwner]: {
+      status:
+        status === 'completed'
+          ? 'completed'
+          : status === 'tag_collected'
+            ? 'active'
+            : 'inactive',
+      currentCount: status === 'completed' ? 1 : 0,
+    },
+  };
+}
+
+function createCrumbCourierStateFromGenericRuntime(
+  runtime: GenericQuestRuntimeState,
+): CrumbCourierRuntimeState {
+  const quest = runtime.quests[CRUMB_COURIER_QUEST_ID];
+  const status = resolveCrumbCourierStatus(quest?.status, undefined);
+
+  if (!quest || !status) {
+    return createInitialQuestState();
+  }
+
+  return normalizeStateForStatus(status, {
+    id: CRUMB_COURIER_QUEST_ID,
+    status,
+    progressTags:
+      quest.flags[CRUMB_COURIER_TAG_ID] === true
+        ? [CRUMB_COURIER_TAG_ID]
+        : [],
+    rewards: runtime.rewards.map((reward) => ({
+      id: reward.rewardId,
+      sourceQuestId: reward.sourceQuestId,
+    })),
+  });
 }
 
 function createStateFromStatus(
