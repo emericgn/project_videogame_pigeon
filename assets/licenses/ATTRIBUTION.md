@@ -1,15 +1,14 @@
 # Asset Attribution
 
-No asset attribution entries yet.
-
-Use this format for future attribution entries:
+This file lists all external art, audio, font, and visual assets used in the
+game.
 
 ## Asset Name
 
-- Manifest ID:
-- File path(s):
-- Creator/source:
+- Author:
+- Source:
 - License:
-- Required attribution:
-- Modifications:
-- Notes:
+- Changes made:
+- Used in:
+
+Only add assets here when attribution is required or useful for traceability.
