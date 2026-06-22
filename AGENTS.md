@@ -54,6 +54,17 @@ ADR files should be concise and include:
 
 Do not delete old ADRs. If a decision changes, supersede it with a new ADR.
 
+## Dependencies
+
+- Prefer reliable, secure, efficient existing libraries and packages over
+  rebuilding common functionality from scratch.
+- Before adding a dependency, check maintenance status, license, bundle impact,
+  security posture, browser compatibility, and fit with accepted ADRs.
+- Keep dependency choices small and purposeful. Document major or hard-to-reverse
+  dependency decisions in an ADR.
+- Write custom code when no suitable package exists, when dependency risk is too
+  high, or when the project needs a small domain-specific layer around a library.
+
 ## Modular Game Boundaries
 
 - Engine/runtime code owns rendering, input, camera, physics/collision, scene
@@ -74,4 +85,3 @@ Do not delete old ADRs. If a decision changes, supersede it with a new ADR.
   be tracked before production work.
 - Accessibility matters: readable UI, remappable controls, subtitles for story
   beats, and reduced-motion options should be planned into systems early.
-
