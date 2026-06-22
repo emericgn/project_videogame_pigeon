@@ -17,3 +17,6 @@ The P4 smoke coverage loads the first playable scene, starts Crumb Courier with
 keyboard input, verifies the local save after quest progress, reloads from that
 save, and completes the quest. Keep the debug state deterministic enough for the
 test to navigate by authored interactable IDs rather than canvas pixels.
+
+Accessibility-focused e2e checks live in `accessibility.spec.ts` and cover the
+keyboard-only quest path plus pause settings for subtitles and reduced motion.

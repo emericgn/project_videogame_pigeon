@@ -10,6 +10,7 @@ other workstreams.
 - `adr/` - Architecture Decision Records for durable technical decisions.
 - `content-authoring-guide.md` - authoring workflow for stories, quests, zones,
   themes, audio, equipment, and localization-ready text.
+- `testing/` - manual and automated test guidance.
 - `asset-policy.md` - asset sourcing, licensing, attribution, and review rules.
 - `contributing.md` - branch, validation, and PR workflow.
 
