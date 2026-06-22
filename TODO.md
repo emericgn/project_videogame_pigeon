@@ -170,9 +170,50 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] P6.12 Populate `assets/licenses/asset_manifest.json` for every processed
   draft asset without overwriting metadata or marking unclear/unreviewed assets
   as commercially approved.
-- [ ] P6.13 Future: wire only approved processed assets into visual-theme
-  manifests and verify them in browser/mobile gameplay views without loading
-  from `assets/source/` or relying on unclear-license placeholders.
+- [x] P6.13 Polish the existing draft player pigeon runtime art: refine the
+  idle, run, and attack silhouettes; improve outline, contrast, accessory
+  reads, and mobile readability; store the generated source; and approve only
+  the generated-original player assets that are safe to wire.
+- [x] P6.14 Create first-pass quest-bible environment coverage sheets for the
+  full quest list: include Paris street, park/free-party, Catacombes,
+  cafe/gallery, Seine quay, metro/Stalingrad, RATP checkpoint, and Republique
+  strike tiles/background reads while keeping the drafts unwired.
+- [x] P6.15 Create first-pass quest-bible NPC and social-obstacle coverage for
+  the same settings, including party crowd, municipal worker, fashionista,
+  fanfare musician, server, Stalingrad regular, RATP controller, and strike
+  steward silhouettes as draft-only processed assets.
+- [x] P6.16 Create first-pass quest-bible puzzle and quest-object coverage for
+  the same settings, including bass map, permit fragment, red ribbon, fanfare
+  score, table-number marker, route scrap, decoy ticket, and route-tag props.
+- [x] P6.17 Create first-pass quest-bible VFX and animation-feedback coverage
+  for the same settings, including bass pulse, echo hint, pickup sparkle,
+  route cue, ticket stamp, crowd-opening cue, lawful crumb cue, and signal
+  burst concepts.
+- [x] P6.18 Create first-pass quest-bible UI and quest-marker coverage for the
+  same settings, including compact map tags, objective markers, state badges,
+  route indicators, and mobile HUD icon concepts as draft-only processed
+  assets.
+- [x] P6.19 Review provenance, manifest entries, attribution needs, hashes,
+  mobile readability, and approval boundaries for this pass; mark only the
+  generated-original player runtime assets as commercially approved and leave
+  all unreviewed family coverage sheets in draft status.
+- [x] P6.20 Wire only approved processed player assets into visual-theme
+  manifests and runtime loading paths without loading from `assets/source/` or
+  relying on unclear-license placeholders.
+- [x] P6.21 Add a small browser smoke check that verifies approved visual-theme
+  player asset loading at desktop and mobile-like viewports without treating
+  draft family sheets as complete.
+- [ ] P6.22 Finish remaining player pose coverage: interact, peck, carry,
+  success, hurt/fail, death, and optional dash/roll sheets with consistent
+  pivots, source files, manifest entries, and owner approval gates.
+- [ ] P6.23 Expand the first-pass quest-bible coverage sheets into final
+  per-setting asset packs: separate tiles, props, backgrounds, foregrounds,
+  blockers, NPC/social obstacles, quest objects, VFX, UI icons, atlas groups,
+  and performance budgets for each quest-bible setting.
+- [ ] P6.24 Run owner art review on the next finalized asset batch, then update
+  `approved_for_commercial_use`, attribution if needed, visual-theme manifests,
+  atlas TODOs, browser smoke coverage, and replacement notes only for approved
+  processed assets.
 
 ## P7 Player Behavior Testing
 

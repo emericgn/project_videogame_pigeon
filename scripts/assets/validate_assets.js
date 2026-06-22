@@ -219,9 +219,11 @@ function validateDimensions(file, warnings) {
 
   const isSheet = file.includes('-sheet.');
   const widthMatches = isSheet
-    ? actual.width >= expected.width && actual.width % expected.width === 0
+    ? isSheetDimension(actual.width, expected.width)
     : actual.width === expected.width;
-  const heightMatches = actual.height === expected.height;
+  const heightMatches = isSheet
+    ? isSheetDimension(actual.height, expected.height)
+    : actual.height === expected.height;
 
   if (!widthMatches || !heightMatches) {
     warnings.push(
@@ -230,6 +232,10 @@ function validateDimensions(file, warnings) {
       }${expected.width}x${expected.height}, got ${actual.width}x${actual.height}`,
     );
   }
+}
+
+function isSheetDimension(actual, expected) {
+  return actual >= expected && actual % expected === 0;
 }
 
 function validateApproval(entry, gameplayReferences, errors, warnings) {

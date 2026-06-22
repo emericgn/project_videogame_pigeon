@@ -1,0 +1,38 @@
+{
+  "id": "quest-family-draft-source",
+  "created_on": "2026-06-22",
+  "source_type": "generated-original",
+  "authoring_method": "Deterministic pixel-shape export by Codex from project-owned quest and art-direction documentation.",
+  "external_references_used": false,
+  "license": "project-owned-generated-original",
+  "style_constraints": [
+    "Original pixel art for a 2.5D browser/mobile fantasy action-adventure game",
+    "Clean readable silhouettes",
+    "Transparent sprite backgrounds where applicable",
+    "Nearest-neighbor pixel look",
+    "Limited palettes",
+    "Mobile-readable contrast",
+    "No text baked into sprites except abstract signage shapes",
+    "No logos, copyrighted characters, fan art, ripped sprites, or imitation of a specific game or artist"
+  ],
+  "quest_coverage_inputs": [
+    "bois_de_vincennes_free_party",
+    "catacombes_bass_below",
+    "cafe_marais_gallery_gaze",
+    "river_quais_fanfare_signal",
+    "street_terrasses_table_republic",
+    "stalingrad_crumb_constitution",
+    "ratp_controller_checkpoint",
+    "republique_president_strike"
+  ],
+  "processed_outputs": [
+    "assets/processed/props/quest-landmark-props-32x32-sheet.png",
+    "assets/processed/tilesets/paris-biome-tileset-32x32-sheet.png",
+    "assets/processed/backgrounds/paris-quest-background-layers-960x270.png",
+    "assets/processed/enemies/quest-social-obstacles-32x48-sheet.png",
+    "assets/processed/vfx/quest-feedback-vfx-32x32-sheet.png",
+    "assets/processed/ui/quest-marker-icons-32x32-sheet.png"
+  ],
+  "approval_status": "draft-unapproved",
+  "notes": "These sheets provide first-pass family coverage for planning and art review. They are not wired into gameplay and must not be used at runtime until owner review approves each asset entry for commercial use."
+}

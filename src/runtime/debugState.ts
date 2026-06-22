@@ -45,6 +45,13 @@ export interface ParisPigeonDebugState {
   quests?: readonly DebugQuestState[];
   uiPanel?: 'questLog' | 'inventory' | 'map' | 'pause' | null;
   playerPosition?: DebugPosition;
+  playerVisual?: {
+    renderer: 'primitive' | 'sprite';
+    assetId?: string;
+    sourcePath?: string;
+    textureKey?: string;
+    approvedForCommercialUse?: boolean;
+  };
   activePrompt?: {
     targetId: string;
     text: string;

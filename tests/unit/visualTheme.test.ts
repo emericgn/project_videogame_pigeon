@@ -23,7 +23,10 @@ describe('visual theme manifests', () => {
     expect(theme.pixelArt.zones.metro.palette.accent).toBe(
       hexColorToNumber('#d6a94f'),
     );
-    expect(theme.sprites[0]?.source.path).toBe('sprites/pigeon-primitive.png');
+    expect(theme.assetRoot).toBe('assets/processed');
+    expect(theme.sprites[0]?.source.path).toBe(
+      'characters/player-idle-32x48.png',
+    );
   });
 
   it('validates the committed default visual theme manifest', () => {
@@ -55,7 +58,7 @@ describe('visual theme manifests', () => {
       expect.arrayContaining([
         `Visual theme '${DEFAULT_VISUAL_THEME_ID}' has an unsafe asset root.`,
         'scene.streetColor must be a hex color.',
-        "Visual sprite 'pigeon_primitive' has an unsafe source path.",
+        "Visual sprite 'player-idle-32x48' has an unsafe source path.",
       ]),
     );
     expect(() => loadVisualTheme(malformed)).toThrow(

@@ -151,6 +151,8 @@ const CAMERA_FOLLOW_LERP = 0.12;
 const POSITION_SAVE_INTERVAL_MS = 500;
 const SETTINGS_VOLUME_STEP = 0.1;
 const FRAME_RATE_SAMPLE_SIZE = 120;
+const PLAYER_IDLE_SPRITE_ID = 'player-idle-32x48';
+const PLAYER_RUN_SPRITE_ID = 'player-run-32x48-sheet';
 const PLAYER_PART_BASE_Y = {
   beak: -14,
   beret: -31,
@@ -177,6 +179,7 @@ export class BootScene extends Phaser.Scene {
   private readonly audioThemeRuntime = createAudioThemeRuntime(defaultAudioTheme);
   private actionKeys!: ActionKeys;
   private player!: Phaser.GameObjects.Container;
+  private playerSprite: Phaser.GameObjects.Sprite | undefined;
   private playerShadow!: Phaser.GameObjects.Ellipse;
   private playerBody!: Phaser.GameObjects.Ellipse;
   private playerHead!: Phaser.GameObjects.Ellipse;
@@ -246,6 +249,10 @@ export class BootScene extends Phaser.Scene {
     super('boot');
   }
 
+  preload(): void {
+    this.loadVisualThemeSprites();
+  }
+
   create(): void {
     this.settings = loadGameSettings();
     const snapshot = loadFirstPlayableSnapshot();
@@ -282,6 +289,7 @@ export class BootScene extends Phaser.Scene {
 
     const playerStart = this.getInitialPlayerPosition(snapshot);
     this.renderZone(this.currentZone);
+    this.applyPixelTextureFiltering();
     this.createPlayer(playerStart);
     this.createCameraTarget(playerStart);
     this.createHud();
@@ -1115,6 +1123,49 @@ export class BootScene extends Phaser.Scene {
     return this.getInteractableDisplayName(interactable).trim().slice(0, 1).toUpperCase() || '?';
   }
 
+  private loadVisualThemeSprites(): void {
+    for (const sprite of this.visualTheme.sprites) {
+      const runtimeUrl = sprite.source.runtimeUrl;
+
+      if (!runtimeUrl) {
+        continue;
+      }
+
+      const frameSize = this.getSpriteSheetFrameSize(sprite.id);
+
+      if (frameSize) {
+        this.load.spritesheet(sprite.id, runtimeUrl, frameSize);
+      } else {
+        this.load.image(sprite.id, runtimeUrl);
+      }
+    }
+  }
+
+  private applyPixelTextureFiltering(): void {
+    for (const sprite of this.visualTheme.sprites) {
+      if (!this.textures.exists(sprite.id)) {
+        continue;
+      }
+
+      this.textures.get(sprite.id).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+  }
+
+  private getSpriteSheetFrameSize(
+    spriteId: string,
+  ): { frameHeight: number; frameWidth: number } | undefined {
+    const match = spriteId.match(/-(\d+)x(\d+)-sheet$/);
+
+    if (!match) {
+      return undefined;
+    }
+
+    return {
+      frameHeight: Number(match[2]),
+      frameWidth: Number(match[1]),
+    };
+  }
+
   private createPlayer(position: Vector3State): void {
     const player = this.appearanceStyle;
     const { player: visualPlayer } = this.visualTheme;
@@ -1129,6 +1180,13 @@ export class BootScene extends Phaser.Scene {
       visualPlayer.shadowColor,
       0.28,
     );
+    const useApprovedPlayerSprite = this.textures.exists(PLAYER_IDLE_SPRITE_ID);
+    this.playerSprite = useApprovedPlayerSprite
+      ? this.add
+          .sprite(0, -6, PLAYER_IDLE_SPRITE_ID)
+          .setOrigin(0.5, 0.76)
+          .setScale(2)
+      : undefined;
     this.playerTail = this.add
       .triangle(-30, 4, 0, 0, 20, 10, 0, 20, player.wingColor)
       .setStrokeStyle(3, inkColor, 0.88);
@@ -1196,9 +1254,27 @@ export class BootScene extends Phaser.Scene {
       this.shadeColor(player.beretColor, 0.22),
       0.64,
     );
+    const proceduralPlayerParts = [
+      this.playerTail,
+      this.playerBody,
+      this.playerBodyHighlight,
+      this.playerWing,
+      this.playerWingHighlight,
+      this.playerHead,
+      this.playerHeadHighlight,
+      this.playerBeak,
+      this.playerEye,
+      leftLeg,
+      rightLeg,
+    ];
+
+    if (useApprovedPlayerSprite) {
+      proceduralPlayerParts.forEach((part) => part.setVisible(false));
+    }
 
     this.player.add([
       this.playerShadow,
+      ...(this.playerSprite ? [this.playerSprite] : []),
       this.playerTail,
       this.playerBody,
       this.playerBodyHighlight,
@@ -3336,6 +3412,7 @@ export class BootScene extends Phaser.Scene {
   private updatePlayerVisuals(): void {
     if (this.settings.reducedMotion) {
       this.player.setScale(this.getFacingScaleX(1), 1);
+      this.updatePlayerSpriteVisual(0, true);
       this.playerTail.setY(PLAYER_PART_BASE_Y.body + 4);
       this.playerBody.setY(PLAYER_PART_BASE_Y.body);
       this.playerBodyHighlight.setY(PLAYER_PART_BASE_Y.body - 10);
@@ -3378,6 +3455,7 @@ export class BootScene extends Phaser.Scene {
       : this.appearanceStyle.wingColor;
 
     this.player.setScale(this.getFacingScaleX(depthScale), depthScale);
+    this.updatePlayerSpriteVisual(lift, false);
     this.playerTail.setY(PLAYER_PART_BASE_Y.body + lift * 0.8 + 4);
     this.playerBody.setY(PLAYER_PART_BASE_Y.body + lift);
     this.playerBodyHighlight.setY(PLAYER_PART_BASE_Y.body + lift - 10);
@@ -3399,6 +3477,28 @@ export class BootScene extends Phaser.Scene {
       .setPosition(cues.shadowOffsetX, cues.shadowOffsetY)
       .setAlpha(cues.shadowAlpha)
       .setScale(cues.shadowScaleX, cues.shadowScaleY);
+  }
+
+  private updatePlayerSpriteVisual(lift: number, reducedMotion: boolean): void {
+    if (!this.playerSprite) {
+      return;
+    }
+
+    const shouldUseRunSheet =
+      !reducedMotion &&
+      this.visualState !== 'idle' &&
+      this.textures.exists(PLAYER_RUN_SPRITE_ID);
+
+    if (shouldUseRunSheet) {
+      this.playerSprite.setTexture(
+        PLAYER_RUN_SPRITE_ID,
+        Math.floor(this.time.now / 110) % 6,
+      );
+    } else {
+      this.playerSprite.setTexture(PLAYER_IDLE_SPRITE_ID);
+    }
+
+    this.playerSprite.setY(-6 + lift * 0.45).setVisible(true);
   }
 
   private getFacingScaleX(scale: number): number {
@@ -3509,6 +3609,7 @@ export class BootScene extends Phaser.Scene {
         x: this.player.x,
         y: this.player.y,
       },
+      playerVisual: this.getPlayerVisualDebugState(),
       questId: crumbCourierQuest.id,
       quests: [
         {
@@ -3550,6 +3651,26 @@ export class BootScene extends Phaser.Scene {
       zoneId: this.currentZone.id,
       zoneKind: this.currentZone.kind,
     });
+  }
+
+  private getPlayerVisualDebugState(): {
+    approvedForCommercialUse?: boolean;
+    assetId?: string;
+    renderer: 'primitive' | 'sprite';
+    sourcePath?: string;
+    textureKey?: string;
+  } {
+    if (!this.playerSprite) {
+      return { renderer: 'primitive' };
+    }
+
+    return {
+      approvedForCommercialUse: true,
+      assetId: PLAYER_IDLE_SPRITE_ID,
+      renderer: 'sprite',
+      sourcePath: `${this.visualTheme.assetRoot}/characters/player-idle-32x48.png`,
+      textureKey: this.playerSprite.texture.key,
+    };
   }
 
   private resolveSavedZone(zoneId: string): FirstPlayableZone {

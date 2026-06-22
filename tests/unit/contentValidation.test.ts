@@ -50,7 +50,7 @@ describe('content bundle validation', () => {
   it('reports missing visual and audio assets by manifest path', () => {
     const availableAssets = new Set(availableDefaultAssetPaths());
     availableAssets.delete(
-      'themes/paris-paper-cutout/sprites/pigeon-primitive.png',
+      'assets/processed/characters/player-idle-32x48.png',
     );
     availableAssets.delete('audio/paris-cafe-noop/sfx/chalk-pickup.ogg');
 
@@ -63,7 +63,7 @@ describe('content bundle validation', () => {
       }).errors,
     ).toEqual(
       expect.arrayContaining([
-        "Visual theme 'paris_paper_cutout' missing asset 'themes/paris-paper-cutout/sprites/pigeon-primitive.png'.",
+        "Visual theme 'paris_paper_cutout' missing asset 'assets/processed/characters/player-idle-32x48.png'.",
         "Audio theme 'paris_cafe_noop_audio' missing asset 'audio/paris-cafe-noop/sfx/chalk-pickup.ogg'.",
       ]),
     );

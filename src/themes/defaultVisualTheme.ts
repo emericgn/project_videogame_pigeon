@@ -3,6 +3,9 @@ import {
   loadVisualTheme,
   type VisualThemeManifest,
 } from './visualTheme';
+import playerAttackSword64x64SheetUrl from '../../assets/processed/characters/player-attack-sword-64x64-sheet.png';
+import playerIdle32x48Url from '../../assets/processed/characters/player-idle-32x48.png';
+import playerRun32x48SheetUrl from '../../assets/processed/characters/player-run-32x48-sheet.png';
 
 export const DEFAULT_VISUAL_THEME_ID = 'paris_paper_cutout';
 
@@ -12,7 +15,7 @@ export const defaultVisualThemeManifest = {
   id: DEFAULT_VISUAL_THEME_ID,
   version: '0.1.0',
   displayName: 'Paris Paper Cutout',
-  assetRoot: 'themes/paris-paper-cutout',
+  assetRoot: 'assets/processed',
   supportedContentPackIds: [FIRST_PLAYABLE_CONTENT_PACK_ID],
   palette: {
     ink: '#1d2732',
@@ -55,13 +58,38 @@ export const defaultVisualThemeManifest = {
   },
   sprites: [
     {
-      id: 'pigeon_primitive',
+      id: 'player-idle-32x48',
       source: {
-        path: 'sprites/pigeon-primitive.png',
+        path: 'characters/player-idle-32x48.png',
         mimeType: 'image/png',
+        runtimeUrl: playerIdle32x48Url,
       },
       size: {
-        width: 96,
+        width: 32,
+        height: 48,
+      },
+    },
+    {
+      id: 'player-run-32x48-sheet',
+      source: {
+        path: 'characters/player-run-32x48-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: playerRun32x48SheetUrl,
+      },
+      size: {
+        width: 192,
+        height: 48,
+      },
+    },
+    {
+      id: 'player-attack-sword-64x64-sheet',
+      source: {
+        path: 'characters/player-attack-sword-64x64-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: playerAttackSword64x64SheetUrl,
+      },
+      size: {
+        width: 256,
         height: 64,
       },
     },

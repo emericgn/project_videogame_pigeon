@@ -108,6 +108,7 @@ export interface VisualSpriteManifest {
   readonly source: {
     readonly path: string;
     readonly mimeType?: string;
+    readonly runtimeUrl?: string;
   };
   readonly size: {
     readonly width: number;
