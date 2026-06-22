@@ -29,6 +29,7 @@ import type {
   FacingDirection,
   Vector3State,
 } from '../runtime/saveState';
+import { defaultVisualTheme } from '../themes/defaultVisualTheme';
 
 type ActionKeys = Record<PlayerInputAction, Phaser.Input.Keyboard.Key[]>;
 type PlayerVisualState = 'idle' | 'walk' | 'fly-hop';
@@ -53,6 +54,7 @@ const inputActions: readonly PlayerInputAction[] = [
 ];
 
 export class BootScene extends Phaser.Scene {
+  private readonly visualTheme = defaultVisualTheme;
   private actionKeys!: ActionKeys;
   private player!: Phaser.GameObjects.Container;
   private playerShadow!: Phaser.GameObjects.Ellipse;
@@ -102,7 +104,7 @@ export class BootScene extends Phaser.Scene {
         ),
     );
 
-    this.cameras.main.setBackgroundColor('#6a897f');
+    this.cameras.main.setBackgroundColor(this.visualTheme.scene.backgroundColor);
     this.cameras.main.setBounds(
       0,
       0,
@@ -154,19 +156,37 @@ export class BootScene extends Phaser.Scene {
     const { width, height } = firstPlayableContent.zone;
 
     this.add
-      .rectangle(width / 2, height / 2, width, height, 0x789383)
+      .rectangle(
+        width / 2,
+        height / 2,
+        width,
+        height,
+        this.visualTheme.scene.groundColor,
+      )
       .setDepth(0);
     this.add
-      .rectangle(width / 2, 510, width, 278, 0x6f7480)
+      .rectangle(width / 2, 510, width, 278, this.visualTheme.scene.streetColor)
       .setDepth(2);
     this.add
-      .rectangle(width / 2, 508, width, 16, 0x424b58)
+      .rectangle(
+        width / 2,
+        508,
+        width,
+        16,
+        this.visualTheme.scene.streetEdgeColor,
+      )
       .setDepth(3);
     this.add
-      .rectangle(width / 2, 762, width, 24, 0x424b58)
+      .rectangle(
+        width / 2,
+        762,
+        width,
+        24,
+        this.visualTheme.scene.streetEdgeColor,
+      )
       .setDepth(3);
     this.add
-      .rectangle(800, 840, width, 104, 0x8ab48f)
+      .rectangle(800, 840, width, 104, this.visualTheme.scene.grassColor)
       .setDepth(4);
 
     firstPlayableContent.decorativeRects.forEach((rect) => {
@@ -239,29 +259,41 @@ export class BootScene extends Phaser.Scene {
           interactable.position.x,
           interactable.position.y,
           interactable.radius,
-          0xffffff,
+          this.visualTheme.scene.interactionRingColor,
           0.06,
         )
-        .setStrokeStyle(1, 0xffffff, 0.08)
+        .setStrokeStyle(1, this.visualTheme.scene.interactionRingColor, 0.08)
         .setDepth(interactable.position.y - 1);
     });
   }
 
   private createPlayer(position: Vector3State): void {
+    const { player } = this.visualTheme;
+
     this.player = this.add.container(position.x, position.y);
-    this.playerShadow = this.add.ellipse(0, 24, 58, 18, 0x26313a, 0.28);
-    this.playerBody = this.add.ellipse(0, 0, 56, 38, 0x87909b);
-    const head = this.add.ellipse(27, -14, 34, 28, 0xa9b1bb);
-    const beak = this.add.triangle(48, -14, 0, 0, 22, 8, 0, 16, 0xe0a23a);
-    const eye = this.add.circle(34, -19, 3, 0x111820);
-    this.playerWing = this.add.ellipse(-6, 6, 34, 18, 0x697482, 0.88);
+    this.playerShadow = this.add.ellipse(0, 24, 58, 18, player.shadowColor, 0.28);
+    this.playerBody = this.add.ellipse(0, 0, 56, 38, player.bodyColor);
+    const head = this.add.ellipse(27, -14, 34, 28, player.headColor);
+    const beak = this.add.triangle(
+      48,
+      -14,
+      0,
+      0,
+      22,
+      8,
+      0,
+      16,
+      player.beakColor,
+    );
+    const eye = this.add.circle(34, -19, 3, player.eyeColor);
+    this.playerWing = this.add.ellipse(-6, 6, 34, 18, player.wingColor, 0.88);
     const leftLeg = this.add
-      .line(-13, 26, 0, 0, -8, 18, 0x2d2527)
+      .line(-13, 26, 0, 0, -8, 18, player.legColor)
       .setLineWidth(3);
     const rightLeg = this.add
-      .line(11, 26, 0, 0, 8, 18, 0x2d2527)
+      .line(11, 26, 0, 0, 8, 18, player.legColor)
       .setLineWidth(3);
-    this.playerBeret = this.add.ellipse(29, -31, 32, 12, 0x2d2b38);
+    this.playerBeret = this.add.ellipse(29, -31, 32, 12, player.beretColor);
 
     this.player.add([
       this.playerShadow,
@@ -278,12 +310,14 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createHud(): void {
+    const { uiSkin } = this.visualTheme;
+
     this.objectiveText = this.add
       .text(24, 22, '', {
-        backgroundColor: '#1d2732',
-        color: '#fff8e8',
+        backgroundColor: uiSkin.colors.panel,
+        color: uiSkin.colors.panelText,
         fixedWidth: 600,
-        fontFamily: 'Arial, Helvetica, sans-serif',
+        fontFamily: uiSkin.fontFamilies.body,
         fontSize: '18px',
         padding: { x: 14, y: 10 },
         wordWrap: { width: 570 },
@@ -294,10 +328,10 @@ export class BootScene extends Phaser.Scene {
     this.promptText = this.add
       .text(480, 492, '', {
         align: 'center',
-        backgroundColor: '#fff8e8',
-        color: '#1d2732',
+        backgroundColor: uiSkin.colors.promptPanel,
+        color: uiSkin.colors.promptText,
         fixedWidth: 520,
-        fontFamily: 'Arial, Helvetica, sans-serif',
+        fontFamily: uiSkin.fontFamilies.body,
         fontSize: '18px',
         fontStyle: 'bold',
         padding: { x: 14, y: 10 },
@@ -314,18 +348,25 @@ export class BootScene extends Phaser.Scene {
       .setVisible(false);
     this.dialoguePanel.add(
       this.add
-        .rectangle(0, 0, 760, 116, 0x1d2732, 0.96)
-        .setStrokeStyle(3, 0xfff8e8, 0.72),
+        .rectangle(
+          0,
+          0,
+          760,
+          116,
+          this.hexThemeColor('panel'),
+          0.96,
+        )
+        .setStrokeStyle(3, this.hexThemeColor('panelText'), 0.72),
     );
     this.dialogueSpeaker = this.add.text(-356, -42, '', {
-      color: '#f0cf72',
-      fontFamily: 'Arial, Helvetica, sans-serif',
+      color: uiSkin.colors.accent,
+      fontFamily: uiSkin.fontFamilies.dialogue,
       fontSize: '18px',
       fontStyle: 'bold',
     });
     this.dialogueText = this.add.text(-356, -12, '', {
-      color: '#fff8e8',
-      fontFamily: 'Arial, Helvetica, sans-serif',
+      color: uiSkin.colors.panelText,
+      fontFamily: uiSkin.fontFamilies.dialogue,
       fontSize: '18px',
       wordWrap: { width: 704 },
     });
@@ -346,34 +387,45 @@ export class BootScene extends Phaser.Scene {
     title: string,
     body: string,
   ): Phaser.GameObjects.Container {
+    const { uiSkin } = this.visualTheme;
     const overlay = this.add
       .container(480, 270)
       .setScrollFactor(0)
       .setDepth(10_010);
     overlay.add([
-      this.add.rectangle(0, 0, 960, 540, 0x111820, 0.72),
+      this.add.rectangle(0, 0, 960, 540, this.hexThemeColor('overlayBackdrop'), 0.72),
       this.add
-        .rectangle(0, 0, 620, 180, 0xfff8e8, 0.96)
-        .setStrokeStyle(4, 0x1d2732),
+        .rectangle(0, 0, 620, 180, this.hexThemeColor('overlayPanel'), 0.96)
+        .setStrokeStyle(4, this.hexThemeColor('panel')),
       this.add.text(0, -44, title, {
         align: 'center',
-        color: '#1d2732',
+        color: uiSkin.colors.panel,
         fixedWidth: 560,
-        fontFamily: 'Arial, Helvetica, sans-serif',
+        fontFamily: uiSkin.fontFamilies.heading,
         fontSize: '30px',
         fontStyle: 'bold',
       }).setOrigin(0.5),
       this.add.text(0, 20, body, {
         align: 'center',
-        color: '#354148',
+        color: uiSkin.colors.overlayText,
         fixedWidth: 540,
-        fontFamily: 'Arial, Helvetica, sans-serif',
+        fontFamily: uiSkin.fontFamilies.body,
         fontSize: '18px',
         wordWrap: { width: 520 },
       }).setOrigin(0.5),
     ]);
 
     return overlay;
+  }
+
+  private hexThemeColor(colorId: string): number {
+    const color = this.visualTheme.uiSkin.colors[colorId];
+
+    if (!color) {
+      throw new Error(`Missing visual theme UI color '${colorId}'.`);
+    }
+
+    return Number.parseInt(color.replace('#', '').slice(0, 6), 16);
   }
 
   private updateMovement(delta: number): void {
@@ -616,7 +668,12 @@ export class BootScene extends Phaser.Scene {
             ? -8
             : 0,
       )
-      .setFillStyle(hop ? 0x596879 : 0x697482, 0.88);
+      .setFillStyle(
+        hop
+          ? this.visualTheme.player.wingHopColor
+          : this.visualTheme.player.wingColor,
+        0.88,
+      );
     this.playerShadow.setScale(hop ? 0.76 : 1, hop ? 0.76 : 1);
   }
 

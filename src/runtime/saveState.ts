@@ -5,6 +5,7 @@ import {
   createInitialQuestState,
   normalizeCrumbCourierQuestState,
 } from '../game/questState';
+import { DEFAULT_VISUAL_THEME_ID } from '../themes/defaultVisualTheme';
 
 export const SAVE_SCHEMA_VERSION = '0.1.0';
 export const SAVE_KIND = 'save-file';
@@ -173,7 +174,7 @@ const facingDirections: ReadonlySet<string> = new Set([
 const defaultContent = {
   contentPackId: FIRST_PLAYABLE_CONTENT_PACK_ID,
   contentPackVersion: SAVE_SCHEMA_VERSION,
-  visualThemeId: 'placeholder_city',
+  visualThemeId: DEFAULT_VISUAL_THEME_ID,
   visualThemeVersion: SAVE_SCHEMA_VERSION,
   audioThemeId: 'placeholder_audio',
   audioThemeVersion: SAVE_SCHEMA_VERSION,
