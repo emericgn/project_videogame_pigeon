@@ -1,4 +1,4 @@
-# 0006. Adventure Quest Design Guidelines
+# 0007. Adventure Quest Design Guidelines
 
 Status: Accepted
 Date: 2026-06-22

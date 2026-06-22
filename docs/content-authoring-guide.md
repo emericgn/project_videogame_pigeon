@@ -31,6 +31,9 @@ unless the matching schema documents them.
 - Branch and PR workflow: ADR
   [`0004`](adr/0004-branch-and-pull-request-workflow.md) requires a fresh task
   branch, a small PR, validation notes, and no direct commits to `main`.
+- Adventure quest design: ADR
+  [`0007`](adr/0007-adventure-quest-design-guidelines.md) defines the shared
+  Paris quest loop, tone, philosophical spine, and content-pack boundaries.
 - Contracts: [`contracts/README.md`](contracts/README.md) explains schema
   versioning, stable IDs, asset-path rules, extension points, and cross-file
   validation expectations.
@@ -86,6 +89,9 @@ Author story and quest data through the content pack contract:
 The first playable story shape is described in
 [`specs/first-playable.md`](specs/first-playable.md), and the current runtime
 example is `src/content/packs/firstPlayablePack.ts`.
+Use the Paris quest bible in
+[`paris-quest-bible.md`](paris-quest-bible.md) for durable adventure structure,
+tone rules, philosophical themes, location concepts, and quest review criteria.
 
 Required content pack fields include `schemaVersion`, `kind`, `id`, `version`,
 `title`, `defaultLocale`, `start`, `zones`, `interactables`, `quests`, and
