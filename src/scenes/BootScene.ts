@@ -173,6 +173,9 @@ export class BootScene extends Phaser.Scene {
     if (this.wasActionJustDown('pause')) {
       this.paused = !this.paused;
       this.pauseOverlay.setVisible(this.paused);
+      this.audioThemeRuntime.dispatchEvent(
+        this.paused ? audioEventIds.pauseOpened : audioEventIds.pauseClosed,
+      );
     }
 
     if (!this.paused && !this.isCompleted()) {
@@ -614,6 +617,8 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    this.audioThemeRuntime.dispatchEvent(audioEventIds.interactionConfirm);
+
     if (this.activeInteractable.id === 'npc_cafe_owner') {
       this.useCafeOwnerInteraction();
       return;
@@ -624,6 +629,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    this.audioThemeRuntime.dispatchEvent(audioEventIds.fountainInspected);
     this.showDialogue(firstPlayableContent.dialogue.fountain);
   }
 
@@ -631,6 +637,7 @@ export class BootScene extends Phaser.Scene {
     if (this.questState.status === 'not_started') {
       this.questState = advanceCrumbCourier(this.questState, 'accept');
       this.showDialogue(firstPlayableContent.dialogue.cafeIntro);
+      this.audioThemeRuntime.dispatchEvent(audioEventIds.crumbCourierAccepted);
       this.persistSnapshot();
       this.updateQuestUi();
       return;
@@ -685,6 +692,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    this.audioThemeRuntime.dispatchEvent(audioEventIds.dialogueOpen);
     this.dialogueSpeaker.setText(line.speaker);
     this.dialogueText.setText(line.text);
     this.dialoguePanel.setVisible(true);

@@ -44,7 +44,7 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
   escalating pigeon-sized stakes.
 - [ ] Add movement polish: shadows, parallax, depth cues, transitions, and
   responsive input.
-- [ ] Add audio polish: main theme, zone ambience, interaction sounds, and
+- [x] Add audio polish: main theme, zone ambience, interaction sounds, and
   quest stingers.
 - [ ] Add settings: controls, volume, subtitles, language, and reduced motion.
 
