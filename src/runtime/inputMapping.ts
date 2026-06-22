@@ -5,6 +5,9 @@ export type PlayerInputAction =
   | 'moveDown'
   | 'interact'
   | 'hopFlap'
+  | 'questLog'
+  | 'inventory'
+  | 'map'
   | 'pause'
   | 'restart';
 
@@ -19,6 +22,9 @@ export const playerInputActions = [
   'moveDown',
   'interact',
   'hopFlap',
+  'questLog',
+  'inventory',
+  'map',
   'pause',
   'restart',
 ] as const satisfies readonly PlayerInputAction[];
@@ -30,6 +36,9 @@ export const defaultKeyboardControls = {
   moveDown: ['S', 'DOWN'],
   interact: ['E', 'SPACE', 'ENTER'],
   hopFlap: ['SHIFT'],
+  questLog: ['J'],
+  inventory: ['I'],
+  map: ['M'],
   pause: ['ESC'],
   restart: ['R'],
 } as const satisfies KeyboardControlMap;

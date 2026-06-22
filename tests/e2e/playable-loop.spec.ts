@@ -5,12 +5,14 @@ type QuestState =
   | 'accepted'
   | 'tag_collected'
   | 'completed';
+type UiPanel = 'questLog' | 'inventory' | 'map' | 'pause' | null;
 
 interface E2eState {
   scene: string;
   questId?: string;
   questState?: QuestState;
   objective?: string;
+  uiPanel?: UiPanel;
   playerPosition?: {
     x: number;
     y: number;
@@ -54,6 +56,31 @@ test('loads the game without browser errors', async ({ page }) => {
   expect(QUEST_STATES).toContain(state.questState);
   expect(state.objective).toEqual(expect.any(String));
   expect(state.objective?.length).toBeGreaterThan(0);
+  expect(browserErrors).toEqual([]);
+});
+
+test('opens readable quest, inventory, map, and pause UI panels', async ({
+  page,
+}) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto('/?e2e=1');
+  await waitForE2eState(page);
+  await focusGameCanvas(page);
+
+  await expectUiPanel(page, null);
+  await page.keyboard.press('J');
+  await expectUiPanel(page, 'questLog');
+  await page.keyboard.press('I');
+  await expectUiPanel(page, 'inventory');
+  await page.keyboard.press('M');
+  await expectUiPanel(page, 'map');
+  await page.keyboard.press('Escape');
+  await expectUiPanel(page, null);
+  await page.keyboard.press('Escape');
+  await expectUiPanel(page, 'pause');
+  await page.keyboard.press('Escape');
+  await expectUiPanel(page, null);
   expect(browserErrors).toEqual([]);
 });
 
@@ -139,6 +166,19 @@ async function readE2eState(page: Page): Promise<E2eState | undefined> {
       stateKey
     ];
   }, DEBUG_STATE_KEY);
+}
+
+async function expectUiPanel(page: Page, panel: UiPanel): Promise<void> {
+  await expect
+    .poll(async () => (await readE2eState(page))?.uiPanel ?? null, {
+      message: `expected active UI panel to be ${panel}`,
+      timeout: 2_000,
+    })
+    .toBe(panel);
+}
+
+async function focusGameCanvas(page: Page): Promise<void> {
+  await page.locator('#game canvas').click();
 }
 
 async function interactWithTarget(

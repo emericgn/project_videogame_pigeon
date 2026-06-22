@@ -17,6 +17,7 @@ export interface ParisPigeonDebugState {
   questId?: string;
   questState?: CrumbCourierQuestStatus;
   objective?: string;
+  uiPanel?: 'questLog' | 'inventory' | 'map' | 'pause' | null;
   playerPosition?: DebugPosition;
   activePrompt?: {
     targetId: string;
