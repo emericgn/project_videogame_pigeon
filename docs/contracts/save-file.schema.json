@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.paris-pigeon.local/save-file.schema.json",
+  "title": "Paris Pigeon Save File Contract",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "saveId", "createdAt", "updatedAt", "content", "player", "quests", "world"],
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "kind": {
+      "const": "save-file"
+    },
+    "saveId": {
+      "$ref": "common.schema.json#/$defs/resourceId"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "playTimeSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "content": {
+      "$ref": "#/$defs/contentSnapshot"
+    },
+    "player": {
+      "$ref": "#/$defs/playerState"
+    },
+    "quests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/questState"
+      }
+    },
+    "dialogue": {
+      "$ref": "#/$defs/dialogueState"
+    },
+    "world": {
+      "$ref": "#/$defs/worldState"
+    },
+    "settingsSnapshot": {
+      "$ref": "#/$defs/settingsSnapshot"
+    },
+    "migration": {
+      "$ref": "#/$defs/migrationState"
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contentSnapshot": {
+      "type": "object",
+      "required": ["contentPackId", "contentPackVersion"],
+      "properties": {
+        "contentPackId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "contentPackVersion": {
+          "$ref": "common.schema.json#/$defs/packageVersion"
+        },
+        "visualThemeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "visualThemeVersion": {
+          "$ref": "common.schema.json#/$defs/packageVersion"
+        },
+        "audioThemeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "audioThemeVersion": {
+          "$ref": "common.schema.json#/$defs/packageVersion"
+        },
+        "equipmentCatalogIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "appearanceCatalogIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "playerState": {
+      "type": "object",
+      "required": ["displayName", "zoneId", "position", "facing", "appearance", "inventory", "equipment"],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "zoneId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "position": {
+          "$ref": "common.schema.json#/$defs/vector3"
+        },
+        "facing": {
+          "enum": ["north", "east", "south", "west"]
+        },
+        "appearance": {
+          "$ref": "player-customization.schema.json#/$defs/appearanceState"
+        },
+        "inventory": {
+          "$ref": "equipment.schema.json#/$defs/inventoryState"
+        },
+        "equipment": {
+          "$ref": "equipment.schema.json#/$defs/equipmentLoadout"
+        },
+        "variables": {
+          "$ref": "#/$defs/variableMap"
+        }
+      },
+      "additionalProperties": false
+    },
+    "questState": {
+      "type": "object",
+      "required": ["questId", "status", "objectives"],
+      "properties": {
+        "questId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "status": {
+          "enum": ["locked", "available", "active", "completed", "failed"]
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/objectiveState"
+          }
+        },
+        "variables": {
+          "$ref": "#/$defs/variableMap"
+        }
+      },
+      "additionalProperties": false
+    },
+    "objectiveState": {
+      "type": "object",
+      "required": ["objectiveId", "status"],
+      "properties": {
+        "objectiveId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "status": {
+          "enum": ["inactive", "active", "completed", "failed"]
+        },
+        "currentCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "dialogueState": {
+      "type": "object",
+      "properties": {
+        "seenNodeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "conversationVariables": {
+          "$ref": "#/$defs/variableMap"
+        }
+      },
+      "additionalProperties": false
+    },
+    "worldState": {
+      "type": "object",
+      "required": ["visitedZoneIds", "flags"],
+      "properties": {
+        "visitedZoneIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "flags": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "zoneStates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/zoneState"
+          }
+        },
+        "variables": {
+          "$ref": "#/$defs/variableMap"
+        }
+      },
+      "additionalProperties": false
+    },
+    "zoneState": {
+      "type": "object",
+      "required": ["zoneId"],
+      "properties": {
+        "zoneId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "collectedItemIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "variables": {
+          "$ref": "#/$defs/variableMap"
+        }
+      },
+      "additionalProperties": false
+    },
+    "settingsSnapshot": {
+      "type": "object",
+      "properties": {
+        "locale": {
+          "$ref": "common.schema.json#/$defs/localeCode"
+        },
+        "subtitles": {
+          "type": "boolean"
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "musicVolume": {
+          "$ref": "common.schema.json#/$defs/percentage"
+        },
+        "sfxVolume": {
+          "$ref": "common.schema.json#/$defs/percentage"
+        }
+      },
+      "additionalProperties": false
+    },
+    "migrationState": {
+      "type": "object",
+      "required": ["sourceSchemaVersion", "appliedMigrationIds"],
+      "properties": {
+        "sourceSchemaVersion": {
+          "$ref": "common.schema.json#/$defs/packageVersion"
+        },
+        "appliedMigrationIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "variableMap": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/resourceId"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/variableValue"
+      }
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.paris-pigeon.local/player-customization.schema.json",
+  "title": "Paris Pigeon Player Customization Contract",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "id", "version", "displayName", "slots", "options"],
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "kind": {
+      "const": "player-customization"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/resourceId"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/packageVersion"
+    },
+    "displayName": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/appearanceSlot"
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/appearanceOption"
+      }
+    },
+    "palettes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/appearancePalette"
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/appearancePreset"
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "appearanceCatalogCore": {
+      "type": "object",
+      "required": ["id", "version", "displayName", "slots", "options"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "version": {
+          "$ref": "common.schema.json#/$defs/packageVersion"
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/appearanceSlot"
+          }
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/appearanceOption"
+          }
+        },
+        "palettes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/appearancePalette"
+          }
+        },
+        "presets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/appearancePreset"
+          }
+        },
+        "extensions": {
+          "$ref": "common.schema.json#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "appearanceSlot": {
+      "type": "object",
+      "required": ["id", "kind", "displayName", "layerOrder"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "kind": {
+          "enum": ["body", "feathers", "beak", "eyes", "tail", "marking", "accessory", "custom"]
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "layerOrder": {
+          "type": "integer"
+        },
+        "allowedOptionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "appearanceOption": {
+      "type": "object",
+      "required": ["id", "slotId", "displayName"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "slotId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "spriteId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "animationSetId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "defaultColorPaletteId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "unlockCondition": {
+          "$ref": "common.schema.json#/$defs/condition"
+        },
+        "conflictsWithOptionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "appearancePalette": {
+      "type": "object",
+      "required": ["id", "displayName", "colors"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "colors": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/hexColor"
+          }
+        },
+        "unlockCondition": {
+          "$ref": "common.schema.json#/$defs/condition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "appearancePreset": {
+      "type": "object",
+      "required": ["id", "displayName", "slotSelections"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "slotSelections": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          }
+        },
+        "colorSelections": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/hexColor"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "appearanceState": {
+      "type": "object",
+      "required": ["catalogId", "slotSelections"],
+      "properties": {
+        "catalogId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "slotSelections": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          }
+        },
+        "colorSelections": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/hexColor"
+          }
+        },
+        "unlockedOptionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

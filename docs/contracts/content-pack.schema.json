@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.paris-pigeon.local/content-pack.schema.json",
+  "title": "Paris Pigeon Content Pack Contract",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "id", "version", "title", "defaultLocale", "start", "zones", "quests"],
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "kind": {
+      "const": "content-pack"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/resourceId"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/packageVersion"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "defaultLocale": {
+      "$ref": "common.schema.json#/$defs/localeCode"
+    },
+    "supportedLocales": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/localeCode"
+      },
+      "uniqueItems": true
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dependency"
+      }
+    },
+    "themeDefaults": {
+      "type": "object",
+      "properties": {
+        "visualThemeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "audioThemeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "visualVariantId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        }
+      },
+      "additionalProperties": false
+    },
+    "start": {
+      "type": "object",
+      "required": ["zoneId", "spawnPointId"],
+      "properties": {
+        "zoneId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "spawnPointId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "questIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/zone"
+      }
+    },
+    "npcs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/npc"
+      }
+    },
+    "interactions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/interaction"
+      }
+    },
+    "dialogueTrees": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dialogueTree"
+      }
+    },
+    "quests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/quest"
+      }
+    },
+    "equipmentCatalogs": {
+      "type": "array",
+      "items": {
+        "$ref": "equipment.schema.json#/$defs/equipmentCatalogCore"
+      }
+    },
+    "appearanceCatalogs": {
+      "type": "array",
+      "items": {
+        "$ref": "player-customization.schema.json#/$defs/appearanceCatalogCore"
+      }
+    },
+    "strings": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/resourceId"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/localizedText"
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "dependency": {
+      "type": "object",
+      "required": ["id", "versionRange"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "versionRange": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": ["content-pack", "visual-theme", "audio-theme", "equipment-catalog", "appearance-catalog"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "zone": {
+      "type": "object",
+      "required": ["id", "title", "kind", "size", "spawnPoints"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "kind": {
+          "enum": ["city", "metro", "restaurant", "nature", "interior", "custom"]
+        },
+        "size": {
+          "$ref": "common.schema.json#/$defs/dimensions"
+        },
+        "visualVariantId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "musicCueId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "ambientCueId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "spawnPoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/spawnPoint"
+          }
+        },
+        "exits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/zoneExit"
+          }
+        },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hotspot"
+          }
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "spawnPoint": {
+      "type": "object",
+      "required": ["id", "position"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "position": {
+          "$ref": "common.schema.json#/$defs/vector3"
+        },
+        "facing": {
+          "enum": ["north", "east", "south", "west"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "zoneExit": {
+      "type": "object",
+      "required": ["id", "targetZoneId", "targetSpawnPointId"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "targetZoneId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "targetSpawnPointId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "condition": {
+          "$ref": "common.schema.json#/$defs/condition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "hotspot": {
+      "type": "object",
+      "required": ["id", "position", "interactionId"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "position": {
+          "$ref": "common.schema.json#/$defs/vector3"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "interactionId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        }
+      },
+      "additionalProperties": false
+    },
+    "npc": {
+      "type": "object",
+      "required": ["id", "displayName", "zoneId", "spawnPointId"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "zoneId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "spawnPointId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "dialogueTreeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "interaction": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "kind": {
+          "enum": ["dialogue", "quest", "pickup", "exit", "custom"]
+        },
+        "targetId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "prompt": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "condition": {
+          "$ref": "common.schema.json#/$defs/condition"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/effect"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "dialogueTree": {
+      "type": "object",
+      "required": ["id", "startNodeId", "nodes"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "startNodeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/dialogueNode"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "dialogueNode": {
+      "type": "object",
+      "required": ["id", "lines"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "speakerId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/localizedText"
+          }
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dialogueChoice"
+          }
+        },
+        "nextNodeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/effect"
+          }
+        },
+        "endsConversation": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dialogueChoice": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "nextNodeId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "condition": {
+          "$ref": "common.schema.json#/$defs/condition"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/effect"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "quest": {
+      "type": "object",
+      "required": ["id", "title", "objectives"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "availability": {
+          "$ref": "common.schema.json#/$defs/condition"
+        },
+        "startEffects": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/effect"
+          }
+        },
+        "objectives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/questObjective"
+          }
+        },
+        "rewards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/questReward"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "questObjective": {
+      "type": "object",
+      "required": ["id", "kind", "description"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "kind": {
+          "enum": ["interact", "collect", "deliver", "reach-zone", "use-item", "custom"]
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "targetId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "requiredCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "condition": {
+          "$ref": "common.schema.json#/$defs/condition"
+        },
+        "effectsOnComplete": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/effect"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "questReward": {
+      "type": "object",
+      "required": ["kind", "targetId"],
+      "properties": {
+        "kind": {
+          "enum": ["item", "equipment", "appearance-option", "currency", "flag", "custom"]
+        },
+        "targetId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/variableValue"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

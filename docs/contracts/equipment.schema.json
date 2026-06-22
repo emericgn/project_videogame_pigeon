@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.paris-pigeon.local/equipment.schema.json",
+  "title": "Paris Pigeon Equipment Contract",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "id", "version", "displayName", "slots", "items"],
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "kind": {
+      "const": "equipment-catalog"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/resourceId"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/packageVersion"
+    },
+    "displayName": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/equipmentSlot"
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/itemDefinition"
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "equipmentCatalogCore": {
+      "type": "object",
+      "required": ["id", "version", "displayName", "slots", "items"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "version": {
+          "$ref": "common.schema.json#/$defs/packageVersion"
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/equipmentSlot"
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/itemDefinition"
+          }
+        },
+        "extensions": {
+          "$ref": "common.schema.json#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "equipmentSlot": {
+      "type": "object",
+      "required": ["id", "kind", "displayName"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "kind": {
+          "enum": ["head", "neck", "wings", "feet", "back", "beak", "body", "trinket", "custom"]
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allowedTags": {
+          "$ref": "common.schema.json#/$defs/tagList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "itemDefinition": {
+      "type": "object",
+      "required": ["id", "displayName", "itemType"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "displayName": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "itemType": {
+          "enum": ["wearable", "usable", "quest", "currency", "material", "cosmetic", "custom"]
+        },
+        "stackLimit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "iconSpriteId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagList"
+        },
+        "equip": {
+          "$ref": "#/$defs/equipBehavior"
+        },
+        "use": {
+          "$ref": "#/$defs/useBehavior"
+        },
+        "unlockCondition": {
+          "$ref": "common.schema.json#/$defs/condition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "equipBehavior": {
+      "type": "object",
+      "required": ["slotIds"],
+      "properties": {
+        "slotIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "appearanceOverrides": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/effect"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "useBehavior": {
+      "type": "object",
+      "required": ["effects"],
+      "properties": {
+        "consumesItem": {
+          "type": "boolean"
+        },
+        "cooldownSeconds": {
+          "$ref": "common.schema.json#/$defs/durationSeconds"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/effect"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "inventoryState": {
+      "type": "object",
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inventoryEntry"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "inventoryEntry": {
+      "type": "object",
+      "required": ["itemId", "quantity"],
+      "properties": {
+        "itemId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "equipmentLoadout": {
+      "type": "object",
+      "required": ["slotItems"],
+      "properties": {
+        "catalogId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "slotItems": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/resourceId"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

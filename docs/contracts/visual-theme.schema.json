@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.paris-pigeon.local/visual-theme.schema.json",
+  "title": "Paris Pigeon Visual Theme Contract",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "id", "version", "displayName", "assetRoot", "sprites"],
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "kind": {
+      "const": "visual-theme"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/resourceId"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/packageVersion"
+    },
+    "displayName": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
+    "assetRoot": {
+      "$ref": "common.schema.json#/$defs/assetPath"
+    },
+    "supportedContentPackIds": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/resourceId"
+      },
+      "uniqueItems": true
+    },
+    "palette": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/resourceId"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/hexColor"
+      }
+    },
+    "uiSkin": {
+      "$ref": "#/$defs/uiSkin"
+    },
+    "sprites": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sprite"
+      }
+    },
+    "tilesets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tileset"
+      }
+    },
+    "animations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/animation"
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visualVariant"
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visualEffect"
+      }
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "uiSkin": {
+      "type": "object",
+      "properties": {
+        "fontFamilies": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "heading": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dialogue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "colors": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/hexColor"
+          }
+        },
+        "spacingScale": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "borderRadius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "iconSpriteIds": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "sprite": {
+      "type": "object",
+      "required": ["id", "source", "size"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/assetSource"
+        },
+        "size": {
+          "$ref": "common.schema.json#/$defs/dimensions"
+        },
+        "pivot": {
+          "$ref": "common.schema.json#/$defs/vector2"
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tileset": {
+      "type": "object",
+      "required": ["id", "source", "tileSize"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/assetSource"
+        },
+        "tileSize": {
+          "$ref": "common.schema.json#/$defs/dimensions"
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "animation": {
+      "type": "object",
+      "required": ["id", "spriteId", "frames"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "spriteId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "frameRate": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/animationFrame"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "animationFrame": {
+      "type": "object",
+      "required": ["rect"],
+      "properties": {
+        "rect": {
+          "$ref": "common.schema.json#/$defs/rect"
+        },
+        "duration": {
+          "$ref": "common.schema.json#/$defs/durationSeconds"
+        }
+      },
+      "additionalProperties": false
+    },
+    "visualVariant": {
+      "type": "object",
+      "required": ["id", "zoneKinds"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "zoneKinds": {
+          "type": "array",
+          "items": {
+            "enum": ["city", "metro", "restaurant", "nature", "interior", "custom"]
+          },
+          "uniqueItems": true
+        },
+        "paletteOverrides": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/hexColor"
+          }
+        },
+        "defaultTileSetId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        }
+      },
+      "additionalProperties": false
+    },
+    "visualEffect": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "kind": {
+          "enum": ["particle", "screen-tint", "sprite-burst", "shader-preset", "custom"]
+        },
+        "spriteId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "color": {
+          "$ref": "common.schema.json#/$defs/hexColor"
+        },
+        "duration": {
+          "$ref": "common.schema.json#/$defs/durationSeconds"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/variableValue"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
