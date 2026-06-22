@@ -1,0 +1,77 @@
+# AGENTS.md
+
+These instructions apply to the whole repository.
+
+## Project
+
+Build a browser-based 2.5D adventure game about a pigeon in Paris, across city,
+metro, and nature zones. The tone is fun, funny, quest-driven, and story-led.
+
+The game must stay modular: story, quests, visual themes, UI skin, audio, player
+appearance, and equipment should be replaceable without rewriting engine code.
+
+Use successful 2.5D games as UI and feel references, but do not copy protected
+assets, layouts, names, or trademarked presentation.
+
+## Agent Workflow
+
+- Read `TODO.md` and accepted ADRs before starting.
+- Work from a spec, issue, TODO item, or explicit user instruction.
+- Keep branches and PRs small: one feature, fix, or decision per PR.
+- Prefer additive, typed, data-driven changes over hard-coded game content.
+- Keep unrelated refactors out of feature PRs.
+- Update docs, TODO status, specs, and ADRs with the code they explain.
+- Include validation notes in PRs: commands run, screenshots for UI/gameplay,
+  and known gaps.
+
+## Clarification And Confirmation
+
+Ask clarifying questions when requirements, constraints, or safety impact are
+unclear.
+
+Before implementing key changes, summarize the intended change and wait for the
+user's explicit confirmation. Key changes include architecture, security
+posture, server state, workflows, privileged automation, public exposure,
+secrets, dependencies, tooling defaults, or cross-project behavior.
+
+## ADRs
+
+Use `docs/adr/NNNN-short-title.md` for Architecture Decision Records.
+
+Create or update an ADR for durable decisions affecting architecture, engine
+choice, dependencies, tooling, data contracts, content pipeline, save format,
+testing strategy, deployment, security, or agent workflow.
+
+ADR files should be concise and include:
+
+- `Status:` one of `Proposed`, `Accepted`, `Deprecated`, `Superseded`,
+  `Rejected`
+- `Date: YYYY-MM-DD`
+- `Context`
+- `Decision`
+- `Consequences`
+- `Alternatives`
+
+Do not delete old ADRs. If a decision changes, supersede it with a new ADR.
+
+## Modular Game Boundaries
+
+- Engine/runtime code owns rendering, input, camera, physics/collision, scene
+  lifecycle, save/load, and asset loading.
+- Content packs own quests, dialogue, zones, NPCs, items, equipment, theme
+  metadata, music cues, and localization strings.
+- Visual themes own sprites, tiles, animation sets, UI skin tokens, and effects.
+- Audio themes own music, stingers, ambience, and sound effect mappings.
+- Player customization and equipment must be data-driven and validated.
+- Shared schemas must be documented before multiple agents depend on them.
+
+## Quality Bar
+
+- Prefer deterministic tests for engine logic, content validation, save/load,
+  and quest state transitions.
+- Use browser smoke tests for core gameplay loops once a playable build exists.
+- Keep performance visible: asset size, load time, frame rate, and memory should
+  be tracked before production work.
+- Accessibility matters: readable UI, remappable controls, subtitles for story
+  beats, and reduced-motion options should be planned into systems early.
+
