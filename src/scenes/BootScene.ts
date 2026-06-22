@@ -41,7 +41,11 @@ import {
   type RectSpec,
   type StreetInteractable,
 } from '../content/firstPlayableContent';
-import { publishDebugState } from '../runtime/debugState';
+import {
+  isDebugStateEnabled,
+  publishDebugState,
+  type DebugFrameRateSample,
+} from '../runtime/debugState';
 import {
   clearFirstPlayableSnapshot,
   loadFirstPlayableSnapshot,
@@ -128,6 +132,7 @@ const CAMERA_LOOKAHEAD = {
 const CAMERA_FOLLOW_LERP = 0.12;
 const POSITION_SAVE_INTERVAL_MS = 500;
 const SETTINGS_VOLUME_STEP = 0.1;
+const FRAME_RATE_SAMPLE_SIZE = 120;
 const PLAYER_PART_BASE_Y = {
   beak: -14,
   beret: -31,
@@ -212,6 +217,7 @@ export class BootScene extends Phaser.Scene {
   private settings!: GameSettings;
   private movementVelocity: MovementVector = { x: 0, y: 0 };
   private movementSpeedRatio = 0;
+  private readonly frameDeltaSamples: number[] = [];
   private readonly pendingTapActions = new Set<PlayerInputAction>();
   private questState!: CrumbCourierRuntimeState;
   private visualState: PlayerVisualState = 'idle';
@@ -281,6 +287,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.recordFrameRateSample(delta);
+
     if (this.wasActionJustDown('restart')) {
       this.restartFirstPlayable();
       return;
@@ -2092,7 +2100,49 @@ export class BootScene extends Phaser.Scene {
     };
   }
 
+  private recordFrameRateSample(deltaMs: number): void {
+    if (
+      !isDebugStateEnabled() ||
+      !Number.isFinite(deltaMs) ||
+      deltaMs <= 0
+    ) {
+      return;
+    }
+
+    this.frameDeltaSamples.push(deltaMs);
+
+    if (this.frameDeltaSamples.length > FRAME_RATE_SAMPLE_SIZE) {
+      this.frameDeltaSamples.splice(
+        0,
+        this.frameDeltaSamples.length - FRAME_RATE_SAMPLE_SIZE,
+      );
+    }
+  }
+
+  private getDebugFrameRateSample(): DebugFrameRateSample | undefined {
+    if (this.frameDeltaSamples.length === 0) {
+      return undefined;
+    }
+
+    const totalDeltaMs = this.frameDeltaSamples.reduce(
+      (total, deltaMs) => total + deltaMs,
+      0,
+    );
+    const worstDeltaMs = Math.max(...this.frameDeltaSamples);
+
+    return {
+      averageFps: roundFrameRate(
+        (this.frameDeltaSamples.length * 1_000) / totalDeltaMs,
+      ),
+      minimumFps: roundFrameRate(1_000 / worstDeltaMs),
+      sampledFrames: this.frameDeltaSamples.length,
+      windowMs: Math.round(totalDeltaMs),
+    };
+  }
+
   private publishSceneDebugState(): void {
+    const frameRate = this.getDebugFrameRateSample();
+
     publishDebugState({
       scene: 'boot',
       activePrompt: this.activeInteraction
@@ -2126,6 +2176,7 @@ export class BootScene extends Phaser.Scene {
         reducedMotion: this.settings.reducedMotion,
         subtitles: this.settings.subtitles,
       },
+      performance: frameRate ? { frameRate } : undefined,
       uiPanel: this.paused ? 'pause' : this.activePanel ?? null,
       zoneExits: this.currentZone.exits.map((exit) => ({
         id: exit.id,
@@ -2447,4 +2498,8 @@ export class BootScene extends Phaser.Scene {
       );
     });
   }
+}
+
+function roundFrameRate(value: number): number {
+  return Math.round(value * 10) / 10;
 }
