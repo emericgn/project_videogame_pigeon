@@ -159,3 +159,41 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [ ] P6.13 Future: wire only approved processed assets into visual-theme
   manifests and verify them in browser/mobile gameplay views without loading
   from `assets/source/` or relying on unclear-license placeholders.
+
+## P7 Player Behavior Testing
+
+- [ ] P7.1 Run a fresh-player browser playthrough from first load to quest
+  completion, using only normal movement, prompts, dialogue, inventory, map,
+  pause, and restart actions.
+- [ ] P7.2 Stress-test free roaming before, during, and after quests: walk map
+  edges, collide with props, revisit zones, idle, spam movement keys, and
+  confirm the camera never exposes void space or traps the player.
+- [ ] P7.3 Test interaction behavior like a curious player: approach every
+  visible NPC, prop, quest item, zone exit, and flavor object from multiple
+  directions and verify prompts, dialogue, and disabled states stay consistent.
+- [ ] P7.4 Test quest order abuse: try returning early, collecting objectives
+  before acceptance, repeating completed interactions, reloading at every quest
+  phase, and confirming rewards are not duplicated.
+- [ ] P7.5 Test UI-heavy play: open and close quest log, inventory, map, pause,
+  settings, completion, and restart flows repeatedly while moving or standing
+  near interactables.
+- [ ] P7.6 Test save/load resilience through browser reloads at normal player
+  moments: before accepting, after accepting, after collecting items, after
+  changing settings, after completing, and after restarting.
+- [ ] P7.7 Test accessibility player paths: keyboard-only play, subtitles
+  on/off, reduced motion on/off, readable text, no overlapping panels, and no
+  required audio-only information.
+- [ ] P7.8 Test browser/device coverage with direct play sessions at desktop and
+  mobile-like viewport sizes, including focus loss, tab reload, resized window,
+  and canvas refocus.
+- [ ] P7.9 Test performance feel during real play: long roaming, repeated UI
+  opens, quest completion, zone transitions, and animation-heavy moments while
+  watching for frame drops, stutter, input lag, or memory-like degradation.
+- [ ] P7.10 Test content consistency as a player would notice it: objective
+  text, dialogue, rewards, inventory labels, map text, localization fallback,
+  sound cues, and world-state feedback all match the current quest state.
+- [ ] P7.11 Record every issue found with exact reproduction steps,
+  browser/viewport, save state or quest phase, console errors, screenshots when
+  useful, and whether the bug blocks a complete playthrough.
+- [ ] P7.12 Convert repeated or high-risk manual findings into deterministic
+  Playwright or unit coverage once the real-player scenario is understood.
