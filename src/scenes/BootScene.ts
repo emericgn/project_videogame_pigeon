@@ -31,7 +31,12 @@ import {
 } from '../game/questState';
 import {
   firstPlayableContent,
+  getFirstPlayableSpawn,
+  getFirstPlayableZone,
+  resolveZoneExit,
+  type ContentPackZoneExit,
   type DialogueLine,
+  type FirstPlayableZone,
   type QuestStatusStringMap,
   type RectSpec,
   type StreetInteractable,
@@ -69,6 +74,15 @@ import type {
 import { defaultVisualTheme } from '../themes/defaultVisualTheme';
 
 type ActionKeys = Record<PlayerInputAction, Phaser.Input.Keyboard.Key[]>;
+type ActiveInteraction =
+  | {
+      readonly kind: 'interactable';
+      readonly interactable: StreetInteractable;
+    }
+  | {
+      readonly kind: 'exit';
+      readonly exit: ContentPackZoneExit;
+    };
 type PlayerVisualState = 'idle' | 'walk' | 'fly-hop';
 type UiPanelId = 'questLog' | 'inventory' | 'map';
 type QuestStageState = 'completed' | 'active' | 'upcoming';
@@ -121,9 +135,10 @@ export class BootScene extends Phaser.Scene {
   private playerHead!: Phaser.GameObjects.Ellipse;
   private playerWing!: Phaser.GameObjects.Ellipse;
   private playerBeret!: Phaser.GameObjects.Ellipse;
-  private chalkTag!: Phaser.GameObjects.Container;
+  private chalkTag: Phaser.GameObjects.Container | undefined;
   private dialogueTimer?: Phaser.Time.TimerEvent;
   private objectiveText!: Phaser.GameObjects.Text;
+  private hudZoneText: Phaser.GameObjects.Text | undefined;
   private hudQuestStatusText!: Phaser.GameObjects.Text;
   private hudInventoryText!: Phaser.GameObjects.Text;
   private hudPanelNavTexts!: Record<UiPanelId, Phaser.GameObjects.Text>;
@@ -146,7 +161,9 @@ export class BootScene extends Phaser.Scene {
   private pauseOverlay!: Phaser.GameObjects.Container;
   private appearanceStyle!: AppearanceRenderStyle;
   private blockers: Phaser.Geom.Rectangle[] = [];
-  private activeInteractable: StreetInteractable | undefined;
+  private worldObjects: Phaser.GameObjects.GameObject[] = [];
+  private activeInteraction: ActiveInteraction | undefined;
+  private currentZone: FirstPlayableZone = firstPlayableContent.zone;
   private appearance!: AppearanceState;
   private inventory!: InventoryState;
   private equipment!: EquipmentLoadoutState;
@@ -186,33 +203,25 @@ export class BootScene extends Phaser.Scene {
       this.equipment,
     );
     this.appearanceStyle = this.resolveAppearanceStyle();
+    this.currentZone = this.resolveSavedZone(snapshot.zoneId);
     this.facing = firstPlayableContent.playerStart.facing;
 
     this.actionKeys = this.createActionKeys();
-    this.blockers = firstPlayableContent.blockers.map(
-      (blocker) =>
-        new Phaser.Geom.Rectangle(
-          blocker.x,
-          blocker.y,
-          blocker.width,
-          blocker.height,
-        ),
+    this.cameras.main.setBackgroundColor(
+      this.getZoneBackgroundColor(this.currentZone),
     );
-
-    this.cameras.main.setBackgroundColor(this.visualTheme.scene.backgroundColor);
     this.cameras.main.setBounds(
       0,
       0,
-      firstPlayableContent.zone.width,
-      firstPlayableContent.zone.height,
+      this.currentZone.width,
+      this.currentZone.height,
     );
 
-    this.createStreetSlice();
-    this.createInteractables();
-    this.createPlayer(snapshot.position);
+    this.renderZone(this.currentZone);
+    this.createPlayer(this.getInitialPlayerPosition(snapshot));
     this.createHud();
     this.applySettings();
-    this.dispatchAudioEvent(audioEventIds.zoneEnterRueDesMiettes);
+    this.dispatchZoneEnter(this.currentZone);
     this.updateQuestUi();
     this.updateChalkVisibility();
     this.updateBeretVisibility();
@@ -255,132 +264,179 @@ export class BootScene extends Phaser.Scene {
     this.publishSceneDebugState();
   }
 
-  private createStreetSlice(): void {
-    const { width, height } = firstPlayableContent.zone;
+  private renderZone(zone: FirstPlayableZone): void {
+    this.currentZone = zone;
+    this.activeInteraction = undefined;
+    this.clearWorldObjects();
+    this.blockers = zone.blockers.map(
+      (blocker) =>
+        new Phaser.Geom.Rectangle(
+          blocker.x,
+          blocker.y,
+          blocker.width,
+          blocker.height,
+        ),
+    );
 
-    this.add
-      .rectangle(
-        width / 2,
-        height / 2,
-        width,
-        height,
-        this.visualTheme.scene.groundColor,
-      )
-      .setDepth(0);
-    this.add
-      .rectangle(width / 2, 510, width, 278, this.visualTheme.scene.streetColor)
-      .setDepth(2);
-    this.add
-      .rectangle(
-        width / 2,
-        508,
-        width,
-        16,
-        this.visualTheme.scene.streetEdgeColor,
-      )
-      .setDepth(3);
-    this.add
-      .rectangle(
-        width / 2,
-        762,
-        width,
-        24,
-        this.visualTheme.scene.streetEdgeColor,
-      )
-      .setDepth(3);
-    this.add
-      .rectangle(800, 840, width, 104, this.visualTheme.scene.grassColor)
-      .setDepth(4);
+    this.cameras.main.setBackgroundColor(this.getZoneBackgroundColor(zone));
+    this.cameras.main.setBounds(0, 0, zone.width, zone.height);
+    this.addWorldObject(
+      this.add
+        .rectangle(
+          zone.width / 2,
+          zone.height / 2,
+          zone.width,
+          zone.height,
+          this.getZoneGroundColor(zone),
+        )
+        .setDepth(0),
+    );
 
-    firstPlayableContent.decorativeRects.forEach((rect) => {
+    zone.decorativeRects.forEach((rect) => {
       this.addWorldRect(rect, false);
     });
-    firstPlayableContent.blockers.forEach((rect) => {
+    zone.blockers.forEach((rect) => {
       this.addWorldRect(rect, true);
     });
+    this.createExitMarkers(zone);
+    this.createInteractables(zone);
   }
 
   private addWorldRect(rect: RectSpec, hasStroke: boolean): void {
-    const rectangle = this.add
-      .rectangle(rect.x, rect.y, rect.width, rect.height, rect.color)
-      .setOrigin(0)
-      .setDepth(rect.depthY ?? rect.y + rect.height);
+    const rectangle = this.addWorldObject(
+      this.add
+        .rectangle(rect.x, rect.y, rect.width, rect.height, rect.color)
+        .setOrigin(0)
+        .setDepth(rect.depthY ?? rect.y + rect.height),
+    );
 
     if (hasStroke || rect.strokeColor) {
       rectangle.setStrokeStyle(3, rect.strokeColor ?? 0x1e2a35, 0.86);
     }
 
     if (rect.label) {
-      this.add
-        .text(rect.x + rect.width / 2, rect.y + 18, rect.label, {
-          color: '#1d2732',
-          fontFamily: 'Arial, Helvetica, sans-serif',
-          fontSize: '18px',
-          fontStyle: 'bold',
-        })
-        .setOrigin(0.5)
-        .setDepth((rect.depthY ?? rect.y + rect.height) + 1);
+      this.addWorldObject(
+        this.add
+          .text(rect.x + rect.width / 2, rect.y + 18, rect.label, {
+            color: '#1d2732',
+            fontFamily: 'Arial, Helvetica, sans-serif',
+            fontSize: '18px',
+            fontStyle: 'bold',
+          })
+          .setOrigin(0.5)
+          .setDepth((rect.depthY ?? rect.y + rect.height) + 1),
+      );
     }
   }
 
-  private createInteractables(): void {
+  private createExitMarkers(zone: FirstPlayableZone): void {
+    zone.exits.forEach((exit) => {
+      this.addWorldObject(
+        this.add
+          .circle(
+            exit.position.x,
+            exit.position.y,
+            exit.radius,
+            this.visualTheme.scene.interactionRingColor,
+            0.08,
+          )
+          .setStrokeStyle(2, this.visualTheme.scene.interactionRingColor, 0.24)
+          .setDepth(exit.position.y - 2),
+      );
+      this.addWorldObject(
+        this.add
+          .text(
+            exit.position.x,
+            exit.position.y - exit.radius - 16,
+            exit.label,
+            {
+              align: 'center',
+              backgroundColor: '#fff8e8',
+              color: '#1d2732',
+              fontFamily: 'Arial, Helvetica, sans-serif',
+              fontSize: '15px',
+              fontStyle: 'bold',
+              padding: { x: 8, y: 4 },
+            },
+          )
+          .setOrigin(0.5)
+          .setDepth(exit.position.y + 1),
+      );
+    });
+  }
+
+  private createInteractables(zone: FirstPlayableZone): void {
+    this.chalkTag = undefined;
     const cafeOwner = this.findInteractable('npc_cafe_owner');
-    const owner = this.add
-      .container(cafeOwner.position.x, cafeOwner.position.y)
-      .setDepth(cafeOwner.position.y);
-    owner.add([
-      this.add.ellipse(0, 18, 42, 52, 0x46342f),
-      this.add.circle(0, -16, 22, 0xe6b181),
-      this.add.rectangle(0, 12, 46, 12, 0xffffff).setAngle(-8),
-      this.add.circle(-8, -20, 3, 0x1d2732),
-      this.add.circle(8, -20, 3, 0x1d2732),
-      this.add.text(0, 52, '!', {
-        color: '#fff8e8',
-        fontFamily: 'Arial, Helvetica, sans-serif',
-        fontSize: '28px',
-        fontStyle: 'bold',
-      }).setOrigin(0.5),
-    ]);
+    if (cafeOwner.zoneId === zone.id) {
+      const owner = this.addWorldObject(
+        this.add
+          .container(cafeOwner.position.x, cafeOwner.position.y)
+          .setDepth(cafeOwner.position.y),
+      );
+      owner.add([
+        this.add.ellipse(0, 18, 42, 52, 0x46342f),
+        this.add.circle(0, -16, 22, 0xe6b181),
+        this.add.rectangle(0, 12, 46, 12, 0xffffff).setAngle(-8),
+        this.add.circle(-8, -20, 3, 0x1d2732),
+        this.add.circle(8, -20, 3, 0x1d2732),
+        this.add.text(0, 52, '!', {
+          color: '#fff8e8',
+          fontFamily: 'Arial, Helvetica, sans-serif',
+          fontSize: '28px',
+          fontStyle: 'bold',
+        }).setOrigin(0.5),
+      ]);
+    }
 
     const chalk = this.findInteractable('item_chalk_tag');
-    this.chalkTag = this.add
-      .container(chalk.position.x, chalk.position.y)
-      .setDepth(chalk.position.y);
-    this.chalkTag.add([
-      this.add.rectangle(0, 0, 52, 28, 0xf4efe0).setStrokeStyle(3, 0x3b3a34),
-      this.add.text(0, 0, 'SOUP', {
-        color: '#354148',
-        fontFamily: 'Arial, Helvetica, sans-serif',
-        fontSize: '13px',
-        fontStyle: 'bold',
-      }).setOrigin(0.5),
-    ]);
+    if (chalk.zoneId === zone.id) {
+      this.chalkTag = this.addWorldObject(
+        this.add
+          .container(chalk.position.x, chalk.position.y)
+          .setDepth(chalk.position.y),
+      );
+      this.chalkTag.add([
+        this.add.rectangle(0, 0, 52, 28, 0xf4efe0).setStrokeStyle(3, 0x3b3a34),
+        this.add.text(0, 0, 'SOUP', {
+          color: '#354148',
+          fontFamily: 'Arial, Helvetica, sans-serif',
+          fontSize: '13px',
+          fontStyle: 'bold',
+        }).setOrigin(0.5),
+      ]);
+      this.updateChalkVisibility();
+    }
 
-    firstPlayableContent.interactables.forEach((interactable) => {
+    this.getZoneInteractables(zone).forEach((interactable) => {
       if (interactable.kind === 'npc' && interactable.id !== 'npc_cafe_owner') {
         this.createNpcMarker(interactable);
       }
     });
 
-    firstPlayableContent.interactables.forEach((interactable) => {
-      this.add
-        .circle(
-          interactable.position.x,
-          interactable.position.y,
-          interactable.radius,
-          this.visualTheme.scene.interactionRingColor,
-          0.06,
-        )
-        .setStrokeStyle(1, this.visualTheme.scene.interactionRingColor, 0.08)
-        .setDepth(interactable.position.y - 1);
+    this.getZoneInteractables(zone).forEach((interactable) => {
+      this.addWorldObject(
+        this.add
+          .circle(
+            interactable.position.x,
+            interactable.position.y,
+            interactable.radius,
+            this.visualTheme.scene.interactionRingColor,
+            0.06,
+          )
+          .setStrokeStyle(1, this.visualTheme.scene.interactionRingColor, 0.08)
+          .setDepth(interactable.position.y - 1),
+      );
     });
   }
 
   private createNpcMarker(interactable: StreetInteractable): void {
     const markerColor = this.getNpcMarkerColor(interactable.id);
-    const marker = this.add
-      .container(interactable.position.x, interactable.position.y)
-      .setDepth(interactable.position.y);
+    const marker = this.addWorldObject(
+      this.add
+        .container(interactable.position.x, interactable.position.y)
+        .setDepth(interactable.position.y),
+    );
 
     marker.add([
       this.add.ellipse(0, 18, 38, 18, 0x1d2732, 0.22),
@@ -471,14 +527,13 @@ export class BootScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH);
     hudPanel.add(this.createPanelBackground(430, 128, 'panel', 'accent', 0.9));
-    hudPanel.add(
-      this.add.text(18, 14, firstPlayableContent.zone.displayName, {
-        color: uiSkin.colors.accent,
-        fontFamily: uiSkin.fontFamilies.heading,
-        fontSize: '18px',
-        fontStyle: 'bold',
-      }),
-    );
+    this.hudZoneText = this.add.text(18, 14, this.currentZone.displayName, {
+      color: uiSkin.colors.accent,
+      fontFamily: uiSkin.fontFamilies.heading,
+      fontSize: '18px',
+      fontStyle: 'bold',
+    });
+    hudPanel.add(this.hudZoneText);
     this.hudQuestStatusText = this.add.text(18, 42, '', {
       color: uiSkin.colors.panelText,
       fontFamily: uiSkin.fontFamilies.body,
@@ -727,8 +782,9 @@ export class BootScene extends Phaser.Scene {
       width: 296,
       height: 178,
     };
-    const scaledMapWidth = firstPlayableContent.zone.width;
-    const scaledMapHeight = firstPlayableContent.zone.height;
+    const mapZone = this.currentZone;
+    const scaledMapWidth = mapZone.width;
+    const scaledMapHeight = mapZone.height;
     this.mapScale = Math.min(
       mapBounds.width / scaledMapWidth,
       mapBounds.height / scaledMapHeight,
@@ -748,7 +804,7 @@ export class BootScene extends Phaser.Scene {
       }),
     );
     panel.add(
-      this.add.text(26, 58, firstPlayableContent.zone.displayName, {
+      this.add.text(26, 58, mapZone.displayName, {
         color: uiSkin.colors.panelText,
         fontFamily: uiSkin.fontFamilies.body,
         fontSize: '15px',
@@ -761,20 +817,20 @@ export class BootScene extends Phaser.Scene {
           this.mapOriginY,
           scaledMapWidth * this.mapScale,
           scaledMapHeight * this.mapScale,
-          this.visualTheme.scene.groundColor,
+          this.getZoneGroundColor(mapZone),
           1,
         )
         .setOrigin(0)
         .setStrokeStyle(2, this.hexThemeColor('promptPanel'), 0.74),
     );
 
-    firstPlayableContent.decorativeRects.forEach((rect) => {
+    mapZone.decorativeRects.forEach((rect) => {
       panel.add(this.createMapRect(rect, 0.65));
     });
-    firstPlayableContent.blockers.forEach((rect) => {
+    mapZone.blockers.forEach((rect) => {
       panel.add(this.createMapRect(rect, 0.9));
     });
-    firstPlayableContent.interactables.forEach((interactable) => {
+    this.getZoneInteractables(mapZone).forEach((interactable) => {
       const point = this.mapPointFor(interactable.position);
       panel.add(
         this.add.circle(
@@ -786,6 +842,12 @@ export class BootScene extends Phaser.Scene {
             : this.hexThemeColor('promptPanel'),
           0.95,
         ),
+      );
+    });
+    mapZone.exits.forEach((exit) => {
+      const point = this.mapPointFor(exit.position);
+      panel.add(
+        this.add.circle(point.x, point.y, 3, this.hexThemeColor('panel'), 0.95),
       );
     });
 
@@ -1052,12 +1114,12 @@ export class BootScene extends Phaser.Scene {
     const nextX = Phaser.Math.Clamp(
       this.player.x + deltaX,
       PLAYER_FOOTPRINT.width / 2,
-      firstPlayableContent.zone.width - PLAYER_FOOTPRINT.width / 2,
+      this.currentZone.width - PLAYER_FOOTPRINT.width / 2,
     );
     const nextY = Phaser.Math.Clamp(
       this.player.y + deltaY,
       PLAYER_FOOTPRINT.height / 2,
-      firstPlayableContent.zone.height - PLAYER_FOOTPRINT.height / 2,
+      this.currentZone.height - PLAYER_FOOTPRINT.height / 2,
     );
 
     if (!this.wouldCollide(nextX, nextY)) {
@@ -1089,11 +1151,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   private updateInteractionPrompt(): void {
-    const previousInteractableId = this.activeInteractable?.id;
-    const activeInteractable = this.getNearestInteractable();
-    this.activeInteractable = activeInteractable;
+    const previousTargetId = this.getActiveInteractionId(this.activeInteraction);
+    const activeInteraction = this.getNearestInteraction();
+    this.activeInteraction = activeInteraction;
 
-    if (!activeInteractable) {
+    if (!activeInteraction) {
       this.promptText.setVisible(false);
       return;
     }
@@ -1104,19 +1166,19 @@ export class BootScene extends Phaser.Scene {
     }
 
     this.promptText
-      .setText(`E - ${this.getPromptText(activeInteractable)}`)
+      .setText(`E - ${this.getActivePromptText(activeInteraction)}`)
       .setVisible(true);
 
-    if (activeInteractable.id !== previousInteractableId) {
+    if (this.getActiveInteractionId(activeInteraction) !== previousTargetId) {
       this.dispatchAudioEvent(audioEventIds.interactionPrompt);
     }
   }
 
-  private getNearestInteractable(): StreetInteractable | undefined {
-    let nearest: StreetInteractable | undefined;
+  private getNearestInteraction(): ActiveInteraction | undefined {
+    let nearest: ActiveInteraction | undefined;
     let nearestDistance = Number.POSITIVE_INFINITY;
 
-    for (const interactable of firstPlayableContent.interactables) {
+    for (const interactable of this.getZoneInteractables(this.currentZone)) {
       if (!this.isInteractableEnabled(interactable)) {
         continue;
       }
@@ -1129,7 +1191,27 @@ export class BootScene extends Phaser.Scene {
       );
 
       if (distance <= interactable.radius && distance < nearestDistance) {
-        nearest = interactable;
+        nearest = {
+          kind: 'interactable',
+          interactable,
+        };
+        nearestDistance = distance;
+      }
+    }
+
+    for (const exit of this.currentZone.exits) {
+      const distance = Phaser.Math.Distance.Between(
+        this.player.x,
+        this.player.y,
+        exit.position.x,
+        exit.position.y,
+      );
+
+      if (distance <= exit.radius && distance < nearestDistance) {
+        nearest = {
+          kind: 'exit',
+          exit,
+        };
         nearestDistance = distance;
       }
     }
@@ -1138,6 +1220,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   private isInteractableEnabled(interactable: StreetInteractable): boolean {
+    if (interactable.zoneId !== this.currentZone.id) {
+      return false;
+    }
+
     if (interactable.id === 'item_chalk_tag') {
       return this.questState.status !== 'tag_collected' &&
         this.questState.status !== 'completed';
@@ -1170,28 +1256,77 @@ export class BootScene extends Phaser.Scene {
       : `inspect ${interactable.name.toLowerCase()}`;
   }
 
+  private getActivePromptText(activeInteraction: ActiveInteraction): string {
+    if (activeInteraction.kind === 'exit') {
+      return `go to ${activeInteraction.exit.label}`;
+    }
+
+    return this.getPromptText(activeInteraction.interactable);
+  }
+
+  private getActiveInteractionId(
+    activeInteraction: ActiveInteraction | undefined,
+  ): string | undefined {
+    if (!activeInteraction) {
+      return undefined;
+    }
+
+    return activeInteraction.kind === 'exit'
+      ? activeInteraction.exit.id
+      : activeInteraction.interactable.id;
+  }
+
   private useActiveInteraction(): void {
-    if (!this.activeInteractable) {
+    if (!this.activeInteraction) {
       return;
     }
 
     this.dispatchAudioEvent(audioEventIds.interactionConfirm);
 
-    if (this.activeInteractable.id === 'npc_cafe_owner') {
+    if (this.activeInteraction.kind === 'exit') {
+      this.useZoneExit(this.activeInteraction.exit);
+      return;
+    }
+
+    const { interactable } = this.activeInteraction;
+
+    if (interactable.id === 'npc_cafe_owner') {
       this.useCafeOwnerInteraction();
       return;
     }
 
-    if (this.activeInteractable.id === 'item_chalk_tag') {
+    if (interactable.id === 'item_chalk_tag') {
       this.useChalkTagInteraction();
       return;
     }
 
-    if (this.activeInteractable.id === 'prop_fountain') {
+    if (interactable.id === 'prop_fountain') {
       this.dispatchAudioEvent(audioEventIds.fountainInspected);
     }
 
-    this.showDialogue(this.getInteractableDialogue(this.activeInteractable));
+    this.showDialogue(this.getInteractableDialogue(interactable));
+  }
+
+  private useZoneExit(exit: ContentPackZoneExit): void {
+    const transition = resolveZoneExit(
+      firstPlayableContent,
+      this.currentZone.id,
+      exit.id,
+    );
+
+    this.renderZone(transition.targetZone);
+    this.player.setPosition(
+      transition.targetSpawn.position.x,
+      transition.targetSpawn.position.y,
+    );
+    this.facing = transition.targetSpawn.facing;
+    this.player.setScale(this.facing === 'west' ? -1 : 1, 1);
+    this.dialoguePanel.setVisible(false);
+    this.hudZoneText?.setText(transition.targetZone.displayName);
+    this.rebuildMapPanel();
+    this.updatePlayerDepth();
+    this.dispatchZoneEnter(transition.targetZone);
+    this.persistSnapshot();
   }
 
   private useCafeOwnerInteraction(): void {
@@ -1475,6 +1610,13 @@ export class BootScene extends Phaser.Scene {
     return defaultEquipmentCatalog.items.find((item) => item.id === itemId);
   }
 
+  private rebuildMapPanel(): void {
+    const wasVisible = this.mapPanel.visible;
+    this.mapPanel.destroy(true);
+    this.mapPanel = this.createMapPanel().setVisible(wasVisible);
+    this.updateMapPanel();
+  }
+
   private updateMapPanel(): void {
     const playerPoint = this.mapPointFor(this.getCurrentPosition());
     this.mapPlayerMarker.setPosition(playerPoint.x, playerPoint.y);
@@ -1484,6 +1626,14 @@ export class BootScene extends Phaser.Scene {
     if (!target) {
       this.mapObjectiveMarker.setVisible(false);
       this.mapObjectiveText.setText('Route complete. Rue des Miettes is open.');
+      return;
+    }
+
+    if (target.zoneId !== this.currentZone.id) {
+      this.mapObjectiveMarker.setVisible(false);
+      this.mapObjectiveText.setText(
+        `${this.currentZone.displayName}\n${getObjectiveText(this.questState)}`,
+      );
       return;
     }
 
@@ -1611,11 +1761,14 @@ export class BootScene extends Phaser.Scene {
   }
 
   private updateChalkVisibility(): void {
-    this.chalkTag.setVisible(
+    this.chalkTag?.setVisible(
       this.questState.status !== 'tag_collected' &&
         this.questState.status !== 'completed',
     );
-    this.updateMapPanel();
+
+    if (this.player && this.mapPlayerMarker) {
+      this.updateMapPanel();
+    }
   }
 
   private updateBeretVisibility(): void {
@@ -1677,6 +1830,7 @@ export class BootScene extends Phaser.Scene {
       inventory: this.inventory,
       position: this.getCurrentPosition(),
       questState: this.questState,
+      zoneId: this.currentZone.id,
     });
   }
 
@@ -1691,21 +1845,23 @@ export class BootScene extends Phaser.Scene {
   private publishSceneDebugState(): void {
     publishDebugState({
       scene: 'boot',
-      activePrompt: this.activeInteractable
+      activePrompt: this.activeInteraction
         ? {
-            targetId: this.activeInteractable.id,
-            text: this.getPromptText(this.activeInteractable),
+            targetId: this.getActiveInteractionId(this.activeInteraction) ?? '',
+            text: this.getActivePromptText(this.activeInteraction),
           }
         : null,
       completed: this.isCompleted(),
-      interactables: firstPlayableContent.interactables.map((interactable) => ({
-        id: interactable.id,
-        enabled: this.isInteractableEnabled(interactable),
-        interactionRadius: interactable.radius,
-        prompt: this.getPromptText(interactable),
-        x: interactable.position.x,
-        y: interactable.position.y,
-      })),
+      interactables: this.getZoneInteractables(this.currentZone).map(
+        (interactable) => ({
+          id: interactable.id,
+          enabled: this.isInteractableEnabled(interactable),
+          interactionRadius: interactable.radius,
+          prompt: this.getPromptText(interactable),
+          x: interactable.position.x,
+          y: interactable.position.y,
+        }),
+      ),
       objective: getObjectiveText(this.questState),
       playerPosition: {
         x: this.player.x,
@@ -1721,7 +1877,116 @@ export class BootScene extends Phaser.Scene {
         subtitles: this.settings.subtitles,
       },
       uiPanel: this.paused ? 'pause' : this.activePanel ?? null,
+      zoneExits: this.currentZone.exits.map((exit) => ({
+        id: exit.id,
+        interactionRadius: exit.radius,
+        prompt: `go to ${exit.label}`,
+        targetZoneId: exit.targetZoneId,
+        x: exit.position.x,
+        y: exit.position.y,
+      })),
+      zoneId: this.currentZone.id,
+      zoneKind: this.currentZone.kind,
     });
+  }
+
+  private resolveSavedZone(zoneId: string): FirstPlayableZone {
+    return firstPlayableContent.zones.some((zone) => zone.id === zoneId)
+      ? getFirstPlayableZone(firstPlayableContent, zoneId)
+      : firstPlayableContent.zone;
+  }
+
+  private getInitialPlayerPosition(
+    snapshot: FirstPlayableSnapshot,
+  ): Vector3State {
+    if (firstPlayableContent.zones.some((zone) => zone.id === snapshot.zoneId)) {
+      return this.clampPositionToZone(snapshot.position, this.currentZone);
+    }
+
+    const startSpawn = getFirstPlayableSpawn(
+      this.currentZone,
+      firstPlayableContent.startSpawnPointId,
+    );
+
+    return {
+      x: startSpawn.position.x,
+      y: startSpawn.position.y,
+      z: startSpawn.position.z,
+    };
+  }
+
+  private clampPositionToZone(
+    position: Vector3State,
+    zone: FirstPlayableZone,
+  ): Vector3State {
+    return {
+      x: Phaser.Math.Clamp(
+        position.x,
+        PLAYER_FOOTPRINT.width / 2,
+        zone.width - PLAYER_FOOTPRINT.width / 2,
+      ),
+      y: Phaser.Math.Clamp(
+        position.y,
+        PLAYER_FOOTPRINT.height / 2,
+        zone.height - PLAYER_FOOTPRINT.height / 2,
+      ),
+      z: 0,
+    };
+  }
+
+  private getZoneInteractables(
+    zone: FirstPlayableZone,
+  ): readonly StreetInteractable[] {
+    return firstPlayableContent.interactables.filter(
+      (interactable) => interactable.zoneId === zone.id,
+    );
+  }
+
+  private clearWorldObjects(): void {
+    this.worldObjects.forEach((object) => {
+      object.destroy();
+    });
+    this.worldObjects = [];
+    this.chalkTag = undefined;
+  }
+
+  private addWorldObject<T extends Phaser.GameObjects.GameObject>(object: T): T {
+    this.worldObjects.push(object);
+    return object;
+  }
+
+  private getZoneBackgroundColor(zone: FirstPlayableZone): string {
+    if (zone.kind === 'metro') {
+      return '#1d2732';
+    }
+
+    if (zone.kind === 'restaurant') {
+      return '#8d4a36';
+    }
+
+    return this.visualTheme.scene.backgroundColor;
+  }
+
+  private getZoneGroundColor(zone: FirstPlayableZone): number {
+    if (zone.kind === 'metro') {
+      return 0x303946;
+    }
+
+    if (zone.kind === 'restaurant') {
+      return 0xd8a866;
+    }
+
+    if (zone.kind === 'nature') {
+      return this.visualTheme.scene.grassColor;
+    }
+
+    return this.visualTheme.scene.groundColor;
+  }
+
+  private dispatchZoneEnter(zone: FirstPlayableZone): void {
+    if (zone.id === firstPlayableContent.startZoneId) {
+      this.dispatchAudioEvent(audioEventIds.zoneEnterRueDesMiettes);
+    }
   }
 
   private restartFirstPlayable(): void {

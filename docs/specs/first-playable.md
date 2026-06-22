@@ -36,6 +36,19 @@ The content should be authored so quest text, NPC names, objective labels,
 locations, rewards, and theme references can later move into content packs
 without rewriting engine/runtime modules.
 
+## P3 Zone Slice Extension
+
+The first playable content pack now includes four primitive playable slices:
+
+- `rue_des_miettes` city quest hub.
+- `cite_station_platform` metro platform slice.
+- `bistro_crumbs_interior` restaurant slice.
+- `square_plume_park` nature slice.
+
+The P3 slices are connected with data-defined exits, spawn points, blockers, and
+decorative primitive rectangles. The `crumb_courier` quest remains city-scoped,
+so traversal should not reset or break the city quest state.
+
 ## Controls
 
 Default keyboard controls:
@@ -160,7 +173,7 @@ Not required for the first playable:
 - Save/load persistence.
 - Inventory, wearable equipment behavior, or player customization UI.
 - Full content pack schema, validation tooling, or localization pipeline.
-- Metro, restaurant, or nature zones.
+- Full metro, restaurant, or nature story hubs beyond the primitive P3 slices.
 - Multiple quests, branching dialogue, fail states, timers, or combat.
 - Final art, final animation sets, final music, final sound effects, or full UI
   skinning.

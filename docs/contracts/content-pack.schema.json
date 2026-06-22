@@ -3,7 +3,7 @@
   "$id": "https://contracts.paris-pigeon.local/content-pack.schema.json",
   "title": "Paris Pigeon Content Pack Contract",
   "type": "object",
-  "required": ["schemaVersion", "kind", "id", "version", "title", "defaultLocale", "start", "zones", "quests"],
+  "required": ["schemaVersion", "kind", "id", "version", "title", "defaultLocale", "start", "zones", "interactables", "quests", "dialogue"],
   "properties": {
     "schemaVersion": {
       "$ref": "common.schema.json#/$defs/schemaVersion"
@@ -89,6 +89,12 @@
         "$ref": "#/$defs/zone"
       }
     },
+    "interactables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/streetInteractable"
+      }
+    },
     "npcs": {
       "type": "array",
       "items": {
@@ -111,6 +117,18 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/quest"
+      }
+    },
+    "dialogue": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/resourceId"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/dialogueLine"
+        }
       }
     },
     "equipmentCatalogs": {
@@ -159,7 +177,7 @@
     },
     "zone": {
       "type": "object",
-      "required": ["id", "title", "kind", "size", "spawnPoints"],
+      "required": ["id", "title", "kind", "size", "spawnPoints", "exits", "blockers", "decorativeRects"],
       "properties": {
         "id": {
           "$ref": "common.schema.json#/$defs/resourceId"
@@ -195,6 +213,18 @@
             "$ref": "#/$defs/zoneExit"
           }
         },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/primitiveRect"
+          }
+        },
+        "decorativeRects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/primitiveRect"
+          }
+        },
         "hotspots": {
           "type": "array",
           "items": {
@@ -225,13 +255,20 @@
     },
     "zoneExit": {
       "type": "object",
-      "required": ["id", "targetZoneId", "targetSpawnPointId"],
+      "required": ["id", "label", "position", "radius", "targetZoneId", "targetSpawnPointId"],
       "properties": {
         "id": {
           "$ref": "common.schema.json#/$defs/resourceId"
         },
         "label": {
           "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "position": {
+          "$ref": "common.schema.json#/$defs/vector2"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
         },
         "targetZoneId": {
           "$ref": "common.schema.json#/$defs/resourceId"
@@ -244,6 +281,86 @@
         }
       },
       "additionalProperties": false
+    },
+    "primitiveRect": {
+      "type": "object",
+      "required": ["id", "x", "y", "width", "height", "color"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "color": {
+          "$ref": "#/$defs/rgbColorNumber"
+        },
+        "strokeColor": {
+          "$ref": "#/$defs/rgbColorNumber"
+        },
+        "depthY": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "streetInteractable": {
+      "type": "object",
+      "required": ["id", "kind", "name", "zoneId", "position", "radius"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "kind": {
+          "enum": ["npc", "pickup", "flavor"]
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "zoneId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "position": {
+          "$ref": "common.schema.json#/$defs/vector2"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "dialogueLine": {
+      "type": "object",
+      "required": ["speaker", "text"],
+      "properties": {
+        "speaker": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "text": {
+          "$ref": "common.schema.json#/$defs/localizedText"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rgbColorNumber": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16777215
     },
     "hotspot": {
       "type": "object",

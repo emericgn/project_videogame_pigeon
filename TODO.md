@@ -39,7 +39,7 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 - [x] Design UI patterns inspired by strong 2.5D games: readable HUD, quest log,
   inventory, dialogue, map, and pause menu.
-- [ ] Create three playable zone slices: city, metro, restaurant, and nature.
+- [x] Create three playable zone slices: city, metro, restaurant, and nature.
 - [x] Expand the Paris story arc with recurring jokes, memorable NPCs, and
   escalating pigeon-sized stakes.
 - [ ] Add movement polish: shadows, parallax, depth cues, transitions, and
