@@ -17,6 +17,12 @@ describe('visual theme manifests', () => {
     expect(theme.id).toBe(DEFAULT_VISUAL_THEME_ID);
     expect(theme.scene.streetColor).toBe(hexColorToNumber('#6f7480'));
     expect(theme.uiSkin.colors.panelText).toBe('#fff8e8');
+    expect(theme.uiSkin.borderWidth).toBe(2);
+    expect(theme.pixelArt.pixelGrid.tileSize).toBe(16);
+    expect(theme.pixelArt.outline.color).toBe(hexColorToNumber('#1d2732'));
+    expect(theme.pixelArt.zones.metro.palette.accent).toBe(
+      hexColorToNumber('#d6a94f'),
+    );
     expect(theme.sprites[0]?.source.path).toBe('sprites/pigeon-primitive.png');
   });
 
@@ -50,6 +56,75 @@ describe('visual theme manifests', () => {
         `Visual theme '${DEFAULT_VISUAL_THEME_ID}' has an unsafe asset root.`,
         'scene.streetColor must be a hex color.',
         "Visual sprite 'pigeon_primitive' has an unsafe source path.",
+      ]),
+    );
+    expect(() => loadVisualTheme(malformed)).toThrow(
+      `Invalid visual theme '${DEFAULT_VISUAL_THEME_ID}'`,
+    );
+  });
+
+  it('rejects invalid pixel-art direction and UI skin tokens', () => {
+    const malformed = {
+      ...defaultVisualThemeManifest,
+      uiSkin: {
+        ...defaultVisualThemeManifest.uiSkin,
+        colors: {
+          ...defaultVisualThemeManifest.uiSkin.colors,
+          panelBorder: 'gold',
+        },
+        borderWidth: -1,
+        shadowOffset: {
+          ...defaultVisualThemeManifest.uiSkin.shadowOffset,
+          x: -2,
+        },
+      },
+      pixelArt: {
+        ...defaultVisualThemeManifest.pixelArt,
+        pixelGrid: {
+          ...defaultVisualThemeManifest.pixelArt.pixelGrid,
+          virtualPixelSize: 0,
+        },
+        outline: {
+          ...defaultVisualThemeManifest.pixelArt.outline,
+          highlightColor: 'cream',
+          width: -1,
+        },
+        shadow: {
+          ...defaultVisualThemeManifest.pixelArt.shadow,
+          alpha: 1.2,
+          scale: 0,
+        },
+        zones: {
+          ...defaultVisualThemeManifest.pixelArt.zones,
+          metro: {
+            ...defaultVisualThemeManifest.pixelArt.zones.metro,
+            palette: {
+              ...defaultVisualThemeManifest.pixelArt.zones.metro.palette,
+              accent: 'ticket-yellow',
+            },
+            detail: {
+              ...defaultVisualThemeManifest.pixelArt.zones.metro.detail,
+              backgroundLayerCount: 2.5,
+              propDensity: 1.1,
+            },
+          },
+        },
+      },
+    } satisfies VisualThemeManifest;
+
+    expect(validateVisualThemeManifest(malformed).errors).toEqual(
+      expect.arrayContaining([
+        'uiSkin.colors.panelBorder must be a hex color.',
+        'uiSkin.borderWidth must be 0 or greater.',
+        'uiSkin.shadowOffset.x must be 0 or greater.',
+        'pixelArt.pixelGrid.virtualPixelSize must be greater than 0.',
+        'pixelArt.outline.highlightColor must be a hex color.',
+        'pixelArt.outline.width must be 0 or greater.',
+        'pixelArt.shadow.alpha must be between 0 and 1.',
+        'pixelArt.shadow.scale must be greater than 0.',
+        'pixelArt.zones.metro.palette.accent must be a hex color.',
+        'pixelArt.zones.metro.detail.backgroundLayerCount must be an integer.',
+        'pixelArt.zones.metro.detail.propDensity must be between 0 and 1.',
       ]),
     );
     expect(() => loadVisualTheme(malformed)).toThrow(

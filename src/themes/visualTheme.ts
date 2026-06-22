@@ -1,3 +1,10 @@
+export const visualZoneKinds = [
+  'city',
+  'metro',
+  'restaurant',
+  'nature',
+] as const;
+
 export interface VisualThemeManifest {
   readonly schemaVersion: '0.1.0';
   readonly kind: 'visual-theme';
@@ -7,15 +14,7 @@ export interface VisualThemeManifest {
   readonly assetRoot: string;
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
-  readonly uiSkin: {
-    readonly fontFamilies: {
-      readonly body: string;
-      readonly heading: string;
-      readonly dialogue: string;
-    };
-    readonly colors: Readonly<Record<string, string>>;
-    readonly borderRadius: number;
-  };
+  readonly uiSkin: VisualThemeUiSkinManifest;
   readonly sprites: readonly VisualSpriteManifest[];
   readonly scene: {
     readonly backgroundColor: string;
@@ -36,6 +35,72 @@ export interface VisualThemeManifest {
     readonly legColor: string;
     readonly beretColor: string;
   };
+  readonly pixelArt: PixelArtDirectionManifest;
+}
+
+export type VisualZoneKind = (typeof visualZoneKinds)[number];
+
+export interface VisualThemeVector2 {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface VisualThemeUiSkinManifest {
+  readonly fontFamilies: {
+    readonly body: string;
+    readonly heading: string;
+    readonly dialogue: string;
+  };
+  readonly colors: Readonly<Record<string, string>>;
+  readonly borderRadius: number;
+  readonly borderWidth: number;
+  readonly panelPadding: number;
+  readonly pixelCornerSize: number;
+  readonly shadowOffset: VisualThemeVector2;
+}
+
+export interface PixelArtDirectionManifest {
+  readonly pixelGrid: {
+    readonly virtualPixelSize: number;
+    readonly tileSize: number;
+    readonly snapToGrid: boolean;
+  };
+  readonly outline: {
+    readonly color: string;
+    readonly highlightColor: string;
+    readonly width: number;
+    readonly interactiveWidth: number;
+  };
+  readonly shadow: {
+    readonly color: string;
+    readonly alpha: number;
+    readonly offsetX: number;
+    readonly offsetY: number;
+    readonly scale: number;
+  };
+  readonly zones: Readonly<Record<VisualZoneKind, PixelArtZoneDirectionManifest>>;
+}
+
+export interface PixelArtZoneDirectionManifest {
+  readonly palette: PixelArtZonePaletteManifest;
+  readonly detail: PixelArtZoneDetailTokens;
+}
+
+export interface PixelArtZonePaletteManifest {
+  readonly background: string;
+  readonly ground: string;
+  readonly midtone: string;
+  readonly shadow: string;
+  readonly highlight: string;
+  readonly accent: string;
+}
+
+export interface PixelArtZoneDetailTokens {
+  readonly backgroundLayerCount: number;
+  readonly propDensity: number;
+  readonly textureDensity: number;
+  readonly atmosphericDepth: number;
+  readonly foregroundContrast: number;
 }
 
 export interface VisualSpriteManifest {
@@ -57,10 +122,11 @@ export interface VisualTheme {
   readonly assetRoot: string;
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
-  readonly uiSkin: VisualThemeManifest['uiSkin'];
+  readonly uiSkin: VisualThemeUiSkinManifest;
   readonly sprites: readonly VisualSpriteManifest[];
   readonly scene: PhaserSceneTheme;
   readonly player: PlayerPrimitiveTheme;
+  readonly pixelArt: PixelArtDirection;
 }
 
 export interface PhaserSceneTheme {
@@ -82,6 +148,38 @@ export interface PlayerPrimitiveTheme {
   readonly eyeColor: number;
   readonly legColor: number;
   readonly beretColor: number;
+}
+
+export interface PixelArtDirection {
+  readonly pixelGrid: PixelArtDirectionManifest['pixelGrid'];
+  readonly outline: {
+    readonly color: number;
+    readonly highlightColor: number;
+    readonly width: number;
+    readonly interactiveWidth: number;
+  };
+  readonly shadow: {
+    readonly color: number;
+    readonly alpha: number;
+    readonly offsetX: number;
+    readonly offsetY: number;
+    readonly scale: number;
+  };
+  readonly zones: Readonly<Record<VisualZoneKind, PixelArtZoneDirection>>;
+}
+
+export interface PixelArtZoneDirection {
+  readonly palette: PixelArtZonePalette;
+  readonly detail: PixelArtZoneDetailTokens;
+}
+
+export interface PixelArtZonePalette {
+  readonly background: number;
+  readonly ground: number;
+  readonly midtone: number;
+  readonly shadow: number;
+  readonly highlight: number;
+  readonly accent: number;
 }
 
 export interface VisualThemeValidationResult {
@@ -108,6 +206,23 @@ const requiredPlayerTokens: readonly (keyof VisualThemeManifest['player'])[] = [
   'legColor',
   'beretColor',
 ];
+const requiredUiSkinColorTokens = [
+  'panelBorder',
+  'panelShadow',
+  'panelHighlight',
+  'slotFill',
+  'slotActive',
+  'disabledText',
+] as const;
+const requiredPixelArtZonePaletteTokens: readonly (keyof PixelArtZonePaletteManifest)[] =
+  [
+    'background',
+    'ground',
+    'midtone',
+    'shadow',
+    'highlight',
+    'accent',
+  ];
 const resourceIdPattern = /^[a-z][a-z0-9]*(?:[._/-][a-z0-9]+)*$/;
 const assetPathPattern =
   /^(?!\/)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/;
@@ -140,6 +255,140 @@ export function validateVisualThemeManifest(
 
   for (const [token, color] of Object.entries(manifest.uiSkin.colors)) {
     validateHexColor(errors, `uiSkin.colors.${token}`, color);
+  }
+  for (const token of requiredUiSkinColorTokens) {
+    if (!(token in manifest.uiSkin.colors)) {
+      validateHexColor(errors, `uiSkin.colors.${token}`, undefined);
+    }
+  }
+  validateNonNegativeNumber(
+    errors,
+    'uiSkin.borderRadius',
+    manifest.uiSkin.borderRadius,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'uiSkin.borderWidth',
+    manifest.uiSkin.borderWidth,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'uiSkin.panelPadding',
+    manifest.uiSkin.panelPadding,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'uiSkin.pixelCornerSize',
+    manifest.uiSkin.pixelCornerSize,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'uiSkin.shadowOffset.x',
+    manifest.uiSkin.shadowOffset.x,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'uiSkin.shadowOffset.y',
+    manifest.uiSkin.shadowOffset.y,
+  );
+
+  validatePositiveNumber(
+    errors,
+    'pixelArt.pixelGrid.virtualPixelSize',
+    manifest.pixelArt.pixelGrid.virtualPixelSize,
+  );
+  validatePositiveNumber(
+    errors,
+    'pixelArt.pixelGrid.tileSize',
+    manifest.pixelArt.pixelGrid.tileSize,
+  );
+  validateHexColor(
+    errors,
+    'pixelArt.outline.color',
+    manifest.pixelArt.outline.color,
+  );
+  validateHexColor(
+    errors,
+    'pixelArt.outline.highlightColor',
+    manifest.pixelArt.outline.highlightColor,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'pixelArt.outline.width',
+    manifest.pixelArt.outline.width,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'pixelArt.outline.interactiveWidth',
+    manifest.pixelArt.outline.interactiveWidth,
+  );
+  validateHexColor(
+    errors,
+    'pixelArt.shadow.color',
+    manifest.pixelArt.shadow.color,
+  );
+  validatePercentage(
+    errors,
+    'pixelArt.shadow.alpha',
+    manifest.pixelArt.shadow.alpha,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'pixelArt.shadow.offsetX',
+    manifest.pixelArt.shadow.offsetX,
+  );
+  validateNonNegativeNumber(
+    errors,
+    'pixelArt.shadow.offsetY',
+    manifest.pixelArt.shadow.offsetY,
+  );
+  validatePositiveNumber(
+    errors,
+    'pixelArt.shadow.scale',
+    manifest.pixelArt.shadow.scale,
+  );
+
+  for (const zoneKind of visualZoneKinds) {
+    const zone = manifest.pixelArt.zones[zoneKind];
+
+    for (const token of requiredPixelArtZonePaletteTokens) {
+      validateHexColor(
+        errors,
+        `pixelArt.zones.${zoneKind}.palette.${token}`,
+        zone.palette[token],
+      );
+    }
+
+    validateInteger(
+      errors,
+      `pixelArt.zones.${zoneKind}.detail.backgroundLayerCount`,
+      zone.detail.backgroundLayerCount,
+    );
+    validateNonNegativeNumber(
+      errors,
+      `pixelArt.zones.${zoneKind}.detail.backgroundLayerCount`,
+      zone.detail.backgroundLayerCount,
+    );
+    validatePercentage(
+      errors,
+      `pixelArt.zones.${zoneKind}.detail.propDensity`,
+      zone.detail.propDensity,
+    );
+    validatePercentage(
+      errors,
+      `pixelArt.zones.${zoneKind}.detail.textureDensity`,
+      zone.detail.textureDensity,
+    );
+    validatePercentage(
+      errors,
+      `pixelArt.zones.${zoneKind}.detail.atmosphericDepth`,
+      zone.detail.atmosphericDepth,
+    );
+    validatePercentage(
+      errors,
+      `pixelArt.zones.${zoneKind}.detail.foregroundContrast`,
+      zone.detail.foregroundContrast,
+    );
   }
 
   const spriteIds = new Set<string>();
@@ -203,6 +452,7 @@ export function loadVisualTheme(manifest: VisualThemeManifest): VisualTheme {
       legColor: hexColorToNumber(manifest.player.legColor),
       beretColor: hexColorToNumber(manifest.player.beretColor),
     },
+    pixelArt: loadPixelArtDirection(manifest.pixelArt),
   };
 }
 
@@ -213,9 +463,84 @@ export function hexColorToNumber(color: string): number {
 function validateHexColor(
   errors: string[],
   label: string,
-  value: string,
+  value: string | undefined,
 ): void {
-  if (!hexColorPattern.test(value)) {
+  if (value === undefined || !hexColorPattern.test(value)) {
     errors.push(`${label} must be a hex color.`);
   }
+}
+
+function validateNonNegativeNumber(
+  errors: string[],
+  label: string,
+  value: number,
+): void {
+  if (!Number.isFinite(value) || value < 0) {
+    errors.push(`${label} must be 0 or greater.`);
+  }
+}
+
+function validatePositiveNumber(
+  errors: string[],
+  label: string,
+  value: number,
+): void {
+  if (!Number.isFinite(value) || value <= 0) {
+    errors.push(`${label} must be greater than 0.`);
+  }
+}
+
+function validatePercentage(errors: string[], label: string, value: number): void {
+  if (!Number.isFinite(value) || value < 0 || value > 1) {
+    errors.push(`${label} must be between 0 and 1.`);
+  }
+}
+
+function validateInteger(errors: string[], label: string, value: number): void {
+  if (!Number.isInteger(value)) {
+    errors.push(`${label} must be an integer.`);
+  }
+}
+
+function loadPixelArtDirection(
+  pixelArt: PixelArtDirectionManifest,
+): PixelArtDirection {
+  return {
+    pixelGrid: pixelArt.pixelGrid,
+    outline: {
+      color: hexColorToNumber(pixelArt.outline.color),
+      highlightColor: hexColorToNumber(pixelArt.outline.highlightColor),
+      width: pixelArt.outline.width,
+      interactiveWidth: pixelArt.outline.interactiveWidth,
+    },
+    shadow: {
+      color: hexColorToNumber(pixelArt.shadow.color),
+      alpha: pixelArt.shadow.alpha,
+      offsetX: pixelArt.shadow.offsetX,
+      offsetY: pixelArt.shadow.offsetY,
+      scale: pixelArt.shadow.scale,
+    },
+    zones: {
+      city: loadPixelArtZoneDirection(pixelArt.zones.city),
+      metro: loadPixelArtZoneDirection(pixelArt.zones.metro),
+      restaurant: loadPixelArtZoneDirection(pixelArt.zones.restaurant),
+      nature: loadPixelArtZoneDirection(pixelArt.zones.nature),
+    },
+  };
+}
+
+function loadPixelArtZoneDirection(
+  zone: PixelArtZoneDirectionManifest,
+): PixelArtZoneDirection {
+  return {
+    palette: {
+      background: hexColorToNumber(zone.palette.background),
+      ground: hexColorToNumber(zone.palette.ground),
+      midtone: hexColorToNumber(zone.palette.midtone),
+      shadow: hexColorToNumber(zone.palette.shadow),
+      highlight: hexColorToNumber(zone.palette.highlight),
+      accent: hexColorToNumber(zone.palette.accent),
+    },
+    detail: zone.detail,
+  };
 }

@@ -14,7 +14,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
     width: gameViewport.width,
     height: gameViewport.height,
     backgroundColor: '#223047',
-    pixelArt: false,
+    pixelArt: true,
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
