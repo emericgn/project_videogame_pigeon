@@ -148,10 +148,11 @@ P6.23 draft packs lives in `docs/P6_ASSET_PACKS.md`; those generated assets are
 now fallback material behind artist-curated external packs.
 
 Remaining P6 work should be tackled in this order: finish the quest-by-quest
-reuse decisions in P6.6, make one small runtime replacement pass in P6.8.1, then
-build real packed atlas output in P6.9. Do not move rejected or held assets into
-gameplay, and keep every runtime change backed by manifest or atlas metadata,
-debug/e2e visibility, and performance checks.
+reuse decisions in P6.6, consolidate the next safe runtime target in P6.6.9,
+make one small runtime replacement pass in P6.8.1, then build real packed atlas
+output in P6.9. Do not move rejected or held assets into gameplay, and keep
+every runtime change backed by manifest or atlas metadata, debug/e2e visibility,
+and performance checks.
 
 - [x] P6.1 Keep asset safety rules and folders in place. This means
   `assets/source`, `assets/processed`, `assets/atlases`,
@@ -209,8 +210,9 @@ debug/e2e visibility, and performance checks.
   wiring. Close this parent only after P6.6.1-P6.6.8 each record exact candidate
   asset IDs, held or rejected candidates, missing bespoke art, the next
   visual-theme target, and validation notes in
-  `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. If a subtask changes asset eligibility or
-  atlas membership, update `asset-selections.json`, `atlas-groups.json`, and the
+  `docs/P6_QUEST_ASSET_REUSE_PLAN.md`, and P6.6.9 names the first safe P6.8.1
+  runtime replacement pass. If a subtask changes asset eligibility or atlas
+  membership, update `asset-selections.json`, `atlas-groups.json`, and the
   manifest together.
 - [x] P6.6.0 Plan one imported-asset reuse subtask for each quest. Record the
   per-quest reuse plan in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`, use imported
@@ -225,11 +227,12 @@ debug/e2e visibility, and performance checks.
   state, and adds a few non-collision decorative overlays for reviewed quest
   targets while leaving gameplay collision/progression data-driven.
 - [ ] P6.8.1 Replace more procedural quest visuals with selected assets
-  incrementally after the relevant P6.6 quest decision names exact asset IDs.
-  Prefer the smallest useful pass, such as a Bois forest or Catacombes cave
-  decoration pass from existing atlas groups, before broader cafe, metro, quay,
-  terrace, station, checkpoint, or strike scenes. Keep collision shapes separate,
-  preserve procedural fallbacks, and add browser smoke coverage per zone.
+  incrementally after P6.6.9 names the first safe runtime target and the relevant
+  P6.6 quest decision names exact asset IDs. Prefer the smallest useful pass,
+  such as a Bois forest or Catacombes cave decoration pass from existing atlas
+  groups, before broader cafe, metro, quay, terrace, station, checkpoint, or
+  strike scenes. Keep collision shapes separate, preserve procedural fallbacks,
+  and add browser smoke coverage per zone.
   - [ ] P6.8.1.1 Choose one zone or quest slice for the next replacement pass.
     Record the scope in the PR or TODO note, list the exact asset IDs from
     `atlas-groups.json` or derivative crops, confirm every chosen asset is
@@ -335,6 +338,11 @@ these subtasks unless the subtask is explicitly promoted into P6.8.1 work.
   missing civic plaza, banner ropes, barriers, scooters, union balloons, snack
   stand, signal cart, crowd bands, opened route, protest backgrounds, and
   strike-specific player poses on the bespoke-art list.
+- [ ] P6.6.9 Consolidate the next-runtime-pass queue after P6.6.1-P6.6.8.
+  Update `docs/P6_QUEST_ASSET_REUSE_PLAN.md` with one recommended P6.8.1 target,
+  two deferred alternatives, exact asset IDs, required manifest/atlas updates,
+  expected debug/e2e assertions, screenshot needs, and performance-budget risk.
+  This is a planning handoff only; runtime wiring still belongs in P6.8.1.
 
 ## P7 Player Behavior Testing
 
@@ -342,12 +350,15 @@ Run P7 after the current `main` build is playable and any active visual/runtime
 branch is either merged or explicitly scoped out. Each manual task should leave a
 dated report or PR note with commit SHA, browser, viewport, controls used, save
 state or quest phase, console errors, screenshots when useful, findings, and
-follow-up automated coverage candidates.
+follow-up automated coverage candidates. Run P7.0 first, use P7.1-P7.10 to
+collect evidence, use P7.11 to normalize findings, use P7.12 for automation, and
+finish with P7.13 so roadmap follow-up is not left only in report prose.
 
 - [ ] P7.0 Create a player-behavior test report template under
-  `docs/testing/player-behavior/` with sections for build SHA, browser/version,
-  viewport, controls, route, save state, quest phase, screenshots, console
-  errors, findings, severity, and follow-up Playwright/unit coverage.
+  `docs/testing/player-behavior/` with an index README plus a dated report
+  template covering build SHA, browser/version, viewport, controls, route, save
+  state, quest phase, screenshots, console errors, findings, severity, and
+  follow-up Playwright/unit coverage.
 - [ ] P7.1 Run a fresh-player browser playthrough from first load to quest
   completion, using only normal movement, prompts, dialogue, inventory, map,
   pause, and restart actions. Record the exact quest route and whether the
@@ -396,3 +407,8 @@ follow-up automated coverage candidates.
   Playwright or unit coverage once the real-player scenario is understood.
   Prefer Playwright for player-path regressions and unit tests for quest,
   save/load, content validation, or asset-selection logic.
+- [ ] P7.13 Close each player-behavior pass with roadmap triage. Add or revise
+  unchecked `TODO.md` items for blockers, repeated issues, missing assets,
+  missing automated coverage, or deferred accessibility/performance work; include
+  the report path, reproduction summary, validation already run, and the next
+  concrete owner action.
