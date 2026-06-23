@@ -375,17 +375,21 @@ dated report or PR note with commit SHA, browser, viewport, controls used, save
 state or quest phase, console errors, screenshots when useful, findings, and
 follow-up automated coverage candidates. Run P7.0 first, use P7.1-P7.10 to
 collect evidence, use P7.11 to normalize findings, use P7.12 for automation, and
-finish with P7.13 so roadmap follow-up is not left only in report prose.
+finish with P7.13 so roadmap follow-up is not left only in report prose. Before
+the first manual pass, run or explicitly record why skipping `npm run build`,
+`npm run test:e2e`, and `npm run performance:budgets` is acceptable.
 
 - [ ] P7.0 Create a player-behavior test report template under
-  `docs/testing/player-behavior/` with an index README plus a dated report
-  template covering build SHA, browser/version, viewport, controls, route, save
-  state, quest phase, screenshots, console errors, findings, severity, and
-  follow-up Playwright/unit coverage.
+  `docs/testing/player-behavior/`. Add an index README and
+  `report-template.md` with sections for build SHA, branch or PR, browser/version,
+  viewport, controls, route, save state, quest phase, screenshots, console
+  errors, findings, severity, owner action, and follow-up Playwright/unit
+  coverage.
 - [ ] P7.1 Run a fresh-player browser playthrough from first load to quest
   completion, using only normal movement, prompts, dialogue, inventory, map,
   pause, and restart actions. Record the exact quest route and whether the
-  player can complete a session without debug shortcuts.
+  player can complete a session without debug shortcuts. Store the first report
+  as `docs/testing/player-behavior/YYYY-MM-DD-fresh-player.md`.
 - [ ] P7.2 Stress-test free roaming before, during, and after quests: walk map
   edges, collide with props, revisit zones, idle, spam movement keys, and
   confirm the camera never exposes void space or traps the player. Record any
@@ -412,7 +416,9 @@ finish with P7.13 so roadmap follow-up is not left only in report prose.
   `docs/testing/accessibility.md` and existing Playwright coverage.
 - [ ] P7.8 Test browser/device coverage with direct play sessions at desktop and
   mobile-like viewport sizes, including focus loss, tab reload, resized window,
-  and canvas refocus. Record exact viewport sizes and browser versions.
+  and canvas refocus. Cover at least a desktop browser viewport, the 960 x 540
+  game viewport expectation, and a 375 x 667 mobile-like viewport; record exact
+  viewport sizes and browser versions.
 - [ ] P7.9 Test performance feel during real play: long roaming, repeated UI
   opens, quest completion, zone transitions, and animation-heavy moments while
   watching for frame drops, stutter, input lag, or memory-like degradation. Pair
@@ -424,8 +430,9 @@ finish with P7.13 so roadmap follow-up is not left only in report prose.
   content-pack file IDs for any mismatch.
 - [ ] P7.11 Record every issue found with exact reproduction steps,
   browser/viewport, save state or quest phase, console errors, screenshots when
-  useful, and whether the bug blocks a complete playthrough. Add blocking or
-  repeated issues back to `TODO.md` under the relevant P-section before handoff.
+  useful, and whether the bug blocks a complete playthrough. Keep a normalized
+  findings table in the dated report, and add blocking or repeated issues back
+  to `TODO.md` under the relevant P-section before handoff.
 - [ ] P7.12 Convert repeated or high-risk manual findings into deterministic
   Playwright or unit coverage once the real-player scenario is understood.
   Prefer Playwright for player-path regressions and unit tests for quest,
@@ -434,4 +441,6 @@ finish with P7.13 so roadmap follow-up is not left only in report prose.
   unchecked `TODO.md` items for blockers, repeated issues, missing assets,
   missing automated coverage, or deferred accessibility/performance work; include
   the report path, reproduction summary, validation already run, and the next
-  concrete owner action.
+  concrete owner action. Do not mark the overall P7 section complete until every
+  finding is fixed, covered by an automated test, linked to an unchecked TODO
+  item, or explicitly recorded as non-blocking with a reason.
