@@ -120,6 +120,7 @@ import type {
 } from '../runtime/saveState';
 import { defaultVisualTheme } from '../themes/defaultVisualTheme';
 import type {
+  VisualThemeAtlasManifest,
   VisualSpriteManifest,
   VisualWorldSpriteManifest,
 } from '../themes/visualTheme';
@@ -149,6 +150,22 @@ interface InventoryDisplayEntry {
   readonly quantity: number;
   readonly source: 'inventory' | 'quest';
   readonly equippedSlotNames: readonly string[];
+}
+type VisualThemeAssetLoadSource = 'atlas' | 'direct-png';
+interface VisualThemeTextureResolution {
+  readonly textureKey: string;
+  readonly frame?: number | string;
+  readonly atlas?: VisualThemeAtlasManifest;
+  readonly atlasFrameKey?: string;
+  readonly loadSource: VisualThemeAssetLoadSource;
+}
+interface VisualThemeAtlasDebugState {
+  readonly atlasId: string;
+  readonly groupId: string;
+  readonly imagePath: string;
+  readonly metadataPath: string;
+  readonly loaded: boolean;
+  readonly textureKey?: string;
 }
 
 const HOP_FLAP_DURATION_MS = 260;
@@ -1211,15 +1228,24 @@ export class BootScene extends Phaser.Scene {
   }): Phaser.GameObjects.Image | undefined {
     const visualSprite = this.getVisualThemeSprite(placement.assetId);
 
-    if (!visualSprite || !this.textures.exists(placement.assetId)) {
+    if (!visualSprite) {
+      return undefined;
+    }
+
+    const texture = this.resolveVisualThemeTexture(
+      visualSprite,
+      placement.frame,
+    );
+
+    if (!texture) {
       return undefined;
     }
 
     const sprite = this.add.image(
       targetX,
       targetY,
-      placement.assetId,
-      placement.frame,
+      texture.textureKey,
+      texture.frame,
     );
     const origin = placement.origin ?? { x: 0.5, y: 0.5 };
     sprite
@@ -1237,8 +1263,11 @@ export class BootScene extends Phaser.Scene {
       approvedForCommercialUse:
         visualSprite.approval?.approvedForCommercialUse,
       approvedForProjectUse: visualSprite.approval?.approvedForProjectUse,
+      atlasFrameKey: texture.atlasFrameKey,
+      atlasId: texture.atlas?.id,
       frame:
         placement.frame === undefined ? undefined : String(placement.frame),
+      loadSource: texture.loadSource,
       sourcePath: `${this.visualTheme.assetRoot}/${visualSprite.source.path}`,
       targetId: placement.target.id,
       targetKind: placement.target.kind,
@@ -1249,6 +1278,17 @@ export class BootScene extends Phaser.Scene {
   }
 
   private loadVisualThemeSprites(): void {
+    for (const atlas of this.visualTheme.atlases) {
+      const imageRuntimeUrl = atlas.source.imageRuntimeUrl;
+      const metadataRuntimeUrl = atlas.source.metadataRuntimeUrl;
+
+      if (!imageRuntimeUrl || !metadataRuntimeUrl) {
+        continue;
+      }
+
+      this.load.atlas(atlas.id, imageRuntimeUrl, metadataRuntimeUrl);
+    }
+
     for (const sprite of this.visualTheme.sprites) {
       const runtimeUrl = sprite.source.runtimeUrl;
 
@@ -1267,6 +1307,14 @@ export class BootScene extends Phaser.Scene {
   }
 
   private applyPixelTextureFiltering(): void {
+    for (const atlas of this.visualTheme.atlases) {
+      if (!this.textures.exists(atlas.id)) {
+        continue;
+      }
+
+      this.textures.get(atlas.id).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+
     for (const sprite of this.visualTheme.sprites) {
       if (!this.textures.exists(sprite.id)) {
         continue;
@@ -1302,6 +1350,63 @@ export class BootScene extends Phaser.Scene {
     assetId: string,
   ): VisualSpriteManifest | undefined {
     return this.visualTheme.sprites.find((sprite) => sprite.id === assetId);
+  }
+
+  private resolveVisualThemeTexture(
+    sprite: VisualSpriteManifest,
+    frame?: number | string,
+  ): VisualThemeTextureResolution | undefined {
+    if (sprite.atlas) {
+      const atlas = this.getVisualThemeAtlas(sprite.atlas.atlasId);
+      const atlasFrameKey = this.resolveVisualThemeAtlasFrameKey(sprite, frame);
+
+      if (
+        atlas &&
+        this.textures.exists(atlas.id) &&
+        this.textures.get(atlas.id).has(atlasFrameKey)
+      ) {
+        return {
+          atlas,
+          atlasFrameKey,
+          frame: atlasFrameKey,
+          loadSource: 'atlas',
+          textureKey: atlas.id,
+        };
+      }
+    }
+
+    if (!this.textures.exists(sprite.id)) {
+      return undefined;
+    }
+
+    return {
+      frame,
+      loadSource: 'direct-png',
+      textureKey: sprite.id,
+    };
+  }
+
+  private resolveVisualThemeAtlasFrameKey(
+    sprite: VisualSpriteManifest,
+    frame?: number | string,
+  ): string {
+    if (!sprite.atlas || frame === undefined) {
+      return sprite.atlas?.frameKey ?? String(frame);
+    }
+
+    if (typeof frame === 'number') {
+      return `${sprite.atlas.frameKey}/frame-${frame
+        .toString()
+        .padStart(4, '0')}`;
+    }
+
+    return frame;
+  }
+
+  private getVisualThemeAtlas(
+    atlasId: string,
+  ): VisualThemeAtlasManifest | undefined {
+    return this.visualTheme.atlases.find((atlas) => atlas.id === atlasId);
   }
 
   private createPlayer(position: Vector3State): void {
@@ -3902,6 +4007,10 @@ export class BootScene extends Phaser.Scene {
 
   private publishSceneDebugState(): void {
     const frameRate = this.getDebugFrameRateSample();
+    const visualDebugState = {
+      visualAssets: this.getVisualAssetDebugState(),
+      visualAtlases: this.getVisualAtlasDebugState(),
+    };
 
     publishDebugState({
       scene: 'boot',
@@ -3928,7 +4037,7 @@ export class BootScene extends Phaser.Scene {
         y: this.player.y,
       },
       playerVisual: this.getPlayerVisualDebugState(),
-      visualAssets: this.getVisualAssetDebugState(),
+      ...visualDebugState,
       worldVisuals: this.themedWorldVisuals,
       questId: crumbCourierQuest.id,
       quests: [
@@ -4004,21 +4113,51 @@ export class BootScene extends Phaser.Scene {
     assetId: string;
     approvedForCommercialUse?: boolean;
     approvedForProjectUse?: boolean;
+    atlasId?: string;
+    atlasFrameKey?: string;
+    atlasImagePath?: string;
+    atlasMetadataPath?: string;
+    loadSource: 'atlas' | 'direct-png' | 'missing';
     loaded: boolean;
     sourcePath: string;
     textureKey?: string;
   }[] {
     return this.visualTheme.sprites.map((sprite) => {
-      const loaded = this.textures.exists(sprite.id);
+      const texture = this.resolveVisualThemeTexture(sprite);
+      const atlas = texture?.atlas ?? (
+        sprite.atlas
+          ? this.getVisualThemeAtlas(sprite.atlas.atlasId)
+          : undefined
+      );
 
       return {
         assetId: sprite.id,
         approvedForCommercialUse:
           sprite.approval?.approvedForCommercialUse,
         approvedForProjectUse: sprite.approval?.approvedForProjectUse,
-        loaded,
+        atlasId: atlas?.id,
+        atlasFrameKey: texture?.atlasFrameKey ?? sprite.atlas?.frameKey,
+        atlasImagePath: atlas?.source.imagePath,
+        atlasMetadataPath: atlas?.source.metadataPath,
+        loaded: Boolean(texture),
+        loadSource: texture?.loadSource ?? 'missing',
         sourcePath: `${this.visualTheme.assetRoot}/${sprite.source.path}`,
-        textureKey: loaded ? sprite.id : undefined,
+        textureKey: texture?.textureKey,
+      };
+    });
+  }
+
+  private getVisualAtlasDebugState(): VisualThemeAtlasDebugState[] {
+    return this.visualTheme.atlases.map((atlas) => {
+      const loaded = this.textures.exists(atlas.id);
+
+      return {
+        atlasId: atlas.id,
+        groupId: atlas.groupId,
+        imagePath: atlas.source.imagePath,
+        loaded,
+        metadataPath: atlas.source.metadataPath,
+        textureKey: loaded ? atlas.id : undefined,
       };
     });
   }

@@ -18,6 +18,8 @@ import craftpixTopdownTreeBroken4Url from '../../assets/processed/props/craftpix
 import craftpixTopdownTreePlain2Url from '../../assets/processed/props/craftpix-topdown-tree-plain-2.png';
 import craftpixUndeadBones6Url from '../../assets/processed/props/craftpix-undead-bones-6.png';
 import craftpixGlassblowerLightAnimationSheetUrl from '../../assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png';
+import uiAtlasMetadataUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.json?url';
+import uiAtlasImageUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.png';
 import cyberpunkIcon01Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png';
 import cyberpunkIcon08Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png';
 import cyberpunkIcon33Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png';
@@ -39,6 +41,15 @@ const projectApprovedOnly = {
   approvedForProjectUse: true,
 } as const;
 
+const uiAtlasId = 'ui-atlas';
+
+function uiAtlasFrame(frameKey: string) {
+  return {
+    atlasId: uiAtlasId,
+    frameKey,
+  };
+}
+
 export const defaultVisualThemeManifest = {
   schemaVersion: '0.1.0',
   kind: 'visual-theme',
@@ -46,6 +57,18 @@ export const defaultVisualThemeManifest = {
   version: '0.1.0',
   displayName: 'Paris Paper Cutout',
   assetRoot: 'assets/processed',
+  atlases: [
+    {
+      id: uiAtlasId,
+      groupId: 'ui',
+      source: {
+        imagePath: 'assets/atlases/paris_paper_cutout/ui-atlas.png',
+        metadataPath: 'assets/atlases/paris_paper_cutout/ui-atlas.json',
+        imageRuntimeUrl: uiAtlasImageUrl,
+        metadataRuntimeUrl: uiAtlasMetadataUrl,
+      },
+    },
+  ],
   supportedContentPackIds: [FIRST_PLAYABLE_CONTENT_PACK_ID],
   palette: {
     ink: '#1d2732',
@@ -308,6 +331,7 @@ export const defaultVisualThemeManifest = {
     },
     {
       id: 'craftpix-cyberpunk-icon-01-32x32',
+      atlas: uiAtlasFrame('craftpix-cyberpunk-icon-01-32x32'),
       source: {
         path: 'ui/craftpix-cyberpunk-icon-01-32x32.png',
         mimeType: 'image/png',
@@ -321,6 +345,7 @@ export const defaultVisualThemeManifest = {
     },
     {
       id: 'craftpix-cyberpunk-icon-08-32x32',
+      atlas: uiAtlasFrame('craftpix-cyberpunk-icon-08-32x32'),
       source: {
         path: 'ui/craftpix-cyberpunk-icon-08-32x32.png',
         mimeType: 'image/png',
@@ -334,6 +359,7 @@ export const defaultVisualThemeManifest = {
     },
     {
       id: 'craftpix-cyberpunk-icon-33-32x32',
+      atlas: uiAtlasFrame('craftpix-cyberpunk-icon-33-32x32'),
       source: {
         path: 'ui/craftpix-cyberpunk-icon-33-32x32.png',
         mimeType: 'image/png',
@@ -347,6 +373,7 @@ export const defaultVisualThemeManifest = {
     },
     {
       id: 'craftpix-undead-loot-icon-07-32x32',
+      atlas: uiAtlasFrame('craftpix-undead-loot-icon-07-32x32'),
       source: {
         path: 'ui/craftpix-undead-loot-icon-07-32x32.png',
         mimeType: 'image/png',
@@ -360,6 +387,7 @@ export const defaultVisualThemeManifest = {
     },
     {
       id: 'craftpix-mineral-icon-01-32x32',
+      atlas: uiAtlasFrame('craftpix-mineral-icon-01-32x32'),
       source: {
         path: 'ui/craftpix-mineral-icon-01-32x32.png',
         mimeType: 'image/png',
@@ -373,6 +401,7 @@ export const defaultVisualThemeManifest = {
     },
     {
       id: 'craftpix-mineral-icon-10-32x32',
+      atlas: uiAtlasFrame('craftpix-mineral-icon-10-32x32'),
       source: {
         path: 'ui/craftpix-mineral-icon-10-32x32.png',
         mimeType: 'image/png',

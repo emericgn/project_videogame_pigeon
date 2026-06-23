@@ -47,6 +47,7 @@ const SOURCE_TYPES = new Set([
 ]);
 const ATLAS_FRAME_MODES = new Set(['image', 'sheet', 'tileset']);
 const SUPPORTED_ATLAS_INPUT_COLOR_TYPES = new Set([3, 6]);
+const SUPPORTED_ATLAS_OUTPUT_COLOR_TYPES = new Set([3, 6]);
 
 function main() {
     try {
@@ -905,7 +906,7 @@ function validateAtlasMetadata({
 
     if (
         imageHeader.bitDepth !== 8 ||
-        imageHeader.colorType !== 6 ||
+        !SUPPORTED_ATLAS_OUTPUT_COLOR_TYPES.has(imageHeader.colorType) ||
         imageHeader.interlace !== 0
     ) {
         errors.push(

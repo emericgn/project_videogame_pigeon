@@ -39,9 +39,23 @@ export interface DebugVisualAsset {
   assetId: string;
   sourcePath: string;
   textureKey?: string;
+  atlasFrameKey?: string;
+  atlasId?: string;
+  atlasImagePath?: string;
+  atlasMetadataPath?: string;
+  loadSource?: 'atlas' | 'direct-png' | 'missing';
   loaded: boolean;
   approvedForProjectUse?: boolean;
   approvedForCommercialUse?: boolean;
+}
+
+export interface DebugVisualAtlas {
+  atlasId: string;
+  groupId: string;
+  imagePath: string;
+  metadataPath: string;
+  loaded: boolean;
+  textureKey?: string;
 }
 
 export interface DebugWorldVisual {
@@ -51,7 +65,10 @@ export interface DebugWorldVisual {
   targetKind: 'zone' | 'interactable';
   sourcePath: string;
   textureKey: string;
+  atlasFrameKey?: string;
+  atlasId?: string;
   frame?: string;
+  loadSource?: 'atlas' | 'direct-png';
   approvedForProjectUse?: boolean;
   approvedForCommercialUse?: boolean;
 }
@@ -75,6 +92,7 @@ export interface ParisPigeonDebugState {
     approvedForCommercialUse?: boolean;
   };
   visualAssets?: readonly DebugVisualAsset[];
+  visualAtlases?: readonly DebugVisualAtlas[];
   worldVisuals?: readonly DebugWorldVisual[];
   activePrompt?: {
     targetId: string;

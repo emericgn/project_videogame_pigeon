@@ -86,6 +86,18 @@ export function writeRgbaPng(width, height, rgba) {
         );
     }
 
+    const indexed = createIndexedPngPayload(width, height, rgba);
+    if (indexed) {
+        return Buffer.concat([
+            PNG_SIGNATURE,
+            pngChunk('IHDR', createIhdr(width, height, 3)),
+            pngChunk('PLTE', indexed.palette),
+            ...(indexed.transparency ? [pngChunk('tRNS', indexed.transparency)] : []),
+            pngChunk('IDAT', createStoredZlibStream(indexed.raw)),
+            pngChunk('IEND', Buffer.alloc(0)),
+        ]);
+    }
+
     const raw = Buffer.alloc(height * (1 + width * 4));
 
     for (let y = 0; y < height; y += 1) {
@@ -97,7 +109,7 @@ export function writeRgbaPng(width, height, rgba) {
 
     return Buffer.concat([
         PNG_SIGNATURE,
-        pngChunk('IHDR', createIhdr(width, height)),
+        pngChunk('IHDR', createIhdr(width, height, 6)),
         pngChunk('IDAT', createStoredZlibStream(raw)),
         pngChunk('IEND', Buffer.alloc(0)),
     ]);
@@ -288,12 +300,67 @@ function paethPredictor(left, up, upLeft) {
     return upLeft;
 }
 
-function createIhdr(width, height) {
+function createIndexedPngPayload(width, height, rgba) {
+    const colorIndexes = new Map();
+    const colors = [];
+    const indexes = Buffer.alloc(width * height);
+
+    for (let offset = 0; offset < rgba.length; offset += 4) {
+        const color = `${rgba[offset]},${rgba[offset + 1]},${rgba[offset + 2]},${rgba[offset + 3]}`;
+        let colorIndex = colorIndexes.get(color);
+
+        if (colorIndex === undefined) {
+            colorIndex = colors.length;
+            if (colorIndex > 255) {
+                return undefined;
+            }
+
+            colorIndexes.set(color, colorIndex);
+            colors.push([
+                rgba[offset],
+                rgba[offset + 1],
+                rgba[offset + 2],
+                rgba[offset + 3],
+            ]);
+        }
+
+        indexes[offset / 4] = colorIndex;
+    }
+
+    const raw = Buffer.alloc(height * (1 + width));
+    for (let y = 0; y < height; y += 1) {
+        const rawStart = y * (1 + width);
+        const indexesStart = y * width;
+        raw[rawStart] = 0;
+        indexes.copy(raw, rawStart + 1, indexesStart, indexesStart + width);
+    }
+
+    const palette = Buffer.alloc(colors.length * 3);
+    const transparency = Buffer.alloc(colors.length);
+    let hasTransparency = false;
+
+    colors.forEach(([red, green, blue, alpha], index) => {
+        const paletteOffset = index * 3;
+        palette[paletteOffset] = red;
+        palette[paletteOffset + 1] = green;
+        palette[paletteOffset + 2] = blue;
+        transparency[index] = alpha;
+        hasTransparency = hasTransparency || alpha !== 255;
+    });
+
+    return {
+        palette,
+        raw,
+        transparency: hasTransparency ? transparency : undefined,
+    };
+}
+
+function createIhdr(width, height, colorType) {
     const ihdr = Buffer.alloc(13);
     ihdr.writeUInt32BE(width, 0);
     ihdr.writeUInt32BE(height, 4);
     ihdr[8] = 8;
-    ihdr[9] = 6;
+    ihdr[9] = colorType;
     ihdr[10] = 0;
     ihdr[11] = 0;
     ihdr[12] = 0;

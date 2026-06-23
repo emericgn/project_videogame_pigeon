@@ -7,6 +7,11 @@ const EXPECTED_PLAYER_ASSET_PATH =
 const EXPECTED_IMPORTED_ASSET_ID = 'bois-de-vincennes-forest-tree-1';
 const EXPECTED_IMPORTED_ASSET_PATH =
   'assets/processed/props/bois-de-vincennes-forest-tree-1.png';
+const EXPECTED_UI_ATLAS_ID = 'ui-atlas';
+const EXPECTED_UI_ATLAS_IMAGE_PATH =
+  'assets/atlases/paris_paper_cutout/ui-atlas.png';
+const EXPECTED_UI_ATLAS_METADATA_PATH =
+  'assets/atlases/paris_paper_cutout/ui-atlas.json';
 const BOIS_ZONE_ID = 'bois_vincennes_night_clearing';
 const CATACOMBES_ZONE_ID = 'catacombes_service_tunnels';
 const MARAIS_ZONE_ID = 'zone_marais_gallery_terrasse';
@@ -71,7 +76,32 @@ const EXPECTED_MARAIS_CRAFTPIX_BATCH1_WORLD_VISUALS = [
     targetId: 'prop_gallery_living_art_plinth',
   },
 ] as const;
-
+const EXPECTED_UI_ATLAS_ASSETS = [
+  {
+    id: 'craftpix-cyberpunk-icon-01-32x32',
+    path: 'assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png',
+  },
+  {
+    id: 'craftpix-cyberpunk-icon-08-32x32',
+    path: 'assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png',
+  },
+  {
+    id: 'craftpix-cyberpunk-icon-33-32x32',
+    path: 'assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png',
+  },
+  {
+    id: 'craftpix-undead-loot-icon-07-32x32',
+    path: 'assets/processed/ui/craftpix-undead-loot-icon-07-32x32.png',
+  },
+  {
+    id: 'craftpix-mineral-icon-01-32x32',
+    path: 'assets/processed/ui/craftpix-mineral-icon-01-32x32.png',
+  },
+  {
+    id: 'craftpix-mineral-icon-10-32x32',
+    path: 'assets/processed/ui/craftpix-mineral-icon-10-32x32.png',
+  },
+] as const;
 interface E2ePlayerVisualState {
   renderer: 'primitive' | 'sprite';
   assetId?: string;
@@ -85,9 +115,23 @@ interface E2eVisualAssetState {
   assetId: string;
   sourcePath: string;
   textureKey?: string;
+  atlasId?: string;
+  atlasFrameKey?: string;
+  atlasImagePath?: string;
+  atlasMetadataPath?: string;
+  loadSource?: 'atlas' | 'direct-png' | 'missing';
   loaded: boolean;
   approvedForProjectUse?: boolean;
   approvedForCommercialUse?: boolean;
+}
+
+interface E2eVisualAtlasState {
+  atlasId: string;
+  groupId: string;
+  imagePath: string;
+  metadataPath: string;
+  loaded: boolean;
+  textureKey?: string;
 }
 
 interface E2eWorldVisualState {
@@ -97,6 +141,9 @@ interface E2eWorldVisualState {
   targetKind: 'zone' | 'interactable';
   sourcePath: string;
   textureKey: string;
+  atlasId?: string;
+  atlasFrameKey?: string;
+  loadSource?: 'atlas' | 'direct-png';
   frame?: string;
   approvedForProjectUse?: boolean;
   approvedForCommercialUse?: boolean;
@@ -108,6 +155,7 @@ interface E2eState {
   zoneKind?: string;
   playerVisual?: E2ePlayerVisualState;
   visualAssets?: E2eVisualAssetState[];
+  visualAtlases?: E2eVisualAtlasState[];
   worldVisuals?: E2eWorldVisualState[];
 }
 
@@ -150,6 +198,40 @@ test.describe('approved player visual asset wiring', () => {
       expect(browserErrors).toEqual([]);
     });
   }
+});
+
+test.describe('UI atlas runtime loading', () => {
+  test('loads UI group assets from the packed atlas with direct PNG fallback metadata', async ({
+    page,
+  }) => {
+    const browserErrors = collectBrowserErrors(page);
+
+    await gotoFreshE2ePage(page);
+    const uiAtlas = await waitForVisualAtlas(page, EXPECTED_UI_ATLAS_ID);
+
+    expect(uiAtlas.groupId).toBe('ui');
+    expect(uiAtlas.imagePath).toBe(EXPECTED_UI_ATLAS_IMAGE_PATH);
+    expect(uiAtlas.metadataPath).toBe(EXPECTED_UI_ATLAS_METADATA_PATH);
+    expect(uiAtlas.textureKey).toBe(EXPECTED_UI_ATLAS_ID);
+
+    for (const expectedAsset of EXPECTED_UI_ATLAS_ASSETS) {
+      const visualAsset = await waitForVisualAsset(page, expectedAsset.id);
+
+      expect(visualAsset.sourcePath).toBe(expectedAsset.path);
+      expect(visualAsset.loadSource).toBe('atlas');
+      expect(visualAsset.textureKey).toBe(EXPECTED_UI_ATLAS_ID);
+      expect(visualAsset.atlasId).toBe(EXPECTED_UI_ATLAS_ID);
+      expect(visualAsset.atlasFrameKey).toBe(expectedAsset.id);
+      expect(visualAsset.atlasImagePath).toBe(EXPECTED_UI_ATLAS_IMAGE_PATH);
+      expect(visualAsset.atlasMetadataPath).toBe(
+        EXPECTED_UI_ATLAS_METADATA_PATH,
+      );
+      expect(visualAsset.approvedForProjectUse).toBe(true);
+      expect(visualAsset.approvedForCommercialUse).toBe(true);
+    }
+
+    expect(browserErrors).toEqual([]);
+  });
 });
 
 test.describe('Bois forest visual replacement pass', () => {
@@ -426,6 +508,25 @@ async function waitForVisualAsset(
   return visualAsset;
 }
 
+async function waitForVisualAtlas(
+  page: Page,
+  atlasId: string,
+): Promise<E2eVisualAtlasState> {
+  await expect
+    .poll(async () => (await findVisualAtlas(page, atlasId))?.loaded, {
+      message: `expected visual atlas ${atlasId} to be loaded`,
+      timeout: 5_000,
+    })
+    .toBe(true);
+
+  const visualAtlas = await findVisualAtlas(page, atlasId);
+  if (!visualAtlas) {
+    throw new Error(`Game did not publish visual atlas ${atlasId}.`);
+  }
+
+  return visualAtlas;
+}
+
 async function waitForBoisForestWorldVisuals(
   page: Page,
 ): Promise<E2eWorldVisualState[]> {
@@ -492,6 +593,15 @@ async function findVisualAsset(
 ): Promise<E2eVisualAssetState | undefined> {
   return (await readE2eState(page))?.visualAssets?.find(
     (asset) => asset.assetId === assetId,
+  );
+}
+
+async function findVisualAtlas(
+  page: Page,
+  atlasId: string,
+): Promise<E2eVisualAtlasState | undefined> {
+  return (await readE2eState(page))?.visualAtlases?.find(
+    (atlas) => atlas.atlasId === atlasId,
   );
 }
 

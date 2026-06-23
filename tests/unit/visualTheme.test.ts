@@ -18,6 +18,14 @@ const expectedBoisForestAssetIds = [
   'bois-de-vincennes-forest-tree-2',
   'bois-de-vincennes-forest-tree-3',
 ] as const;
+const expectedUiAtlasAssets = [
+  'craftpix-cyberpunk-icon-01-32x32',
+  'craftpix-cyberpunk-icon-08-32x32',
+  'craftpix-cyberpunk-icon-33-32x32',
+  'craftpix-undead-loot-icon-07-32x32',
+  'craftpix-mineral-icon-01-32x32',
+  'craftpix-mineral-icon-10-32x32',
+] as const;
 
 const expectedCraftPixBatch1RuntimeAssetIds = [
   'craftpix-topdown-tree-plain-2',
@@ -49,6 +57,14 @@ describe('visual theme manifests', () => {
       hexColorToNumber('#d6a94f'),
     );
     expect(theme.assetRoot).toBe('assets/processed');
+    expect(theme.atlases[0]?.id).toBe('ui-atlas');
+    expect(theme.atlases[0]?.groupId).toBe('ui');
+    expect(theme.atlases[0]?.source.imagePath).toBe(
+      'assets/atlases/paris_paper_cutout/ui-atlas.png',
+    );
+    expect(theme.atlases[0]?.source.metadataPath).toBe(
+      'assets/atlases/paris_paper_cutout/ui-atlas.json',
+    );
     expect(theme.sprites[0]?.source.path).toBe(
       'characters/player-idle-32x48.png',
     );
@@ -71,6 +87,26 @@ describe('visual theme manifests', () => {
     expect(theme.worldSprites.map((sprite) => sprite.id)).toContain(
       'catacombes-bone-permit-icon',
     );
+  });
+
+  it('wires the reviewed UI group through atlas metadata with direct PNG fallbacks', () => {
+    const theme = loadVisualTheme(defaultVisualThemeManifest);
+    const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
+
+    for (const assetId of expectedUiAtlasAssets) {
+      const sprite = sprites.get(assetId);
+
+      expect(sprite?.atlas).toEqual({
+        atlasId: 'ui-atlas',
+        frameKey: assetId,
+      });
+      expect(sprite?.source.path).toBe(`ui/${assetId}.png`);
+      expect(sprite?.source.runtimeUrl).toEqual(expect.any(String));
+      expect(sprite?.approval).toEqual({
+        approvedForCommercialUse: true,
+        approvedForProjectUse: true,
+      });
+    }
   });
 
   it('wires the reviewed Bois forest replacement pass through theme data', () => {
@@ -226,6 +262,44 @@ describe('visual theme manifests', () => {
     );
     expect(() => loadVisualTheme(malformed)).toThrow(
       `Invalid visual theme '${DEFAULT_VISUAL_THEME_ID}'`,
+    );
+  });
+
+  it('rejects unsafe atlas metadata and invalid sprite atlas references', () => {
+    const malformed = {
+      ...defaultVisualThemeManifest,
+      atlases: [
+        {
+          ...defaultVisualThemeManifest.atlases[0],
+          source: {
+            ...defaultVisualThemeManifest.atlases[0].source,
+            imagePath: '../ui-atlas.png',
+            metadataPath: '/absolute/ui-atlas.json',
+          },
+        },
+        {
+          ...defaultVisualThemeManifest.atlases[0],
+        },
+      ],
+      sprites: [
+        {
+          ...defaultVisualThemeManifest.sprites[0],
+          atlas: {
+            atlasId: 'missing-atlas',
+            frameKey: 'bad frame key',
+          },
+        },
+      ],
+    } satisfies VisualThemeManifest;
+
+    expect(validateVisualThemeManifest(malformed).errors).toEqual(
+      expect.arrayContaining([
+        "Duplicate visual atlas id 'ui-atlas'.",
+        "Visual atlas 'ui-atlas' has an unsafe image path.",
+        "Visual atlas 'ui-atlas' has an unsafe metadata path.",
+        "Visual sprite 'player-idle-32x48' references missing atlas 'missing-atlas'.",
+        "Visual sprite 'player-idle-32x48' has invalid atlas frame key 'bad frame key'.",
+      ]),
     );
   });
 
