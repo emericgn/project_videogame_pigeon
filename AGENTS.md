@@ -32,6 +32,12 @@ assets, layouts, names, or trademarked presentation.
 - Prefer additive, typed, data-driven changes over hard-coded game content.
 - Keep unrelated refactors out of feature PRs.
 - Update docs, TODO status, specs, and ADRs with the code they explain.
+- If a task is not fully finished or is only partially implemented, update
+  `TODO.md` before handing off or ending the session. Add or revise an
+  unchecked item under the relevant roadmap section with current status,
+  remaining work, relevant files or branches, validation already run, known
+  blockers, and the next concrete step so another agent can resume with full
+  context.
 - Include validation notes in PRs: commands run, screenshots for UI/gameplay,
   and known gaps.
 
