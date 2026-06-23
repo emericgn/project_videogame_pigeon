@@ -284,8 +284,9 @@ Atlas rules:
   `metro-ui`, or `pigeon-player`.
 - Keep atlas frame keys stable. Runtime code and visual theme manifests should
   reference IDs, not generated temporary names.
-- Regenerate atlases through a reviewed `scripts/assets/` command when such a
-  command exists. Do not add a new atlas tool without dependency review.
+- Regenerate atlases with `npm run assets:atlas:build` and check committed
+  outputs with `npm run assets:atlas:check`. Do not add a new atlas tool
+  without dependency review.
 - Update the manifest hashes for both atlas image and metadata after every
   regeneration.
 
@@ -297,7 +298,9 @@ uses `assets/atlases/paris_paper_cutout/atlas-groups.json` as its input,
 including the top-level `padding` value, and emits one packed PNG plus one
 Phaser TexturePacker JSON Hash metadata file per atlas group under
 `assets/atlases/paris_paper_cutout/`. Frames are unrotated, untrimmed, and
-separated by transparent RGBA padding.
+separated by transparent RGBA padding. The generated PNG writer uses stored
+zlib blocks instead of platform-dependent compression so atlas image hashes stay
+byte-stable across Node and zlib versions.
 
 Generated atlas frame keys must remain stable:
 
@@ -313,6 +316,14 @@ atlas `scope` is `project`; `approved_for_project_use` is true only when every
 member is project-approved; `approved_for_commercial_use` is true only when
 every member is commercially approved; and `project_use_only_asset_ids` lists
 member IDs that are project-approved but not commercial-approved.
+
+Validate committed atlas outputs with
+`node scripts/assets/validate_assets.js --scope=project --require-atlases` or
+`npm run assets:validate:atlases`. Validation checks atlas file hashes,
+member-to-frame traceability, source PNG divisibility, page bounds, and the
+project-only commercial replacement list. Runtime loading remains direct-PNG
+until P6.9.4 deliberately switches one small group, expected to be `ui` or
+`vfx`, to `this.load.atlas` with fallbacks.
 
 ## License Validation Gate
 

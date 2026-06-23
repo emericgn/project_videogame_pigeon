@@ -10,8 +10,8 @@
     "height": 2048
   },
   "padding": 2,
-  "packingStatus": "metadata-only",
-  "packingNote": "P6.7 defines reviewed atlas groups without emitting packed PNG pages. Runtime P6.8 loads these approved source PNGs directly through the visual theme until a reviewed atlas packer is added.",
+  "packingStatus": "packed",
+  "packingNote": "P6.9 emits deterministic local packed PNG/JSON outputs for these reviewed atlas groups. Runtime still loads selected source PNGs directly until P6.9.4 switches one small group to atlas loading with fallbacks.",
   "groups": [
     {
       "id": "player",

@@ -1,0 +1,56 @@
+{
+  "frames": {
+    "interior-isometric-floor-atlas-96x96": {
+      "frame": {
+        "h": 96,
+        "w": 96,
+        "x": 2,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 96,
+        "w": 96,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 96,
+        "w": 96
+      }
+    },
+    "interior-isometric-walls-atlas-704x520": {
+      "frame": {
+        "h": 520,
+        "w": 704,
+        "x": 100,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 520,
+        "w": 704,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 520,
+        "w": 704
+      }
+    }
+  },
+  "meta": {
+    "app": "paris-pigeon-adventure deterministic atlas packer",
+    "format": "RGBA8888",
+    "group": "metro",
+    "image": "metro-atlas.png",
+    "scale": "1",
+    "size": {
+      "h": 524,
+      "w": 806
+    },
+    "theme": "paris_paper_cutout"
+  }
+}

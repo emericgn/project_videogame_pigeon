@@ -1,0 +1,236 @@
+{
+  "frames": {
+    "player-idle-32x48": {
+      "frame": {
+        "h": 48,
+        "w": 32,
+        "x": 2,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 32
+      }
+    },
+    "player-run-32x48-sheet/frame-0000": {
+      "frame": {
+        "h": 48,
+        "w": 32,
+        "x": 36,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 32
+      }
+    },
+    "player-run-32x48-sheet/frame-0001": {
+      "frame": {
+        "h": 48,
+        "w": 32,
+        "x": 70,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 32
+      }
+    },
+    "player-run-32x48-sheet/frame-0002": {
+      "frame": {
+        "h": 48,
+        "w": 32,
+        "x": 104,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 32
+      }
+    },
+    "player-run-32x48-sheet/frame-0003": {
+      "frame": {
+        "h": 48,
+        "w": 32,
+        "x": 138,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 32
+      }
+    },
+    "player-run-32x48-sheet/frame-0004": {
+      "frame": {
+        "h": 48,
+        "w": 32,
+        "x": 172,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 32
+      }
+    },
+    "player-run-32x48-sheet/frame-0005": {
+      "frame": {
+        "h": 48,
+        "w": 32,
+        "x": 206,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 32
+      }
+    },
+    "player-attack-sword-64x64-sheet/frame-0000": {
+      "frame": {
+        "h": 64,
+        "w": 64,
+        "x": 2,
+        "y": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 64,
+        "w": 64,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 64,
+        "w": 64
+      }
+    },
+    "player-attack-sword-64x64-sheet/frame-0001": {
+      "frame": {
+        "h": 64,
+        "w": 64,
+        "x": 68,
+        "y": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 64,
+        "w": 64,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 64,
+        "w": 64
+      }
+    },
+    "player-attack-sword-64x64-sheet/frame-0002": {
+      "frame": {
+        "h": 64,
+        "w": 64,
+        "x": 134,
+        "y": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 64,
+        "w": 64,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 64,
+        "w": 64
+      }
+    },
+    "player-attack-sword-64x64-sheet/frame-0003": {
+      "frame": {
+        "h": 64,
+        "w": 64,
+        "x": 2,
+        "y": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 64,
+        "w": 64,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 64,
+        "w": 64
+      }
+    }
+  },
+  "meta": {
+    "app": "paris-pigeon-adventure deterministic atlas packer",
+    "format": "RGBA8888",
+    "group": "player",
+    "image": "player-atlas.png",
+    "scale": "1",
+    "size": {
+      "h": 184,
+      "w": 240
+    },
+    "theme": "paris_paper_cutout"
+  }
+}

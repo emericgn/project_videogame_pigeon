@@ -15,6 +15,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test --pass-with-no-tests",
+    "assets:atlas:build": "node scripts/assets/build_asset_atlas.js --write",
+    "assets:atlas:check": "node scripts/assets/build_asset_atlas.js --check",
+    "assets:validate": "node scripts/assets/validate_assets.js --atlases",
+    "assets:validate:atlases": "node scripts/assets/validate_assets.js --atlases --require-atlases",
     "performance:budgets": "npm run build && node scripts/check-performance-budgets.mjs"
   },
   "dependencies": {
