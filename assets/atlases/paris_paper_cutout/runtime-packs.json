@@ -22,6 +22,27 @@
       }
     },
     {
+      "id": "player-startup",
+      "budgetGroup": "shared",
+      "loadPhase": "startup",
+      "spriteIds": ["player-polished-pigeon-idle-256x256"],
+      "fallback": {
+        "kind": "placeholder",
+        "reason": "Procedural player fallback remains available if player art is missing."
+      }
+    },
+    {
+      "id": "player-motion-deferred",
+      "budgetGroup": "shared",
+      "loadPhase": "transition-prefetch",
+      "spriteIds": ["player-polished-pigeon-run-256x256-sheet"],
+      "optional": true,
+      "fallback": {
+        "kind": "skip",
+        "reason": "Player idle sprite can remain active until motion art loads."
+      }
+    },
+    {
       "id": "shared-vfx-startup",
       "budgetGroup": "shared",
       "loadPhase": "startup",

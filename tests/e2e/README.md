@@ -16,11 +16,11 @@ Core playable-loop fields:
 
 Visual asset smoke fields:
 
-- `playerVisual.renderer`: `primitive` while generated player PNGs are retired
-  and no imported external player pack is selected
-- optional `playerVisual.assetId`, `sourcePath`, `textureKey`,
-  `approvedForProjectUse`, `approvedForCommercialUse` when an approved player
-  sprite is active
+- `playerVisual.renderer`: `sprite` when approved player art is active, or
+  `primitive` when the procedural fallback is used
+- `playerVisual.assetId`, `sourcePath`, `textureKey`,
+  `approvedForProjectUse`, `approvedForCommercialUse` for the active approved
+  player sprite
 - `visualAssets[]`: `assetId`, `sourcePath`, `loaded`, `textureKey`,
   `approvedForProjectUse`, `approvedForCommercialUse`, optional `loadSource`,
   `atlasId`, `atlasFrameKey`, `atlasImagePath`, `atlasMetadataPath`,

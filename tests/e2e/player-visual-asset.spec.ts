@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 const DEBUG_STATE_KEY = '__PARIS_PIGEON_DEBUG__';
 const RETIRED_GENERATED_PLAYER_ASSET_ID = 'player-idle-32x48';
+const EXPECTED_PLAYER_ASSET_ID = 'player-polished-pigeon-idle-256x256';
+const EXPECTED_PLAYER_ASSET_PATH =
+  'assets/processed/characters/player-polished-pigeon-idle-256x256.png';
 const EXPECTED_IMPORTED_ASSET_ID = 'bois-de-vincennes-forest-tree-1';
 const EXPECTED_IMPORTED_ASSET_PATH =
   'assets/processed/props/bois-de-vincennes-forest-tree-1.png';
@@ -344,7 +347,7 @@ test.describe('external-only runtime visual asset wiring', () => {
     { height: 540, label: 'desktop', width: 960 },
     { height: 667, label: 'mobile-like', width: 375 },
   ] as const) {
-    test(`uses procedural player art and imported runtime assets on ${viewport.label}`, async ({
+    test(`uses approved player sprite art and imported runtime assets on ${viewport.label}`, async ({
       page,
     }) => {
       await page.setViewportSize({
@@ -356,12 +359,24 @@ test.describe('external-only runtime visual asset wiring', () => {
       await gotoFreshE2ePage(page);
       const playerVisual = await waitForPlayerVisual(page);
 
-      expect(playerVisual.renderer).toBe('primitive');
-      expect(playerVisual.assetId).toBeUndefined();
-      expect(playerVisual.sourcePath).toBeUndefined();
-      expect(playerVisual.approvedForProjectUse).toBeUndefined();
-      expect(playerVisual.approvedForCommercialUse).toBeUndefined();
-      expect(playerVisual.textureKey).toBeUndefined();
+      expect(playerVisual.renderer).toBe('sprite');
+      expect(playerVisual.assetId).toBe(EXPECTED_PLAYER_ASSET_ID);
+      expect(playerVisual.sourcePath).toBe(EXPECTED_PLAYER_ASSET_PATH);
+      expect(playerVisual.approvedForProjectUse).toBe(true);
+      expect(playerVisual.approvedForCommercialUse).toBe(false);
+      expect(playerVisual.textureKey).toBe(EXPECTED_PLAYER_ASSET_ID);
+      await expect
+        .poll(
+          async () =>
+            (await readE2eState(page))?.visualPacks?.find(
+              (pack) => pack.packId === 'player-motion-deferred',
+            )?.loaded,
+          {
+            message: 'expected deferred player motion sheet to load',
+            timeout: 5_000,
+          },
+        )
+        .toBe(true);
       const importedAsset = await waitForVisualAssetRecord(
         page,
         EXPECTED_IMPORTED_ASSET_ID,
@@ -863,10 +878,10 @@ async function waitForPlayerVisual(
 ): Promise<E2ePlayerVisualState> {
   await expect
     .poll(async () => (await readE2eState(page))?.playerVisual?.renderer, {
-      message: 'expected the procedural player renderer to be active',
+      message: 'expected the sprite player renderer to be active',
       timeout: 5_000,
     })
-    .toBe('primitive');
+    .toBe('sprite');
 
   const playerVisual = (await readE2eState(page))?.playerVisual;
   if (!playerVisual) {

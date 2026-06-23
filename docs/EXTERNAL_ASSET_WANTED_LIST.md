@@ -26,7 +26,7 @@ before gameplay or visual-theme wiring.
 
 | Asset need | Target format | Use | Notes |
 | --- | --- | --- | --- |
-| Player pigeon sprite pack | 32 x 48 or 48 x 64 transparent PNG sheets | Replaces the procedural player renderer. | Needs idle, walk/run or hop, interact, peck, carry, success, hurt/fail, and faint. Directional poses are useful but not required for the first pass. |
+| Player pigeon sprite pack | Transparent PNG sheets | Completes and eventually commercializes the player renderer. | Idle and run are currently covered by owner-approved generated art for non-commercial project use only. Still needs interact, peck, carry, success, hurt/fail, faint, and any commercial-ready replacement set. Directional poses are useful but not required for the first pass. |
 | Paris street and cafe terrace environment pack | 32 x 32 tiles plus 32/64 px props | Rue, terrasses, restaurant, and cafe scenes. | Needs pavement, curbs, table/chair clusters, chalkboards, awnings, heaters, scooters, bins, menus, plate/tray props, and foreground pieces. |
 | Metro station/corridor pack | 32 x 32 tiles plus larger platform props | Stalingrad and RATP checkpoint scenes. | Needs tiled walls, platform edge, rails, validators, ticket gates, machines, benches, barriers, poster layers, stairs/corridors, and safe no-logo signage. |
 | Paris parallax background packs | 960 x 270 or larger layered PNGs | Replaces removed generated background layers. | Need far background, mid background, and sparse foreground framing layers. Prefer source layers larger than final viewport so crops can be composed. |
