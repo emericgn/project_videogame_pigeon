@@ -11,44 +11,8 @@
   },
   "padding": 2,
   "packingStatus": "packed",
-  "packingNote": "P6.9 emits deterministic local packed PNG/JSON outputs for these reviewed atlas groups. Runtime still loads selected source PNGs directly until P6.9.4 switches one small group to atlas loading with fallbacks.",
+  "packingNote": "P6.9 emits deterministic local packed PNG/JSON outputs for reviewed imported or existing-project atlas groups. P6.12 removes generated player art from atlas eligibility; runtime loads UI through the atlas and selected external source PNGs directly.",
   "groups": [
-    {
-      "id": "player",
-      "output": {
-        "image": "assets/atlases/paris_paper_cutout/player-atlas.png",
-        "metadata": "assets/atlases/paris_paper_cutout/player-atlas.json"
-      },
-      "members": [
-        {
-          "assetId": "player-idle-32x48",
-          "file": "assets/processed/characters/player-idle-32x48.png",
-          "frame": {
-            "mode": "image"
-          }
-        },
-        {
-          "assetId": "player-run-32x48-sheet",
-          "file": "assets/processed/characters/player-run-32x48-sheet.png",
-          "frame": {
-            "mode": "sheet",
-            "frameWidth": 32,
-            "frameHeight": 48,
-            "frames": [0, 1, 2, 3, 4, 5]
-          }
-        },
-        {
-          "assetId": "player-attack-sword-64x64-sheet",
-          "file": "assets/processed/characters/player-attack-sword-64x64-sheet.png",
-          "frame": {
-            "mode": "sheet",
-            "frameWidth": 64,
-            "frameHeight": 64,
-            "frames": [0, 1, 2, 3]
-          }
-        }
-      ]
-    },
     {
       "id": "forest",
       "output": {

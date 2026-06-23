@@ -13,20 +13,15 @@ with stable browser-visible state instead of Phaser internals:
 - `interactables` with `id`, `x`, `y`, `interactionRadius`, and optional
   `enabled`
 
-The approved player visual asset smoke check in
-`player-visual-asset.spec.ts` expects one additional deterministic signal from
-the runtime wiring:
+The external-only runtime visual asset smoke check in
+`player-visual-asset.spec.ts` expects deterministic signals from the runtime
+wiring:
 
-- `playerVisual.renderer`: `sprite` when the approved raster sprite path is
-  active
-- `playerVisual.assetId`: stable approved asset ID, for example
-  `player-idle-32x48`
-- `playerVisual.sourcePath`: processed runtime path, for example
-  `assets/processed/characters/player-idle-32x48.png`
-- `playerVisual.textureKey`: non-empty Phaser texture key used by the active
-  player display object
-- `playerVisual.approvedForProjectUse`: `true`
-- `playerVisual.approvedForCommercialUse`: `true`
+- `playerVisual.renderer`: `primitive` while generated player PNGs are retired
+  and no imported external player pack has been selected
+- optional `playerVisual.assetId`, `sourcePath`, `textureKey`,
+  `approvedForProjectUse`, and `approvedForCommercialUse` only when a future
+  approved imported/external player sprite is active
 - `visualAssets[]`: selected visual-theme assets registered by Phaser, with
   `assetId`, `sourcePath`, `loaded`, `textureKey`,
   `approvedForProjectUse`, `approvedForCommercialUse`, and optional atlas

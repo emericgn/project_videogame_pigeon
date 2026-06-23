@@ -50,7 +50,7 @@ describe('content bundle validation', () => {
   it('reports missing visual and audio assets by manifest path', () => {
     const availableAssets = new Set(availableDefaultAssetPaths());
     availableAssets.delete(
-      'assets/processed/characters/player-idle-32x48.png',
+      'assets/processed/props/bois-de-vincennes-forest-tree-1.png',
     );
     availableAssets.delete(
       'assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png',
@@ -66,7 +66,7 @@ describe('content bundle validation', () => {
       }).errors,
     ).toEqual(
       expect.arrayContaining([
-        "Visual theme 'paris_paper_cutout' missing asset 'assets/processed/characters/player-idle-32x48.png'.",
+        "Visual theme 'paris_paper_cutout' missing asset 'assets/processed/props/bois-de-vincennes-forest-tree-1.png'.",
         "Visual theme 'paris_paper_cutout' missing asset 'assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png'.",
         "Audio theme 'paris_cafe_noop_audio' missing asset 'audio/paris-cafe-noop/sfx/chalk-pickup.ogg'.",
       ]),

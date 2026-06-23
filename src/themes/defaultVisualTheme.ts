@@ -3,9 +3,6 @@ import {
   loadVisualTheme,
   type VisualThemeManifest,
 } from './visualTheme';
-import playerAttackSword64x64SheetUrl from '../../assets/processed/characters/player-attack-sword-64x64-sheet.png';
-import playerIdle32x48Url from '../../assets/processed/characters/player-idle-32x48.png';
-import playerRun32x48SheetUrl from '../../assets/processed/characters/player-run-32x48-sheet.png';
 import forestLeaves32x32SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png';
 import forestRocks124x124SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-rocks-124x124-sheet.png';
 import forestTree1Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-1.png';
@@ -110,53 +107,6 @@ export const defaultVisualThemeManifest = {
     },
   },
   sprites: [
-    {
-      id: 'player-idle-32x48',
-      source: {
-        path: 'characters/player-idle-32x48.png',
-        mimeType: 'image/png',
-        runtimeUrl: playerIdle32x48Url,
-      },
-      size: {
-        width: 32,
-        height: 48,
-      },
-      approval: commercialApproved,
-    },
-    {
-      id: 'player-run-32x48-sheet',
-      source: {
-        path: 'characters/player-run-32x48-sheet.png',
-        mimeType: 'image/png',
-        runtimeUrl: playerRun32x48SheetUrl,
-      },
-      size: {
-        width: 192,
-        height: 48,
-      },
-      frameSize: {
-        width: 32,
-        height: 48,
-      },
-      approval: commercialApproved,
-    },
-    {
-      id: 'player-attack-sword-64x64-sheet',
-      source: {
-        path: 'characters/player-attack-sword-64x64-sheet.png',
-        mimeType: 'image/png',
-        runtimeUrl: playerAttackSword64x64SheetUrl,
-      },
-      size: {
-        width: 256,
-        height: 64,
-      },
-      frameSize: {
-        width: 64,
-        height: 64,
-      },
-      approval: commercialApproved,
-    },
     {
       id: 'bois-de-vincennes-forest-tileset-32x32',
       source: {

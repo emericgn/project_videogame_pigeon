@@ -45,7 +45,6 @@ describe('asset atlas builder public API', () => {
         expect(report.errors).toEqual([]);
         expect(report.mode).toBe('dry-run');
         expect(report.groups.map((group) => group.groupId)).toEqual([
-            'player',
             'forest',
             'catacombes',
             'metro',
@@ -69,7 +68,7 @@ describe('asset atlas builder public API', () => {
         expect(report.errors).toEqual([]);
         expect(report.actions).toContainEqual(
             expect.stringMatching(
-                /^Check atlas image assets\/atlases\/paris_paper_cutout\/player-atlas\.png \(\d+x\d+, 11 frames\)\.$/,
+                /^Check atlas image assets\/atlases\/paris_paper_cutout\/forest-atlas\.png \(\d+x\d+, \d+ frames\)\.$/,
             ),
         );
     });

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_VISUAL_THEME_ID,
@@ -42,6 +43,21 @@ const heldCraftPixBatch1RuntimeAssetIds = [
   'craftpix-cursed-land-ground-tileset',
   'craftpix-undead-skull-pile',
 ] as const;
+interface AssetManifestEntry {
+  readonly approved_for_project_use?: boolean;
+  readonly id?: string;
+  readonly source_type?: string;
+}
+
+interface AssetManifest {
+  readonly assets: readonly AssetManifestEntry[];
+  readonly atlases?: readonly {
+    readonly group_id: string;
+    readonly members?: readonly {
+      readonly asset_id: string;
+    }[];
+  }[];
+}
 
 describe('visual theme manifests', () => {
   it('loads the default visual theme manifest into Phaser-friendly colors', () => {
@@ -66,7 +82,7 @@ describe('visual theme manifests', () => {
       'assets/atlases/paris_paper_cutout/ui-atlas.json',
     );
     expect(theme.sprites[0]?.source.path).toBe(
-      'characters/player-idle-32x48.png',
+      'tilesets/bois-de-vincennes-forest-tileset-32x32.png',
     );
     expect(
       theme.sprites.find(
@@ -87,6 +103,35 @@ describe('visual theme manifests', () => {
     expect(theme.worldSprites.map((sprite) => sprite.id)).toContain(
       'catacombes-bone-permit-icon',
     );
+  });
+
+  it('keeps generated assets out of project-approved runtime art', () => {
+    const manifest = readAssetManifest();
+    const manifestAssets = new Map(
+      manifest.assets.map((asset) => [asset.id, asset]),
+    );
+    const runtimeAssetIds = new Set([
+      ...defaultVisualThemeManifest.sprites.map((sprite) => sprite.id),
+      ...(defaultVisualThemeManifest.worldSprites ?? []).map(
+        (worldSprite) => worldSprite.assetId,
+      ),
+    ]);
+    const generatedRuntimeAssetIds = [...runtimeAssetIds].filter(
+      (assetId) => manifestAssets.get(assetId)?.source_type === 'generated',
+    );
+    const approvedGeneratedAssetIds = manifest.assets
+      .filter(
+        (asset) =>
+          asset.source_type === 'generated' &&
+          asset.approved_for_project_use === true,
+      )
+      .map((asset) => asset.id);
+
+    expect(generatedRuntimeAssetIds).toEqual([]);
+    expect(approvedGeneratedAssetIds).toEqual([]);
+    expect(
+      manifest.atlases?.some((atlas) => atlas.group_id === 'player'),
+    ).toBe(false);
   });
 
   it('wires the reviewed UI group through atlas metadata with direct PNG fallbacks', () => {
@@ -257,7 +302,7 @@ describe('visual theme manifests', () => {
       expect.arrayContaining([
         `Visual theme '${DEFAULT_VISUAL_THEME_ID}' has an unsafe asset root.`,
         'scene.streetColor must be a hex color.',
-        "Visual sprite 'player-idle-32x48' has an unsafe source path.",
+        "Visual sprite 'bois-de-vincennes-forest-tileset-32x32' has an unsafe source path.",
       ]),
     );
     expect(() => loadVisualTheme(malformed)).toThrow(
@@ -297,8 +342,8 @@ describe('visual theme manifests', () => {
         "Duplicate visual atlas id 'ui-atlas'.",
         "Visual atlas 'ui-atlas' has an unsafe image path.",
         "Visual atlas 'ui-atlas' has an unsafe metadata path.",
-        "Visual sprite 'player-idle-32x48' references missing atlas 'missing-atlas'.",
-        "Visual sprite 'player-idle-32x48' has invalid atlas frame key 'bad frame key'.",
+        "Visual sprite 'bois-de-vincennes-forest-tileset-32x32' references missing atlas 'missing-atlas'.",
+        "Visual sprite 'bois-de-vincennes-forest-tileset-32x32' has invalid atlas frame key 'bad frame key'.",
       ]),
     );
   });
@@ -405,3 +450,9 @@ describe('visual theme manifests', () => {
     );
   });
 });
+
+function readAssetManifest(): AssetManifest {
+  return JSON.parse(
+    readFileSync('assets/licenses/asset_manifest.json', 'utf8'),
+  ) as AssetManifest;
+}
