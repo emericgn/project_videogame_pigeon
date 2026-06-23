@@ -20,6 +20,9 @@ Implementation status:
 - Runtime wiring currently preloads selected approved PNGs through the default
   visual theme and adds only non-collision decorative overlays. Broad
   procedural-art replacement and packed atlas PNG generation remain future work.
+- P6.8.1 completed the first Bois forest runtime replacement pass from the
+  `forest` atlas group, with review screenshots under
+  `docs/review/p6-8-1-bois-forest/`.
 
 ## Owner Visual Review
 
@@ -139,10 +142,11 @@ Missing: speaker stacks, cables, battery crates, flour markings,
 `bass_crumb_map`, skull-sticker grate, party lights, bass-pulse route VFX, and
 free-party-specific quest icons.
 
-First safe P6.8.1 runtime target: a Bois forest decoration pass from the
-existing `forest` atlas group, using the forest tileset, rocks, leaves, and
-trees as visual-theme data only while preserving current procedural collision
-and progression fallbacks.
+Completed P6.8.1 runtime pass: a Bois forest decoration pass from the existing
+`forest` atlas group, using the forest tileset, rocks, leaves, and trees as
+visual-theme data only while preserving current procedural collision and
+progression fallbacks. Desktop and mobile-like visual evidence is recorded in
+`docs/review/p6-8-1-bois-forest/`.
 
 Validation notes: the first-safe forest IDs are project-approved in the
 manifest and already listed in `atlas-groups.json`. The 32rogues derivative

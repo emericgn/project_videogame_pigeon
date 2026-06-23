@@ -7,8 +7,38 @@ const EXPECTED_PLAYER_ASSET_PATH =
 const EXPECTED_IMPORTED_ASSET_ID = 'bois-de-vincennes-forest-tree-1';
 const EXPECTED_IMPORTED_ASSET_PATH =
   'assets/processed/props/bois-de-vincennes-forest-tree-1.png';
+const BOIS_ZONE_ID = 'bois_vincennes_night_clearing';
+const GENERATED_BOIS_FALLBACK_ASSET_ID =
+  'bois-de-vincennes-free-party-tileset-32x32';
+const HELD_RUNTIME_ASSET_ID = 'owner-approved-critter-boar-idle-sheet';
 const REJECTED_RUNTIME_ASSET_ID = 'craftpix-cyberpunk-icon-19-32x32';
 const SAVE_STORAGE_KEY = 'paris-pigeon-adventure:save';
+const EXPECTED_BOIS_FOREST_ASSETS = [
+  {
+    id: 'bois-de-vincennes-forest-tileset-32x32',
+    path: 'assets/processed/tilesets/bois-de-vincennes-forest-tileset-32x32.png',
+  },
+  {
+    id: 'bois-de-vincennes-forest-rocks-124x124-sheet',
+    path: 'assets/processed/props/bois-de-vincennes-forest-rocks-124x124-sheet.png',
+  },
+  {
+    id: 'bois-de-vincennes-forest-leaves-32x32-sheet',
+    path: 'assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png',
+  },
+  {
+    id: 'bois-de-vincennes-forest-tree-1',
+    path: 'assets/processed/props/bois-de-vincennes-forest-tree-1.png',
+  },
+  {
+    id: 'bois-de-vincennes-forest-tree-2',
+    path: 'assets/processed/props/bois-de-vincennes-forest-tree-2.png',
+  },
+  {
+    id: 'bois-de-vincennes-forest-tree-3',
+    path: 'assets/processed/props/bois-de-vincennes-forest-tree-3.png',
+  },
+] as const;
 
 interface E2ePlayerVisualState {
   renderer: 'primitive' | 'sprite';
@@ -28,10 +58,25 @@ interface E2eVisualAssetState {
   approvedForCommercialUse?: boolean;
 }
 
+interface E2eWorldVisualState {
+  id: string;
+  assetId: string;
+  targetId: string;
+  targetKind: 'zone' | 'interactable';
+  sourcePath: string;
+  textureKey: string;
+  frame?: string;
+  approvedForProjectUse?: boolean;
+  approvedForCommercialUse?: boolean;
+}
+
 interface E2eState {
   scene?: string;
+  zoneId?: string;
+  zoneKind?: string;
   playerVisual?: E2ePlayerVisualState;
   visualAssets?: E2eVisualAssetState[];
+  worldVisuals?: E2eWorldVisualState[];
 }
 
 test.describe('approved player visual asset wiring', () => {
@@ -75,6 +120,58 @@ test.describe('approved player visual asset wiring', () => {
   }
 });
 
+test.describe('Bois forest visual replacement pass', () => {
+  for (const viewport of [
+    { height: 540, label: 'desktop', width: 960 },
+    { height: 667, label: 'mobile-like', width: 375 },
+  ] as const) {
+    test(`loads approved forest assets as zone visuals on ${viewport.label}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({
+        height: viewport.height,
+        width: viewport.width,
+      });
+      const browserErrors = collectBrowserErrors(page);
+
+      await gotoBoisE2ePage(page);
+
+      for (const expectedAsset of EXPECTED_BOIS_FOREST_ASSETS) {
+        const visualAsset = await waitForVisualAsset(page, expectedAsset.id);
+
+        expect(visualAsset.sourcePath).toBe(expectedAsset.path);
+        expect(visualAsset.textureKey).toBe(expectedAsset.id);
+        expect(visualAsset.approvedForProjectUse).toBe(true);
+        expect(visualAsset.approvedForCommercialUse).toBe(false);
+      }
+
+      const forestWorldVisuals = await waitForBoisForestWorldVisuals(page);
+
+      expect(new Set(forestWorldVisuals.map((visual) => visual.assetId))).toEqual(
+        new Set(EXPECTED_BOIS_FOREST_ASSETS.map((asset) => asset.id)),
+      );
+      expect(
+        forestWorldVisuals.every(
+          (visual) =>
+            visual.targetKind === 'zone' &&
+            visual.targetId === BOIS_ZONE_ID &&
+            visual.textureKey === visual.assetId &&
+            visual.approvedForProjectUse === true &&
+            visual.approvedForCommercialUse === false,
+        ),
+      ).toBe(true);
+      expect(await findVisualAsset(page, HELD_RUNTIME_ASSET_ID)).toBeUndefined();
+      expect(
+        await findVisualAsset(page, REJECTED_RUNTIME_ASSET_ID),
+      ).toBeUndefined();
+      expect(
+        await findVisualAsset(page, GENERATED_BOIS_FALLBACK_ASSET_ID),
+      ).toBeUndefined();
+      expect(browserErrors).toEqual([]);
+    });
+  }
+});
+
 function collectBrowserErrors(page: Page): string[] {
   const browserErrors: string[] = [];
 
@@ -97,6 +194,56 @@ async function gotoFreshE2ePage(page: Page): Promise<E2eState> {
   await page.goto('/?e2e=1');
 
   return waitForE2eState(page);
+}
+
+async function gotoBoisE2ePage(page: Page): Promise<E2eState> {
+  await page.addInitScript(
+    ({ saveKey, zoneId }) => {
+      window.localStorage.setItem(
+        saveKey,
+        JSON.stringify({
+          schemaVersion: '0.1.0',
+          kind: 'save-file',
+          saveId: 'e2e_bois_forest_visuals',
+          createdAt: '2026-06-23T00:00:00.000Z',
+          updatedAt: '2026-06-23T00:00:00.000Z',
+          player: {
+            zoneId,
+            position: { x: 312, y: 720, z: 0 },
+            facing: 'east',
+          },
+          quests: [],
+          world: {
+            visitedZoneIds: ['rue_des_miettes', zoneId],
+            flags: {},
+            zoneStates: [
+              {
+                zoneId,
+                collectedItemIds: [],
+              },
+            ],
+          },
+        }),
+      );
+    },
+    {
+      saveKey: SAVE_STORAGE_KEY,
+      zoneId: BOIS_ZONE_ID,
+    },
+  );
+  await page.goto('/?e2e=1');
+  await expect
+    .poll(async () => (await readE2eState(page))?.zoneId, {
+      message: `expected the game to load ${BOIS_ZONE_ID}`,
+      timeout: 5_000,
+    })
+    .toBe(BOIS_ZONE_ID);
+
+  const state = await waitForE2eState(page);
+
+  expect(state.zoneKind).toBe('nature');
+
+  return state;
 }
 
 async function waitForE2eState(page: Page): Promise<E2eState> {
@@ -150,6 +297,35 @@ async function waitForVisualAsset(
   }
 
   return visualAsset;
+}
+
+async function waitForBoisForestWorldVisuals(
+  page: Page,
+): Promise<E2eWorldVisualState[]> {
+  await expect
+    .poll(async () => {
+      const worldVisuals = (await readE2eState(page))?.worldVisuals ?? [];
+
+      return EXPECTED_BOIS_FOREST_ASSETS.every((asset) =>
+        worldVisuals.some(
+          (visual) =>
+            visual.assetId === asset.id &&
+            visual.targetKind === 'zone' &&
+            visual.targetId === BOIS_ZONE_ID,
+        ),
+      );
+    }, {
+      message: 'expected Bois forest world visuals to be created',
+      timeout: 5_000,
+    })
+    .toBe(true);
+
+  return ((await readE2eState(page))?.worldVisuals ?? []).filter(
+    (visual) =>
+      EXPECTED_BOIS_FOREST_ASSETS.some((asset) => asset.id === visual.assetId) &&
+      visual.targetKind === 'zone' &&
+      visual.targetId === BOIS_ZONE_ID,
+  );
 }
 
 async function findVisualAsset(

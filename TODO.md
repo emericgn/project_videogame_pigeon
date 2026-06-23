@@ -226,32 +226,27 @@ and performance checks.
   now preloads selected project-approved assets, exposes them through e2e debug
   state, and adds a few non-collision decorative overlays for reviewed quest
   targets while leaving gameplay collision/progression data-driven.
-- [ ] P6.8.1 Replace more procedural quest visuals with selected assets
-  incrementally after P6.6.9 names the first safe runtime target and the relevant
-  P6.6 quest decision names exact asset IDs. Prefer the smallest useful pass,
-  such as a Bois forest or Catacombes cave decoration pass from existing atlas
-  groups, before broader cafe, metro, quay, terrace, station, checkpoint, or
-  strike scenes. Keep collision shapes separate, preserve procedural fallbacks,
-  and add browser smoke coverage per zone.
-  - [ ] P6.8.1.1 Choose one zone or quest slice for the next replacement pass.
-    Record the scope in the PR or TODO note, list the exact asset IDs from
-    `atlas-groups.json` or derivative crops, confirm every chosen asset is
-    `approved_for_project_use`, and record which procedural visuals remain as
-    fallbacks.
-  - [ ] P6.8.1.2 Wire selected assets as visual-theme data only. Do not hard-code
-    quest art in scene logic, do not infer collision from sprites, and keep
-    progression, hit areas, and interactable targets data-driven through the
-    existing content-pack and visual-theme boundaries.
-  - [ ] P6.8.1.3 Add focused runtime coverage for each visual replacement.
-    Update unit and Playwright coverage so selected assets appear in debug/e2e
-    state, rejected or held assets stay absent, and the zone remains playable
-    with existing saves.
-  - [ ] P6.8.1.4 Recheck performance after every replacement pass. Run build and
-    performance budgets; if a large sheet would exceed first-load budgets, defer
-    it to atlas packing or lazy loading instead of direct preloading.
-  - [ ] P6.8.1.5 Record visual review evidence for each pass. Capture desktop and
-    mobile-like screenshots or PR notes showing readability, no UI overlap, and
-    no collision/progression changes from decorative sprite replacement.
+- [x] P6.8.1 Replace more procedural quest visuals with selected assets
+  incrementally. Completed the first pass for `bois_vincennes_night_clearing`
+  from the `forest` atlas group: `bois-de-vincennes-forest-tileset-32x32`,
+  `bois-de-vincennes-forest-rocks-124x124-sheet`,
+  `bois-de-vincennes-forest-leaves-32x32-sheet`,
+  `bois-de-vincennes-forest-tree-1`, `bois-de-vincennes-forest-tree-2`, and
+  `bois-de-vincennes-forest-tree-3`. Generated Bois quest-pack assets remain
+  procedural fallbacks, and held/rejected assets stay out of runtime wiring.
+  - [x] P6.8.1.1 Chose the Bois forest decoration slice named by P6.6.9 and
+    confirmed each selected asset is `approved_for_project_use`.
+  - [x] P6.8.1.2 Wired the selected assets as visual-theme data only. Scene
+    logic, collision, progression, hit areas, and content-pack quest data remain
+    separate from decorative sprite placement.
+  - [x] P6.8.1.3 Added focused runtime coverage in unit tests and Playwright so
+    selected Bois assets appear in debug/e2e state, existing saves load the
+    nature zone, and generated, held, or rejected assets stay absent.
+  - [x] P6.8.1.4 Rechecked performance after the pass with build and performance
+    budgets; direct PNG loading remains within the existing limits.
+  - [x] P6.8.1.5 Recorded visual review evidence in
+    `docs/review/p6-8-1-bois-forest/` with desktop and mobile-like screenshots
+    showing readable HUD layout and decorative-only forest replacements.
 - [ ] P6.9 Implement real packed atlas generation after choosing a reviewed
   dependency or deterministic local packer. Until then, atlas groups are
   metadata-only, `scripts/assets/build_asset_atlas.js` is a placeholder/report
