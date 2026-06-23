@@ -7,13 +7,14 @@ in `assets/licenses/asset_manifest.json`, required attribution is recorded, and
 `approved_for_project_use` is `true`. A future commercial release also requires
 `approved_for_commercial_use` to be `true`.
 
-Current implementation status: the first curated external batch is imported and
-classified in `docs/EXTERNAL_ASSET_IMPORTS.md`. Those assets are preferred over
-generated drafts when they fit the scene. Generated P6.22 player pose drafts and
-P6.23 quest/environment packs remain fallback material unless owner review
-explicitly keeps them. The polished generated player idle, run, and
-sword-attack sprites remain the only raster player assets currently wired into
-the default visual theme.
+Current implementation status: the first curated external batch and CraftPix
+batch1 are imported and classified in `docs/EXTERNAL_ASSET_IMPORTS.md`. Those
+assets are preferred over generated drafts when they fit the scene. Generated
+P6.22 player pose drafts and P6.23 quest/environment packs remain fallback
+material unless owner review explicitly keeps them. The polished generated
+player idle, run, and sword-attack sprites remain the only raster player assets
+currently wired into the default visual theme for the player; selected
+project-approved external assets are wired as decorative-only world overlays.
 
 Owner visual review and the per-quest imported-asset reuse subtasks are tracked
 in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. Treat that plan as the next selection
@@ -33,6 +34,11 @@ metadata is recorded in `assets/atlases/paris_paper_cutout/atlas-groups.json`.
 | UI icon candidates | P1 | approved | 32 x 32 icons | Promoted CraftPix cyber icons 01/08/33, undead icon 07, and mineral icons 01/10; icon 19 and mismatched fantasy icons stay rejected or held in `asset-selections.json`. Do not replace the main UI skin wholesale. |
 | Creature/enemy candidates | P2 | draft | mixed sheets | Exact 32rogues animal and rogue cells are selected for future derivative crops; whole sheets are not runtime art. Critters and CraftPix owlet sheets stay on hold. |
 | Movement dust VFX | P2 | approved | 32 x 32 animation frames | CraftPix walk dust frames 0-5 and jump dust frames 0-2 are promoted; jump frames 3-4 stay rejected for mobile readability. |
+| CraftPix batch1 runtime decor | P1 | approved | 32-128 px props/VFX | `craftpix-topdown-tree-plain-2`, `craftpix-topdown-tree-broken-4`, `craftpix-undead-bones-6`, `craftpix-crystal-yellow-3`, `craftpix-ruins-brown-gray-2`, and `craftpix-glassblower-light-animation-sheet` frame 0 are wired as decorative-only overlays. |
+| CraftPix path and road candidates | P1 | approved | connected 16 px tile chunks | Road/path sheets are imported and grouped in `batch1-path-candidates`; crop exact chunks before runtime use. The duplicate road zip is intentionally not imported separately. |
+| CraftPix bridge and water candidates | P2 | draft | large prop atlas and water sheets | Promising Seine/Bois crossing material, but held until bridge pieces and water animation frame sizes are selected. |
+| CraftPix fantasy UI and glassblower crops | P2 | draft | 16/32 px icons and interior sheets | Whole sheets are imported only for future exact-cell review; avoid fantasy weapons, armor, spell, skull, rustic exterior, and forge-heavy pieces unless a quest needs them. |
+| CraftPix cursed/undead tone-risk candidates | P2 | draft | mixed sheets and props | Neutral bones, crystals, rubble, and rocks can support Catacombes after review; body-horror plants, veins, eye plants, fetuses, graves, liches, dead arms, and skull-heavy metro/RATP use stay held or rejected. |
 
 ## Player
 

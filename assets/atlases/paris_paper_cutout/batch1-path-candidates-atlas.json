@@ -1,0 +1,96 @@
+{
+  "frames": {
+    "craftpix-path-road1-tileset": {
+      "frame": {
+        "h": 416,
+        "w": 240,
+        "x": 2,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 416,
+        "w": 240,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 416,
+        "w": 240
+      }
+    },
+    "craftpix-path-road2-tileset": {
+      "frame": {
+        "h": 416,
+        "w": 240,
+        "x": 244,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 416,
+        "w": 240,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 416,
+        "w": 240
+      }
+    },
+    "craftpix-path-road1-grass-tileset": {
+      "frame": {
+        "h": 416,
+        "w": 240,
+        "x": 486,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 416,
+        "w": 240,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 416,
+        "w": 240
+      }
+    },
+    "craftpix-path-ground-grass-tileset": {
+      "frame": {
+        "h": 496,
+        "w": 272,
+        "x": 728,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 496,
+        "w": 272,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 496,
+        "w": 272
+      }
+    }
+  },
+  "meta": {
+    "app": "paris-pigeon-adventure deterministic atlas packer",
+    "format": "RGBA8888",
+    "group": "batch1-path-candidates",
+    "image": "batch1-path-candidates-atlas.png",
+    "scale": "1",
+    "size": {
+      "h": 500,
+      "w": 1002
+    },
+    "theme": "paris_paper_cutout"
+  }
+}

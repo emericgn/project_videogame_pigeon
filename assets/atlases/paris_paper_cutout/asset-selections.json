@@ -330,6 +330,170 @@
       "targetUses": ["short-landing-burst"]
     },
     {
+      "sourceAssetId": "craftpix-topdown-tree-plain-2",
+      "file": "assets/processed/props/craftpix-topdown-tree-plain-2.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-whole-asset",
+      "targetUses": ["bois_de_vincennes_free_party"],
+      "reviewNote": "Small transparent tree prop fits as a decorative-only Bois edge accent. Larger and baked-shadow tree variants stay held until a dedicated crop/layout review."
+    },
+    {
+      "sourceAssetId": "craftpix-topdown-tree-broken-4",
+      "file": "assets/processed/props/craftpix-topdown-tree-broken-4.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-whole-asset",
+      "targetUses": ["bois_de_vincennes_free_party"],
+      "reviewNote": "Broken tree reads as rough park-edge decoration and must stay non-collision until blocker bounds are authored separately."
+    },
+    {
+      "sourceAssetId": "craftpix-topdown-tree-pack-held",
+      "file": "assets/processed/props/craftpix-topdown-tree-plain-1.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Large plain, moss, autumn, flower, snow, Christmas, palm, burned, and baked-shadow tree variants need exact visual review before runtime placement."
+    },
+    {
+      "sourceAssetId": "craftpix-path-road1-grass-tileset",
+      "file": "assets/processed/tilesets/craftpix-path-road1-grass-tileset.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-atlas-candidate",
+      "targetUses": ["bois_de_vincennes_free_party", "river_quais_fanfare_signal"],
+      "reviewNote": "Useful for park and quay path chunks, but arranged as connected pieces rather than individual runtime tiles. Keep metadata-only until crop/placement review."
+    },
+    {
+      "sourceAssetId": "craftpix-path-road1-tileset",
+      "file": "assets/processed/tilesets/craftpix-path-road1-tileset.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-atlas-candidate",
+      "targetUses": ["river_quais_fanfare_signal", "street_terrasses_table_republic"],
+      "reviewNote": "Good neutral paving candidate; not runtime-placed in this pass because exact chunks should be cropped or packed first."
+    },
+    {
+      "sourceAssetId": "craftpix-path-road2-tileset",
+      "file": "assets/processed/tilesets/craftpix-path-road2-tileset.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-atlas-candidate",
+      "targetUses": ["street_terrasses_table_republic", "ratp_controller_checkpoint"],
+      "reviewNote": "Useful for terrace lanes and checkpoint route hints; crop/placement review required before runtime use."
+    },
+    {
+      "sourceAssetId": "craftpix-path-ground-grass-tileset",
+      "file": "assets/processed/tilesets/craftpix-path-ground-grass-tileset.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-atlas-candidate",
+      "targetUses": ["bois_de_vincennes_free_party"],
+      "reviewNote": "Useful grass transition sheet; keep metadata-only until exact tile chunks are selected."
+    },
+    {
+      "sourceAssetId": "craftpix-bridges-topdown-tileset",
+      "file": "assets/processed/tilesets/craftpix-bridges-topdown-tileset.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Promising Seine and lake crossing source sheet, but it is a large prop atlas. Crop exact bridge pieces before runtime placement."
+    },
+    {
+      "sourceAssetId": "craftpix-bridges-water-animation-sheet",
+      "file": "assets/processed/vfx/craftpix-bridges-water-animation-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Water animation needs frame-size and palette review before use in Seine or lake-edge runtime VFX."
+    },
+    {
+      "sourceAssetId": "craftpix-glassblower-light-animation-sheet",
+      "file": "assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-frames",
+      "frameSize": [128, 48],
+      "selectedFrames": [0],
+      "targetUses": ["cafe_marais_gallery_gaze"],
+      "reviewNote": "Warm light frame is used as a small decorative plinth glow only. Further animation use needs timing review."
+    },
+    {
+      "sourceAssetId": "craftpix-glassblower-interior-candidates",
+      "file": "assets/processed/props/craftpix-glassblower-interior-objects-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Interior objects, doors/windows, walls, forge, and characters are useful cafe/gallery sources but need exact crop review. Forge and rustic exterior pieces are weak Paris fits."
+    },
+    {
+      "sourceAssetId": "craftpix-crystal-yellow-3",
+      "file": "assets/processed/props/craftpix-crystal-yellow-3.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-whole-asset",
+      "targetUses": ["catacombes_bass_below"],
+      "reviewNote": "Small warm crystal works as a candle/glint stand-in without turning the scene into fantasy loot."
+    },
+    {
+      "sourceAssetId": "craftpix-crystal-candidates-held",
+      "file": "assets/processed/props/craftpix-crystal-black-1.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Black and white crystals are approved imports but need stricter Catacombes clue/VFX review before runtime use."
+    },
+    {
+      "sourceAssetId": "craftpix-ruins-brown-gray-2",
+      "file": "assets/processed/props/craftpix-ruins-brown-gray-2.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-whole-asset",
+      "targetUses": ["republique_president_strike", "catacombes_bass_below"],
+      "reviewNote": "Neutral rubble reads as civic debris or tunnel rubble and is safe as non-collision decoration."
+    },
+    {
+      "sourceAssetId": "craftpix-ruins-blue-gray-candidates",
+      "file": "assets/processed/props/craftpix-ruins-blue-gray-3.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Blue-gray ruins are useful stone markers but need exact placement review; some pieces read like small statues rather than rubble."
+    },
+    {
+      "sourceAssetId": "craftpix-undead-bones-6",
+      "file": "assets/processed/props/craftpix-undead-bones-6.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-whole-asset",
+      "targetUses": ["catacombes_bass_below"],
+      "reviewNote": "Readable Catacombes bone pile, used sparingly as non-collision echo-alcove decoration."
+    },
+    {
+      "sourceAssetId": "craftpix-undead-candidates-held",
+      "file": "assets/processed/props/craftpix-undead-skull-pile.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Undead skull pile, ruins, crystals, and rocky ground are imported candidates only. Keep skull-heavy props out of metro/Stalingrad/RATP unless a future tone review approves them."
+    },
+    {
+      "sourceAssetId": "craftpix-cursed-land-candidates-held",
+      "file": "assets/processed/tilesets/craftpix-cursed-land-ground-tileset.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Neutral rocks, water coasts, and dark ruins may support underground scenes, but body-horror plants, veins, eye plants, fetuses, meat flowers, and heavy horror pieces are rejected for this pass."
+    },
+    {
+      "sourceAssetId": "craftpix-fantasy-ui-icons-16x16-sheet",
+      "file": "assets/processed/ui/craftpix-fantasy-ui-icons-16x16-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Whole sheet is imported only for future exact-cell review. Do not wire fantasy weapons, armor, spell, skull, or unrelated RPG icons into the UI skin."
+    },
+    {
       "sourceAssetId": "owner-approved-critters",
       "file": "assets/processed/enemies/owner-approved-critter-boar-idle-sheet.png",
       "approvedForProjectUse": true,

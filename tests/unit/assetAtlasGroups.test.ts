@@ -69,6 +69,10 @@ const rejectedRuntimeAssets = new Set([
   'craftpix-cyberpunk-icon-19-32x32',
   'craftpix-undead-loot-icon-25-32x32',
   'craftpix-mineral-icon-36-32x32',
+  'craftpix-fantasy-ui-icons-16x16-sheet',
+  'craftpix-bridges-topdown-tileset',
+  'craftpix-cursed-land-ground-tileset',
+  'craftpix-undead-skull-pile',
 ]);
 const forestAtlasMembers = [
   'bois-de-vincennes-forest-tileset-32x32',
@@ -108,6 +112,8 @@ describe('P6 atlas grouping metadata', () => {
       'metro',
       'ui',
       'vfx',
+      'batch1-runtime-decor',
+      'batch1-path-candidates',
     ]);
     expect(
       atlasGroups.groups
@@ -117,10 +123,10 @@ describe('P6 atlas grouping metadata', () => {
 
     for (const group of atlasGroups.groups) {
       expect(group.output.image).toMatch(
-        /^assets\/atlases\/paris_paper_cutout\/[a-z-]+-atlas\.png$/,
+        /^assets\/atlases\/paris_paper_cutout\/[a-z0-9-]+-atlas\.png$/,
       );
       expect(group.output.metadata).toMatch(
-        /^assets\/atlases\/paris_paper_cutout\/[a-z-]+-atlas\.json$/,
+        /^assets\/atlases\/paris_paper_cutout\/[a-z0-9-]+-atlas\.json$/,
       );
       expect(manifestAtlases.get(group.id)).toMatchObject({
         group_id: group.id,

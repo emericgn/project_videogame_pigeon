@@ -8,10 +8,13 @@ const EXPECTED_IMPORTED_ASSET_ID = 'bois-de-vincennes-forest-tree-1';
 const EXPECTED_IMPORTED_ASSET_PATH =
   'assets/processed/props/bois-de-vincennes-forest-tree-1.png';
 const BOIS_ZONE_ID = 'bois_vincennes_night_clearing';
+const CATACOMBES_ZONE_ID = 'catacombes_service_tunnels';
+const MARAIS_ZONE_ID = 'zone_marais_gallery_terrasse';
 const GENERATED_BOIS_FALLBACK_ASSET_ID =
   'bois-de-vincennes-free-party-tileset-32x32';
 const HELD_RUNTIME_ASSET_ID = 'owner-approved-critter-boar-idle-sheet';
 const REJECTED_RUNTIME_ASSET_ID = 'craftpix-cyberpunk-icon-19-32x32';
+const HELD_CRAFTPIX_BATCH1_ASSET_ID = 'craftpix-fantasy-ui-icons-16x16-sheet';
 const SAVE_STORAGE_KEY = 'paris-pigeon-adventure:save';
 const EXPECTED_BOIS_FOREST_ASSETS = [
   {
@@ -37,6 +40,35 @@ const EXPECTED_BOIS_FOREST_ASSETS = [
   {
     id: 'bois-de-vincennes-forest-tree-3',
     path: 'assets/processed/props/bois-de-vincennes-forest-tree-3.png',
+  },
+] as const;
+const EXPECTED_BOIS_CRAFTPIX_BATCH1_ASSETS = [
+  {
+    id: 'craftpix-topdown-tree-plain-2',
+    path: 'assets/processed/props/craftpix-topdown-tree-plain-2.png',
+  },
+  {
+    id: 'craftpix-topdown-tree-broken-4',
+    path: 'assets/processed/props/craftpix-topdown-tree-broken-4.png',
+  },
+] as const;
+const EXPECTED_CATACOMBES_CRAFTPIX_BATCH1_WORLD_VISUALS = [
+  {
+    id: 'craftpix-undead-bones-6',
+    path: 'assets/processed/props/craftpix-undead-bones-6.png',
+    targetId: 'prop_catacombes_echo_skull_alcove',
+  },
+  {
+    id: 'craftpix-crystal-yellow-3',
+    path: 'assets/processed/props/craftpix-crystal-yellow-3.png',
+    targetId: 'prop_catacombes_loose_candles',
+  },
+] as const;
+const EXPECTED_MARAIS_CRAFTPIX_BATCH1_WORLD_VISUALS = [
+  {
+    id: 'craftpix-glassblower-light-animation-sheet',
+    path: 'assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png',
+    targetId: 'prop_gallery_living_art_plinth',
   },
 ] as const;
 
@@ -145,6 +177,15 @@ test.describe('Bois forest visual replacement pass', () => {
         expect(visualAsset.approvedForCommercialUse).toBe(false);
       }
 
+      for (const expectedAsset of EXPECTED_BOIS_CRAFTPIX_BATCH1_ASSETS) {
+        const visualAsset = await waitForVisualAsset(page, expectedAsset.id);
+
+        expect(visualAsset.sourcePath).toBe(expectedAsset.path);
+        expect(visualAsset.textureKey).toBe(expectedAsset.id);
+        expect(visualAsset.approvedForProjectUse).toBe(true);
+        expect(visualAsset.approvedForCommercialUse).toBe(false);
+      }
+
       const forestWorldVisuals = await waitForBoisForestWorldVisuals(page);
 
       expect(new Set(forestWorldVisuals.map((visual) => visual.assetId))).toEqual(
@@ -167,9 +208,81 @@ test.describe('Bois forest visual replacement pass', () => {
       expect(
         await findVisualAsset(page, GENERATED_BOIS_FALLBACK_ASSET_ID),
       ).toBeUndefined();
+      expect(
+        await findVisualAsset(page, HELD_CRAFTPIX_BATCH1_ASSET_ID),
+      ).toBeUndefined();
       expect(browserErrors).toEqual([]);
     });
   }
+});
+
+test.describe('CraftPix batch1 decorative runtime slice', () => {
+  test('loads approved Catacombes and Marais decorations while held sheets stay absent', async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      height: 540,
+      width: 960,
+    });
+    const browserErrors = collectBrowserErrors(page);
+
+    await gotoSavedZoneE2ePage(page, CATACOMBES_ZONE_ID, {
+      x: 420,
+      y: 440,
+    });
+
+    for (const expectedAsset of EXPECTED_CATACOMBES_CRAFTPIX_BATCH1_WORLD_VISUALS) {
+      const visualAsset = await waitForVisualAsset(page, expectedAsset.id);
+
+      expect(visualAsset.sourcePath).toBe(expectedAsset.path);
+      expect(visualAsset.textureKey).toBe(expectedAsset.id);
+      expect(visualAsset.approvedForProjectUse).toBe(true);
+      expect(visualAsset.approvedForCommercialUse).toBe(false);
+    }
+
+    const catacombesWorldVisuals = await waitForWorldVisuals(
+      page,
+      EXPECTED_CATACOMBES_CRAFTPIX_BATCH1_WORLD_VISUALS,
+    );
+
+    expect(
+      catacombesWorldVisuals.every(
+        (visual) =>
+          visual.targetKind === 'interactable' &&
+          visual.textureKey === visual.assetId &&
+          visual.approvedForProjectUse === true &&
+          visual.approvedForCommercialUse === false,
+      ),
+    ).toBe(true);
+
+    await gotoSavedZoneE2ePage(page, MARAIS_ZONE_ID, {
+      x: 320,
+      y: 430,
+    });
+
+    const maraisWorldVisuals = await waitForWorldVisuals(
+      page,
+      EXPECTED_MARAIS_CRAFTPIX_BATCH1_WORLD_VISUALS,
+    );
+
+    expect(maraisWorldVisuals).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          assetId: 'craftpix-glassblower-light-animation-sheet',
+          frame: '0',
+          targetId: 'prop_gallery_living_art_plinth',
+          targetKind: 'interactable',
+        }),
+      ]),
+    );
+    expect(
+      await findVisualAsset(page, HELD_CRAFTPIX_BATCH1_ASSET_ID),
+    ).toBeUndefined();
+    expect(
+      await findVisualAsset(page, 'craftpix-bridges-topdown-tileset'),
+    ).toBeUndefined();
+    expect(browserErrors).toEqual([]);
+  });
 });
 
 function collectBrowserErrors(page: Page): string[] {
@@ -197,19 +310,34 @@ async function gotoFreshE2ePage(page: Page): Promise<E2eState> {
 }
 
 async function gotoBoisE2ePage(page: Page): Promise<E2eState> {
+  const state = await gotoSavedZoneE2ePage(page, BOIS_ZONE_ID, {
+    x: 312,
+    y: 720,
+  });
+
+  expect(state.zoneKind).toBe('nature');
+
+  return state;
+}
+
+async function gotoSavedZoneE2ePage(
+  page: Page,
+  zoneId: string,
+  position: { readonly x: number; readonly y: number },
+): Promise<E2eState> {
   await page.addInitScript(
-    ({ saveKey, zoneId }) => {
+    ({ position, saveKey, zoneId }) => {
       window.localStorage.setItem(
         saveKey,
         JSON.stringify({
           schemaVersion: '0.1.0',
           kind: 'save-file',
-          saveId: 'e2e_bois_forest_visuals',
+          saveId: `e2e_visuals_${zoneId}`,
           createdAt: '2026-06-23T00:00:00.000Z',
           updatedAt: '2026-06-23T00:00:00.000Z',
           player: {
             zoneId,
-            position: { x: 312, y: 720, z: 0 },
+            position: { ...position, z: 0 },
             facing: 'east',
           },
           quests: [],
@@ -227,21 +355,20 @@ async function gotoBoisE2ePage(page: Page): Promise<E2eState> {
       );
     },
     {
+      position,
       saveKey: SAVE_STORAGE_KEY,
-      zoneId: BOIS_ZONE_ID,
+      zoneId,
     },
   );
   await page.goto('/?e2e=1');
   await expect
     .poll(async () => (await readE2eState(page))?.zoneId, {
-      message: `expected the game to load ${BOIS_ZONE_ID}`,
+      message: `expected the game to load ${zoneId}`,
       timeout: 5_000,
     })
-    .toBe(BOIS_ZONE_ID);
+    .toBe(zoneId);
 
   const state = await waitForE2eState(page);
-
-  expect(state.zoneKind).toBe('nature');
 
   return state;
 }
@@ -325,6 +452,37 @@ async function waitForBoisForestWorldVisuals(
       EXPECTED_BOIS_FOREST_ASSETS.some((asset) => asset.id === visual.assetId) &&
       visual.targetKind === 'zone' &&
       visual.targetId === BOIS_ZONE_ID,
+  );
+}
+
+async function waitForWorldVisuals(
+  page: Page,
+  expectedAssets: readonly {
+    readonly id: string;
+    readonly path: string;
+    readonly targetId: string;
+  }[],
+): Promise<E2eWorldVisualState[]> {
+  await expect
+    .poll(async () => {
+      const worldVisuals = (await readE2eState(page))?.worldVisuals ?? [];
+
+      return expectedAssets.every((asset) =>
+        worldVisuals.some(
+          (visual) =>
+            visual.assetId === asset.id &&
+            visual.sourcePath === asset.path &&
+            visual.targetId === asset.targetId,
+        ),
+      );
+    }, {
+      message: 'expected CraftPix batch1 world visuals to be created',
+      timeout: 5_000,
+    })
+    .toBe(true);
+
+  return ((await readE2eState(page))?.worldVisuals ?? []).filter((visual) =>
+    expectedAssets.some((asset) => asset.id === visual.assetId),
   );
 }
 
