@@ -327,6 +327,16 @@ theme's commercial-ready `ui` group to `this.load.atlas`; sprite entries keep
 their direct PNG runtime URLs as fallback metadata, and e2e debug state exposes
 both `visualAtlases[]` and per-asset atlas load sources.
 
+### Commercial Replacement List For Current Atlases
+
+The current `paris_paper_cutout` atlas groups that are blocked from a future
+commercial release are `forest`, `catacombes`, `metro`,
+`batch1-runtime-decor`, and `batch1-path-candidates`. Their exact replacement
+or rights-reverification asset IDs are tracked in
+`assets/licenses/asset_manifest.json` under each atlas entry's
+`project_use_only_asset_ids`. A commercial build must reverify rights, replace
+those member assets, or exclude the affected atlas group.
+
 ## License Validation Gate
 
 An asset is ready for gameplay wiring only when all of these are true:

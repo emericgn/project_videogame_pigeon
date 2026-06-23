@@ -247,13 +247,14 @@ and performance checks.
   - [x] P6.8.1.5 Recorded visual review evidence in
     `docs/review/p6-8-1-bois-forest/` with desktop and mobile-like screenshots
     showing readable HUD layout and decorative-only forest replacements.
-- [ ] P6.9 Implement real packed atlas generation after choosing a reviewed
+- [x] P6.9 Implement real packed atlas generation after choosing a reviewed
   dependency or deterministic local packer. ADR `0013` accepts a dependency-free
   deterministic local packer and a top-level manifest `atlases[]` traceability
   contract. P6.9.2/P6.9.3 now generate and validate packed atlas PNG/JSON
   outputs for the current `paris_paper_cutout` groups. P6.9.4 switches the
   small commercial-ready `ui` group to `this.load.atlas` while keeping direct
-  PNG fallback metadata and debug/e2e visibility.
+  PNG fallback metadata and debug/e2e visibility. P6.9.5 records commercial
+  replacement handling for project-only atlas members.
   - [x] P6.9.1 Decide the atlas packer approach. ADR `0013` chooses a
     deterministic local packer over a new dependency, avoiding lockfile churn and
     dependency lifecycle risk while locking the generated atlas JSON and manifest
@@ -272,10 +273,11 @@ and performance checks.
     P6.9.3 are complete. Prefer `ui` or `vfx` as the first group, keep direct-PNG
     fallbacks, update tests/debug state, and rerun e2e plus performance budgets
     before expanding to more groups.
-  - [ ] P6.9.5 Keep a commercial-release replacement list for project-only atlas
-    members. Any future commercial release must either reverify rights, replace
-    those assets, or exclude the affected atlas group from the commercial build;
-    record the list in the atlas docs or release docs, not only in PR notes.
+  - [x] P6.9.5 Keep a commercial-release replacement list for project-only atlas
+    members. The exact per-atlas replacement lists are recorded in
+    `assets/licenses/asset_manifest.json` as `project_use_only_asset_ids`, with
+    atlas docs pointing commercial release work to reverify rights, replace
+    those assets, or exclude affected groups.
 - [x] P6.10 Import and wire the owner-approved CraftPix batch1 packs for this
   personal non-commercial project without changing quest logic, collision, or
   packed-atlas status.
