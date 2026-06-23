@@ -170,8 +170,9 @@ and performance checks.
   project-approved assets, while commercial release checks still require
   `approved_for_commercial_use`.
 - [x] P6.4 Keep generated assets only as fallback. Existing generated player,
-  quest, environment, UI, VFX, and puzzle drafts remain in the manifest, but
-  unapproved generated packs stay unwired unless they are explicitly reviewed.
+  quest, environment, UI, VFX, and puzzle drafts remain in the manifest as
+  archived fallback material, but generated packs stay unwired unless they are
+  explicitly reviewed and re-approved.
 - [x] P6.5 Owner visual review. Decide which imported assets fit now, which are
   conditional, and which should stay on hold; record the results in
   `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. Do not wire any asset into gameplay from
@@ -218,10 +219,10 @@ and performance checks.
   per-quest reuse plan in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`, use imported
   assets before generated drafts, and keep all runtime wiring behind review and
   atlas gates.
-- [x] P6.7 Build atlas groups for reviewed assets. Added metadata-only atlas
-  groups in `assets/atlases/paris_paper_cutout/atlas-groups.json` for player,
-  forest, catacombes, metro, UI, and VFX using only
-  `approved_for_project_use` PNGs.
+- [x] P6.7 Build atlas groups for reviewed assets. Added atlas groups in
+  `assets/atlases/paris_paper_cutout/atlas-groups.json` for forest,
+  catacombes, metro, UI, and VFX using only `approved_for_project_use` PNGs.
+  The earlier generated `player` group was retired by P6.12.
 - [x] P6.8 Wire selected assets into runtime safely. The default visual theme
   now preloads selected project-approved assets, exposes them through e2e debug
   state, and adds a few non-collision decorative overlays for reviewed quest
@@ -307,6 +308,21 @@ and performance checks.
   runtime files, license evidence, attribution, manifest entries, optional atlas
   metadata, and visual-theme wiring belong; include blocked asset types and
   validation commands. Implemented in `VISUAL_ASSET_IMPORT_GUIDE.md`.
+- [x] P6.12 Keep gameplay/runtime art external-only while generated art remains
+  archived fallback material.
+  - [x] P6.12.1 Audit the active visual theme, atlas groups, and manifest for
+    generated assets that are still runtime-eligible. The only approved generated
+    runtime candidates were `player-idle-32x48`, `player-run-32x48-sheet`, and
+    `player-attack-sword-64x64-sheet`.
+  - [x] P6.12.2 Remove generated player PNGs from the default visual theme and
+    rely on the existing procedural pigeon renderer until an imported or
+    owner-approved external player pack is selected.
+  - [x] P6.12.3 Retire generated player assets and the generated `player` atlas
+    group from project-use approval and atlas eligibility while leaving the files
+    archived for provenance and fallback review.
+  - [x] P6.12.4 Add regression coverage proving the default runtime visual theme
+    uses no generated manifest assets and that imported external assets remain
+    the active raster art path.
 
 ### P6 Quest Asset Reuse Subtasks
 

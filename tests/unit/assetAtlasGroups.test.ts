@@ -106,7 +106,6 @@ describe('P6 atlas grouping metadata', () => {
       themeId: 'paris_paper_cutout',
     });
     expect(atlasGroups.groups.map((group) => group.id)).toEqual([
-      'player',
       'forest',
       'catacombes',
       'metro',
@@ -142,6 +141,7 @@ describe('P6 atlas grouping metadata', () => {
         expect(manifestEntry, member.assetId).toBeDefined();
         expect(manifestEntry?.file).toBe(member.file);
         expect(manifestEntry?.approved_for_project_use).toBe(true);
+        expect(manifestEntry?.source_type).not.toBe('generated');
         expect(manifestEntry?.source_type).not.toBe('placeholder');
         expect(rejectedRuntimeAssets.has(member.assetId)).toBe(false);
 

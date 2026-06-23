@@ -101,17 +101,19 @@ Held or rejected:
 
 ## Atlas Groups
 
-P6.7 groups selected approved assets into metadata-only atlas groups:
+P6.7 and P6.9 group selected approved assets into packed atlas groups:
 
-- `player`: approved generated player idle, run, and attack sheets.
 - `forest`: KipperFalcon forest tiles, rocks, leaves, and trees.
 - `catacombes`: KipperFalcon cave tiles, decorations, and minerals.
 - `metro`: KipperFalcon interior floor and wall atlases.
 - `ui`: promoted CraftPix cyber, undead, and mineral icons only.
 - `vfx`: promoted CraftPix walk and jump dust frames only.
+- `batch1-runtime-decor`: reviewed CraftPix decor/VFX runtime candidates.
+- `batch1-path-candidates`: reviewed CraftPix road/path candidates.
 
-Actual packed atlas PNG/JSON output is still blocked on choosing a reviewed
-packer. Until then, Phaser loads the selected PNGs directly through Vite.
+P6.12 retires the earlier generated `player` atlas group from atlas eligibility.
+The default visual theme now uses the existing procedural pigeon renderer until
+an imported or owner-approved external player pack is selected.
 
 ## CraftPix Batch1 Review
 

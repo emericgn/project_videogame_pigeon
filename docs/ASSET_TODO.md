@@ -10,10 +10,10 @@ in `assets/licenses/asset_manifest.json`, required attribution is recorded, and
 Current implementation status: the first curated external batch and CraftPix
 batch1 are imported and classified in `docs/EXTERNAL_ASSET_IMPORTS.md`. Those
 assets are preferred over generated drafts when they fit the scene. Generated
-P6.22 player pose drafts and P6.23 quest/environment packs remain fallback
-material unless owner review explicitly keeps them. The polished generated
-player idle, run, and sword-attack sprites remain the only raster player assets
-currently wired into the default visual theme for the player; selected
+P6.22 player pose drafts and P6.23 quest/environment packs remain archived
+fallback material only. The default visual theme no longer wires generated
+player PNGs into gameplay; the existing procedural pigeon renderer stays active
+until an imported or owner-approved external player pack is selected. Selected
 project-approved external assets are wired as decorative-only world overlays.
 
 Owner visual review and the per-quest imported-asset reuse subtasks are tracked
@@ -44,9 +44,9 @@ metadata is recorded in `assets/atlases/paris_paper_cutout/atlas-groups.json`.
 
 | Item | Priority | Status | Target size | Notes |
 | --- | --- | --- | --- | --- |
-| Idle | P0 | approved | 32 x 48 px | Polished generated-original asset exists at `assets/processed/characters/player-idle-32x48.png`; wired into the default visual theme. |
-| Run | P0 | approved | 6 frames, 32 x 48 px each | Polished generated-original sheet exists at `assets/processed/characters/player-run-32x48-sheet.png`; wired into the default visual theme for movement. |
-| Attack | P0 | approved | 4 frames, 64 x 64 px each | Polished generated-original sheet exists at `assets/processed/characters/player-attack-sword-64x64-sheet.png`; approved in manifest but not yet wired to combat runtime. |
+| Idle | P0 | draft | 32 x 48 px | Retired generated-original asset remains archived at `assets/processed/characters/player-idle-32x48.png`; not approved for gameplay/runtime wiring after P6.12. |
+| Run | P0 | draft | 6 frames, 32 x 48 px each | Retired generated-original sheet remains archived at `assets/processed/characters/player-run-32x48-sheet.png`; not approved for gameplay/runtime wiring after P6.12. |
+| Attack | P0 | draft | 4 frames, 64 x 64 px each | Retired generated-original sheet remains archived at `assets/processed/characters/player-attack-sword-64x64-sheet.png`; not approved for gameplay/runtime wiring after P6.12. |
 | Interact | P0 | draft | 4 frames, 48 x 64 px each | Draft exists at `assets/processed/characters/player-interact-48x64-sheet.png`; source and pivot metadata are recorded for owner review. |
 | Peck | P0 | draft | 4 frames, 48 x 64 px each | Draft exists at `assets/processed/characters/player-peck-48x64-sheet.png`; intended for crumbs, switches, route tags, and clue taps. |
 | Carry | P0 | draft | 6 frames, 48 x 64 px each | Draft exists at `assets/processed/characters/player-carry-48x64-sheet.png`; generic item-holding posture with stable pivot. |
@@ -221,7 +221,7 @@ replace final separated assets, owner approval, atlases, or runtime wiring.
 
 | Item | Priority | Status | Notes |
 | --- | --- | --- | --- |
-| Current player asset polish and owner review | P0 | approved | Idle, run, and sword-attack processed files are generated-original, hashed, and manifest-approved; P6.22 interact, peck, carry, success, hurt/fail, and death/faint pose sheets are draft-only and await owner review. |
+| Current player asset polish and owner review | P0 | draft | Generated player idle, run, and sword-attack processed files are hashed but retired from project approval and runtime wiring by P6.12; keep them archived until an imported or owner-approved external player pack replaces the procedural renderer. |
 | Quest-bible processed asset creation by family | P0 | draft | First-pass family coverage sheets and P6.23 separated per-setting draft packs exist for props, tiles, backgrounds, foregrounds, blockers, social obstacles, quest objects, VFX, and UI markers; owner review, atlas generation, approval, and runtime wiring remain pending. |
-| Visual-theme manifest wiring for approved assets | P0 | approved | Default visual theme loads only approved processed player idle/run/attack sprites from `assets/processed`; draft family sheets remain unwired. |
-| Browser asset smoke check | P1 | approved | `tests/e2e/player-visual-asset.spec.ts` checks the approved player sprite at desktop and mobile-like viewports. |
+| Visual-theme manifest wiring for approved assets | P0 | approved | Default visual theme uses the procedural player renderer and loads only imported external or existing-project approved raster assets; generated family sheets remain unwired. |
+| Browser asset smoke check | P1 | approved | `tests/e2e/player-visual-asset.spec.ts` checks the procedural player fallback plus imported external runtime assets at desktop and mobile-like viewports. |

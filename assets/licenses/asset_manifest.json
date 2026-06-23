@@ -10,12 +10,12 @@
       "author": "OpenAI image generation concept refined by Codex deterministic pixel export",
       "license": "project-owned-generated-original",
       "requires_attribution": false,
-      "approved_for_commercial_use": true,
+      "approved_for_commercial_use": false,
       "modified": true,
       "modifications": "Polished from a generated-original source concept into exact runtime dimensions with deterministic pixel export; improved silhouette, outline, scarf, satchel, and mobile-readable contrast.",
-      "notes": "Approved generated-original player idle sprite for visual-theme runtime wiring; exact 32x48 transparent PNG; no external references or third-party assets used. sha256:60495ff3406b68a330c84b3a8e03f3b07b62cf98ea3da9ce6249b25b0a44ff4e",
-      "approved_for_project_use": true,
-      "project_use_scope": "commercial",
+      "notes": "Retired from gameplay/runtime wiring by P6.12 because current runtime art should use imported external assets only; keep as archived generated fallback material. sha256:60495ff3406b68a330c84b3a8e03f3b07b62cf98ea3da9ce6249b25b0a44ff4e",
+      "approved_for_project_use": false,
+      "project_use_scope": "",
       "owner_approval_reference": "",
       "license_verified_from": ""
     },
@@ -29,12 +29,12 @@
       "author": "OpenAI image generation concept refined by Codex deterministic pixel export",
       "license": "project-owned-generated-original",
       "requires_attribution": false,
-      "approved_for_commercial_use": true,
+      "approved_for_commercial_use": false,
       "modified": true,
       "modifications": "Polished from a generated-original source concept into exact runtime dimensions with deterministic pixel export; improved silhouette, outline, scarf, satchel, and mobile-readable contrast.",
-      "notes": "Approved generated-original player run sheet for visual-theme runtime wiring; 6 frames, 32x48 each; no external references or third-party assets used. sha256:b581c372ec61ad81be160d4d51c0b6cf97a8c9b51c850aa5349086eb5a3fe8a6",
-      "approved_for_project_use": true,
-      "project_use_scope": "commercial",
+      "notes": "Retired from gameplay/runtime wiring by P6.12 because current runtime art should use imported external assets only; keep as archived generated fallback material. sha256:b581c372ec61ad81be160d4d51c0b6cf97a8c9b51c850aa5349086eb5a3fe8a6",
+      "approved_for_project_use": false,
+      "project_use_scope": "",
       "owner_approval_reference": "",
       "license_verified_from": ""
     },
@@ -48,12 +48,12 @@
       "author": "OpenAI image generation concept refined by Codex deterministic pixel export",
       "license": "project-owned-generated-original",
       "requires_attribution": false,
-      "approved_for_commercial_use": true,
+      "approved_for_commercial_use": false,
       "modified": true,
       "modifications": "Polished from a generated-original source concept into exact runtime dimensions with deterministic pixel export; improved silhouette, outline, scarf, satchel, and mobile-readable contrast.",
-      "notes": "Approved generated-original player sword attack sheet for future combat wiring; 4 frames, 64x64 each; loaded by the visual theme for future combat use but not yet played by combat runtime; no external references or third-party assets used. sha256:6aebf4a59060a8e694aa181cf8ef66f65f4774588805ba80fd6e85399d049627",
-      "approved_for_project_use": true,
-      "project_use_scope": "commercial",
+      "notes": "Retired from gameplay/runtime wiring by P6.12 because current runtime art should use imported external assets only; keep as archived generated fallback material. sha256:6aebf4a59060a8e694aa181cf8ef66f65f4774588805ba80fd6e85399d049627",
+      "approved_for_project_use": false,
+      "project_use_scope": "",
       "owner_approval_reference": "",
       "license_verified_from": ""
     },
@@ -3840,50 +3840,6 @@
     }
   ],
   "atlases": [
-    {
-      "id": "paris_paper_cutout-player-atlas",
-      "theme_id": "paris_paper_cutout",
-      "group_id": "player",
-      "scope": "project",
-      "image": "assets/atlases/paris_paper_cutout/player-atlas.png",
-      "metadata": "assets/atlases/paris_paper_cutout/player-atlas.json",
-      "image_sha256": "b26df9e62cfd972b2df3803ab397c99772b952f65edc4fab92721da3eba1da95",
-      "metadata_sha256": "7d93cc4a3e0a852fac00c238b5c08ef3ad7d61679dd429ade2f176d882ad3012",
-      "approved_for_project_use": true,
-      "approved_for_commercial_use": true,
-      "project_use_only_asset_ids": [],
-      "members": [
-        {
-          "asset_id": "player-idle-32x48",
-          "file": "assets/processed/characters/player-idle-32x48.png",
-          "frame_keys": [
-            "player-idle-32x48"
-          ]
-        },
-        {
-          "asset_id": "player-run-32x48-sheet",
-          "file": "assets/processed/characters/player-run-32x48-sheet.png",
-          "frame_keys": [
-            "player-run-32x48-sheet/frame-0000",
-            "player-run-32x48-sheet/frame-0001",
-            "player-run-32x48-sheet/frame-0002",
-            "player-run-32x48-sheet/frame-0003",
-            "player-run-32x48-sheet/frame-0004",
-            "player-run-32x48-sheet/frame-0005"
-          ]
-        },
-        {
-          "asset_id": "player-attack-sword-64x64-sheet",
-          "file": "assets/processed/characters/player-attack-sword-64x64-sheet.png",
-          "frame_keys": [
-            "player-attack-sword-64x64-sheet/frame-0000",
-            "player-attack-sword-64x64-sheet/frame-0001",
-            "player-attack-sword-64x64-sheet/frame-0002",
-            "player-attack-sword-64x64-sheet/frame-0003"
-          ]
-        }
-      ]
-    },
     {
       "id": "paris_paper_cutout-forest-atlas",
       "theme_id": "paris_paper_cutout",

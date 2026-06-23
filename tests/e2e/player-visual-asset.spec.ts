@@ -1,9 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const DEBUG_STATE_KEY = '__PARIS_PIGEON_DEBUG__';
-const EXPECTED_PLAYER_ASSET_ID = 'player-idle-32x48';
-const EXPECTED_PLAYER_ASSET_PATH =
-  'assets/processed/characters/player-idle-32x48.png';
+const RETIRED_GENERATED_PLAYER_ASSET_ID = 'player-idle-32x48';
 const EXPECTED_IMPORTED_ASSET_ID = 'bois-de-vincennes-forest-tree-1';
 const EXPECTED_IMPORTED_ASSET_PATH =
   'assets/processed/props/bois-de-vincennes-forest-tree-1.png';
@@ -159,12 +157,12 @@ interface E2eState {
   worldVisuals?: E2eWorldVisualState[];
 }
 
-test.describe('approved player visual asset wiring', () => {
+test.describe('external-only runtime visual asset wiring', () => {
   for (const viewport of [
     { height: 540, label: 'desktop', width: 960 },
     { height: 667, label: 'mobile-like', width: 375 },
   ] as const) {
-    test(`uses the approved processed player sprite on ${viewport.label}`, async ({
+    test(`uses procedural player art and imported runtime assets on ${viewport.label}`, async ({
       page,
     }) => {
       await page.setViewportSize({
@@ -176,13 +174,12 @@ test.describe('approved player visual asset wiring', () => {
       await gotoFreshE2ePage(page);
       const playerVisual = await waitForPlayerVisual(page);
 
-      expect(playerVisual.renderer).toBe('sprite');
-      expect(playerVisual.assetId).toBe(EXPECTED_PLAYER_ASSET_ID);
-      expect(playerVisual.sourcePath).toBe(EXPECTED_PLAYER_ASSET_PATH);
-      expect(playerVisual.approvedForProjectUse).toBe(true);
-      expect(playerVisual.approvedForCommercialUse).toBe(true);
-      expect(playerVisual.textureKey).toEqual(expect.any(String));
-      expect(playerVisual.textureKey?.length).toBeGreaterThan(0);
+      expect(playerVisual.renderer).toBe('primitive');
+      expect(playerVisual.assetId).toBeUndefined();
+      expect(playerVisual.sourcePath).toBeUndefined();
+      expect(playerVisual.approvedForProjectUse).toBeUndefined();
+      expect(playerVisual.approvedForCommercialUse).toBeUndefined();
+      expect(playerVisual.textureKey).toBeUndefined();
       const importedAsset = await waitForVisualAsset(
         page,
         EXPECTED_IMPORTED_ASSET_ID,
@@ -194,6 +191,9 @@ test.describe('approved player visual asset wiring', () => {
       expect(importedAsset.approvedForCommercialUse).toBe(false);
       expect(
         await findVisualAsset(page, REJECTED_RUNTIME_ASSET_ID),
+      ).toBeUndefined();
+      expect(
+        await findVisualAsset(page, RETIRED_GENERATED_PLAYER_ASSET_ID),
       ).toBeUndefined();
       expect(browserErrors).toEqual([]);
     });
@@ -475,11 +475,11 @@ async function waitForPlayerVisual(
   page: Page,
 ): Promise<E2ePlayerVisualState> {
   await expect
-    .poll(async () => (await readE2eState(page))?.playerVisual?.sourcePath, {
-      message: 'expected the approved player visual asset path to be active',
+    .poll(async () => (await readE2eState(page))?.playerVisual?.renderer, {
+      message: 'expected the procedural player renderer to be active',
       timeout: 5_000,
     })
-    .toBe(EXPECTED_PLAYER_ASSET_PATH);
+    .toBe('primitive');
 
   const playerVisual = (await readE2eState(page))?.playerVisual;
   if (!playerVisual) {
