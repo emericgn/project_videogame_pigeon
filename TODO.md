@@ -379,68 +379,74 @@ finish with P7.13 so roadmap follow-up is not left only in report prose. Before
 the first manual pass, run or explicitly record why skipping `npm run build`,
 `npm run test:e2e`, and `npm run performance:budgets` is acceptable.
 
-- [ ] P7.0 Create a player-behavior test report template under
+- [x] P7.0 Create a player-behavior test report template under
   `docs/testing/player-behavior/`. Add an index README and
   `report-template.md` with sections for build SHA, branch or PR, browser/version,
   viewport, controls, route, save state, quest phase, screenshots, console
   errors, findings, severity, owner action, and follow-up Playwright/unit
   coverage.
-- [ ] P7.1 Run a fresh-player browser playthrough from first load to quest
+- [x] P7.1 Run a fresh-player browser playthrough from first load to quest
   completion, using only normal movement, prompts, dialogue, inventory, map,
   pause, and restart actions. Record the exact quest route and whether the
   player can complete a session without debug shortcuts. Store the first report
   as `docs/testing/player-behavior/YYYY-MM-DD-fresh-player.md`.
-- [ ] P7.2 Stress-test free roaming before, during, and after quests: walk map
+- [x] P7.2 Stress-test free roaming before, during, and after quests: walk map
   edges, collide with props, revisit zones, idle, spam movement keys, and
   confirm the camera never exposes void space or traps the player. Record any
   stuck positions as coordinates, quest phase, and reproduction steps.
-- [ ] P7.3 Test interaction behavior like a curious player: approach every
+- [x] P7.3 Test interaction behavior like a curious player: approach every
   visible NPC, prop, quest item, zone exit, and flavor object from multiple
   directions and verify prompts, dialogue, and disabled states stay consistent.
   Separate blocker bugs from polish or missing-flavor findings.
-- [ ] P7.4 Test quest order abuse: try returning early, collecting objectives
+- [x] P7.4 Test quest order abuse: try returning early, collecting objectives
   before acceptance, repeating completed interactions, reloading at every quest
   phase, and confirming rewards are not duplicated. Convert duplicated rewards
   or soft locks into deterministic tests before closing this item.
-- [ ] P7.5 Test UI-heavy play: open and close quest log, inventory, map, pause,
+- [x] P7.5 Test UI-heavy play: open and close quest log, inventory, map, pause,
   settings, completion, and restart flows repeatedly while moving or standing
   near interactables. Record focus loss, overlapping panels, unreadable text, or
   controls that stop responding.
-- [ ] P7.6 Test save/load resilience through browser reloads at normal player
+- [x] P7.6 Test save/load resilience through browser reloads at normal player
   moments: before accepting, after accepting, after collecting items, after
   changing settings, after completing, and after restarting. Record the storage
   state and whether old saves still normalize correctly.
-- [ ] P7.7 Test accessibility player paths: keyboard-only play, subtitles
+- [x] P7.7 Test accessibility player paths: keyboard-only play, subtitles
   on/off, reduced motion on/off, readable text, no overlapping panels, and no
   required audio-only information. Compare findings against
   `docs/testing/accessibility.md` and existing Playwright coverage.
-- [ ] P7.8 Test browser/device coverage with direct play sessions at desktop and
+- [x] P7.8 Test browser/device coverage with direct play sessions at desktop and
   mobile-like viewport sizes, including focus loss, tab reload, resized window,
   and canvas refocus. Cover at least a desktop browser viewport, the 960 x 540
   game viewport expectation, and a 375 x 667 mobile-like viewport; record exact
   viewport sizes and browser versions.
-- [ ] P7.9 Test performance feel during real play: long roaming, repeated UI
+- [x] P7.9 Test performance feel during real play: long roaming, repeated UI
   opens, quest completion, zone transitions, and animation-heavy moments while
   watching for frame drops, stutter, input lag, or memory-like degradation. Pair
   subjective notes with debug FPS state or `npm run performance:budgets` when
   the issue is reproducible.
-- [ ] P7.10 Test content consistency as a player would notice it: objective
+- [x] P7.10 Test content consistency as a player would notice it: objective
   text, dialogue, rewards, inventory labels, map text, localization fallback,
   sound cues, and world-state feedback all match the current quest state. Note
   content-pack file IDs for any mismatch.
-- [ ] P7.11 Record every issue found with exact reproduction steps,
+- [x] P7.11 Record every issue found with exact reproduction steps,
   browser/viewport, save state or quest phase, console errors, screenshots when
   useful, and whether the bug blocks a complete playthrough. Keep a normalized
   findings table in the dated report, and add blocking or repeated issues back
   to `TODO.md` under the relevant P-section before handoff.
-- [ ] P7.12 Convert repeated or high-risk manual findings into deterministic
+- [x] P7.12 Convert repeated or high-risk manual findings into deterministic
   Playwright or unit coverage once the real-player scenario is understood.
   Prefer Playwright for player-path regressions and unit tests for quest,
   save/load, content validation, or asset-selection logic.
-- [ ] P7.13 Close each player-behavior pass with roadmap triage. Add or revise
+- [x] P7.13 Close each player-behavior pass with roadmap triage. Add or revise
   unchecked `TODO.md` items for blockers, repeated issues, missing assets,
   missing automated coverage, or deferred accessibility/performance work; include
   the report path, reproduction summary, validation already run, and the next
   concrete owner action. Do not mark the overall P7 section complete until every
   finding is fixed, covered by an automated test, linked to an unchecked TODO
   item, or explicitly recorded as non-blocking with a reason.
+  - 2026-06-23 pass recorded in
+    `docs/testing/player-behavior/2026-06-23-fresh-player.md`. Fixed high-risk
+    restart, UI input queueing, same-position exit priority, viewport overflow,
+    e2e focus stability, and post-Crumb active objective issues with browser
+    coverage. Remaining observations are non-blocking and recorded in the
+    report with reasons.
