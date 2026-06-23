@@ -168,6 +168,23 @@ now fallback material behind artist-curated external packs.
   quest needs them in-scene. Use the exact rectangles from
   `asset-selections.json`, add derivative manifest entries, and keep
   32rogues assets project-approved only unless commercial approval is rechecked.
+  - [ ] P6.5.2.1 Prepare the crop batch plan. Read
+    `assets/atlases/paris_paper_cutout/asset-selections.json`, list only
+    `promote` entries that need standalone game-ready PNGs, group them by
+    source sheet and target processed folder, and explicitly exclude every
+    `hold` or `reject` entry.
+  - [ ] P6.5.2.2 Create deterministic derivative PNGs for the selected crop
+    batch. Preserve pixel edges and transparency, use lowercase kebab-case
+    filenames, store derivatives under the right `assets/processed/*` folder,
+    and do not wire the cropped assets into gameplay in the crop PR.
+  - [ ] P6.5.2.3 Update provenance for each derivative crop. Add manifest
+    entries that point back to the source sheet, mark `modified: true`,
+    describe the crop rectangle, keep `approved_for_project_use: true`, and
+    keep `approved_for_commercial_use: false` unless commercial rights are
+    reverified.
+  - [ ] P6.5.2.4 Validate and visually review the crop batch. Run the asset
+    validator, compare crop output against the recorded rectangles, confirm
+    mobile readability, and document any crops that should return to `hold`.
 - [ ] P6.6 Execute imported-asset reuse subtasks for each quest. The subtasks
   are defined in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`; use imported assets
   before generated drafts, and keep all runtime wiring behind review and atlas
@@ -188,9 +205,39 @@ now fallback material behind artist-curated external packs.
   incrementally. Use atlas groups and exact crop derivatives first; keep
   collision shapes separate, preserve procedural fallbacks, and add browser
   smoke coverage per zone.
+  - [ ] P6.8.1.1 Choose one zone or quest slice for the next replacement pass.
+    Start with the smallest useful visual improvement, list the exact asset IDs
+    from `atlas-groups.json` or derivative crops, and record which procedural
+    visuals remain as fallbacks.
+  - [ ] P6.8.1.2 Wire selected assets as visual-theme data only. Do not hard-code
+    quest art in scene logic, do not infer collision from sprites, and keep
+    progression, hit areas, and interactable targets data-driven.
+  - [ ] P6.8.1.3 Add focused runtime coverage for each visual replacement.
+    Assert the assets appear in debug/e2e state, rejected or hold assets stay
+    absent, and the zone remains playable with existing saves.
+  - [ ] P6.8.1.4 Recheck performance after every replacement pass. Run build and
+    performance budgets; if a large sheet would exceed first-load budgets, defer
+    it to atlas packing or lazy loading instead of direct preloading.
 - [ ] P6.9 Implement real packed atlas generation after choosing a reviewed
   dependency or deterministic local packer. Until then, atlas groups are
   metadata-only and runtime loads selected PNGs directly through Vite/Phaser.
+  - [ ] P6.9.1 Decide the atlas packer approach. Compare a deterministic local
+    packer with a small reviewed dependency, check license/security/maintenance
+    risk, and create or update an ADR if the decision adds durable tooling or a
+    dependency.
+  - [ ] P6.9.2 Implement atlas generation from
+    `assets/atlases/paris_paper_cutout/atlas-groups.json`. Write packed PNG and
+    JSON outputs to `assets/atlases`, never overwrite source assets, and keep
+    atlas inputs restricted to `approved_for_project_use` assets.
+  - [ ] P6.9.3 Add atlas validation. Verify every packed frame maps back to a
+    manifest entry, atlas dimensions are predictable, JSON is stable across
+    repeated runs, and missing files fail with clear errors.
+  - [ ] P6.9.4 Switch one small runtime group to atlas loading after P6.9.2 and
+    P6.9.3 are complete. Keep direct-PNG fallbacks, update tests/debug state,
+    and rerun e2e plus performance budgets before expanding to more groups.
+  - [ ] P6.9.5 Keep a commercial-release replacement list for project-only atlas
+    members. Any future commercial release must either reverify rights, replace
+    those assets, or exclude the affected atlas group from the commercial build.
 
 ### P6 Quest Asset Reuse Subtasks
 
