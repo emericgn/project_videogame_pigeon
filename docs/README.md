@@ -14,6 +14,8 @@ other workstreams.
   philosophical themes, tone rules, and review checklist.
 - `testing/` - manual and automated test guidance.
 - `asset-policy.md` - asset sourcing, licensing, attribution, and review rules.
+- `P6_ASSET_PACKS.md` - implemented P6.22/P6.23 draft asset pack contracts,
+  source records, approval boundaries, and per-setting atlas plans.
 - `contributing.md` - branch, validation, and PR workflow.
 
 ## P0 Notes

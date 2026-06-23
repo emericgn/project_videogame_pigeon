@@ -217,18 +217,18 @@ function validateDimensions(file, warnings) {
     return;
   }
 
-  const isSheet = file.includes('-sheet.');
-  const widthMatches = isSheet
+  const isGridAsset = file.includes('-sheet.') || file.includes('-tileset-');
+  const widthMatches = isGridAsset
     ? isSheetDimension(actual.width, expected.width)
     : actual.width === expected.width;
-  const heightMatches = isSheet
+  const heightMatches = isGridAsset
     ? isSheetDimension(actual.height, expected.height)
     : actual.height === expected.height;
 
   if (!widthMatches || !heightMatches) {
     warnings.push(
       `suspicious dimensions: ${file} expected ${
-        isSheet ? 'sheet cells of ' : ''
+        isGridAsset ? 'grid cells of ' : ''
       }${expected.width}x${expected.height}, got ${actual.width}x${actual.height}`,
     );
   }

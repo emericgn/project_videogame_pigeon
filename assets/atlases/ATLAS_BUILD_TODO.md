@@ -9,7 +9,7 @@ is not implemented or the runtime target is not fully known.
 - Build tool: Vite (devDependencies vite@^8.0.16)
 - Atlas pipeline: not implemented; placeholder TODO artifact required
 - Manifest: assets/licenses/asset_manifest.json
-- Approved PNG atlas candidates: 0
+- Approved PNG atlas candidates: 3
 
 ## Planned Build Behavior
 

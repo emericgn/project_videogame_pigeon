@@ -1,0 +1,190 @@
+{
+  "asset_family": "p6-per-setting-quest-pack",
+  "atlas_groups": [
+    {
+      "id": "bois-de-vincennes-free-party-environment-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/bois-de-vincennes-free-party/bois-de-vincennes-free-party-environment-atlas.png",
+        "assets/atlases/quest-bible/bois-de-vincennes-free-party/bois-de-vincennes-free-party-environment-atlas.json"
+      ]
+    },
+    {
+      "id": "bois-de-vincennes-free-party-social-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/bois-de-vincennes-free-party/bois-de-vincennes-free-party-social-atlas.png",
+        "assets/atlases/quest-bible/bois-de-vincennes-free-party/bois-de-vincennes-free-party-social-atlas.json"
+      ]
+    },
+    {
+      "id": "bois-de-vincennes-free-party-feedback-ui-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/bois-de-vincennes-free-party/bois-de-vincennes-free-party-feedback-ui-atlas.png",
+        "assets/atlases/quest-bible/bois-de-vincennes-free-party/bois-de-vincennes-free-party-feedback-ui-atlas.json"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "tilesets",
+      "file": "assets/processed/tilesets/bois-de-vincennes-free-party-tileset-32x32.png",
+      "height": 64,
+      "id": "bois-de-vincennes-free-party-tileset-32x32",
+      "kind": "tiles",
+      "notes": "Bois de Vincennes free party draft tile materials for walkable, trim, hazard, and route language.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "5cf3f614f5985306b30f2292e8eeda224dee431ed2fd7ec8a4481b7d91abb0fc",
+      "size_bytes": 532,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/bois-de-vincennes-free-party-props-64x64-sheet.png",
+      "height": 64,
+      "id": "bois-de-vincennes-free-party-props-64x64-sheet",
+      "kind": "props",
+      "notes": "Bois de Vincennes free party draft local prop sheet for landmark and dressing objects.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "0b249309b8e834c4241a71afe11de10bea5c08d1226b554e2ca6720dc434b609",
+      "size_bytes": 802,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/bois-de-vincennes-free-party-background-far-960x270.png",
+      "height": 270,
+      "id": "bois-de-vincennes-free-party-background-far-960x270",
+      "kind": "background-far",
+      "notes": "Bois de Vincennes free party draft far background concept layer.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "e732ded81ef0dcc389d4b214306a770e723de582ef6093761b4a07e21f3d6630",
+      "size_bytes": 2593,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/bois-de-vincennes-free-party-background-mid-960x270.png",
+      "height": 270,
+      "id": "bois-de-vincennes-free-party-background-mid-960x270",
+      "kind": "background-mid",
+      "notes": "Bois de Vincennes free party draft mid background concept layer.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "061619ca1a83f0993880143efbf999104c33e35ec0104ffad4c780a0de52cb12",
+      "size_bytes": 1949,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/bois-de-vincennes-free-party-foreground-layer-960x270.png",
+      "height": 270,
+      "id": "bois-de-vincennes-free-party-foreground-layer-960x270",
+      "kind": "foreground",
+      "notes": "Bois de Vincennes free party draft sparse foreground framing layer with gameplay visibility gaps.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "ccebbffd246eaa19602862608ee9396c15a9b6fdc61037791620a6238e56c64c",
+      "size_bytes": 2761,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/bois-de-vincennes-free-party-blockers-64x64-sheet.png",
+      "height": 64,
+      "id": "bois-de-vincennes-free-party-blockers-64x64-sheet",
+      "kind": "blockers",
+      "notes": "Bois de Vincennes free party draft blocker silhouettes and collision-authoring references.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "2937177a9e95b02c222bca792f8c326a83895417be3f11f0cee726556fe5c052",
+      "size_bytes": 597,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "enemies",
+      "file": "assets/processed/enemies/bois-de-vincennes-free-party-social-obstacles-32x48-sheet.png",
+      "height": 48,
+      "id": "bois-de-vincennes-free-party-social-obstacles-32x48-sheet",
+      "kind": "social-obstacles",
+      "notes": "Bois de Vincennes free party draft NPC/social pressure silhouettes for obstacle planning.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "bafec8ba556ccf44372403bb6ce40258e90eb4f99a1837ef589b7241e381f3f1",
+      "size_bytes": 527,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "puzzles",
+      "file": "assets/processed/puzzles/bois-de-vincennes-free-party-quest-objects-64x64-sheet.png",
+      "height": 64,
+      "id": "bois-de-vincennes-free-party-quest-objects-64x64-sheet",
+      "kind": "quest-objects",
+      "notes": "Bois de Vincennes free party draft quest-object states and pickup silhouettes.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "23a55da8ba0503a7783e7d4f4459e411b8e6b7ee5fa1e2e2be813ea7f7def675",
+      "size_bytes": 923,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "vfx",
+      "file": "assets/processed/vfx/bois-de-vincennes-free-party-quest-vfx-32x32-sheet.png",
+      "height": 32,
+      "id": "bois-de-vincennes-free-party-quest-vfx-32x32-sheet",
+      "kind": "vfx",
+      "notes": "Bois de Vincennes free party draft compact feedback VFX sheet.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "d158230caf98cd8f8966de7b7c9f5d25357bdcffd6046e9e4845e3a5fba727e1",
+      "size_bytes": 410,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "bois-de-vincennes-free-party-draft-pack",
+      "category": "ui",
+      "file": "assets/processed/ui/bois-de-vincennes-free-party-quest-icons-32x32-sheet.png",
+      "height": 32,
+      "id": "bois-de-vincennes-free-party-quest-icons-32x32-sheet",
+      "kind": "ui-icons",
+      "notes": "Bois de Vincennes free party draft map, marker, inventory, and route-state icons.",
+      "quest_id": "bois_de_vincennes_free_party",
+      "sha256": "1612c731096c3a501f615e7c1928130618073c9b2c54ee5113fead60e2e6e9ee",
+      "size_bytes": 580,
+      "status": "draft-unapproved",
+      "width": 256
+    }
+  ],
+  "label": "Bois de Vincennes free party",
+  "motifs": [
+    "bass map",
+    "cables",
+    "speaker stacks",
+    "party lights"
+  ],
+  "performance_budget": {
+    "draft_pack_bytes": 11674,
+    "lazy_load_target": true,
+    "runtime_budget_bytes_before_audio": 256000,
+    "runtime_note": "Draft pack is not runtime-loaded. If approved later, load per setting and keep atlas pages at or below 2048x2048."
+  },
+  "preview": "assets/source/generated/p6-23/bois-de-vincennes-free-party/source-preview.png",
+  "purpose": "P6.23 generated-original draft asset pack for Bois de Vincennes free party.",
+  "quest_id": "bois_de_vincennes_free_party",
+  "authoring_method": "Deterministic pixel-shape export by Codex using only project-owned briefs and repository documentation.",
+  "created_on": "2026-06-23",
+  "external_references_used": false,
+  "generator": "scripts/assets/generate_p6_draft_assets.js",
+  "license": "project-owned-generated-original",
+  "status": "draft-unapproved"
+}

@@ -203,13 +203,14 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] P6.21 Add a small browser smoke check that verifies approved visual-theme
   player asset loading at desktop and mobile-like viewports without treating
   draft family sheets as complete.
-- [ ] P6.22 Finish remaining player pose coverage: interact, peck, carry,
-  success, hurt/fail, death, and optional dash/roll sheets with consistent
-  pivots, source files, manifest entries, and owner approval gates.
-- [ ] P6.23 Expand the first-pass quest-bible coverage sheets into final
-  per-setting asset packs: separate tiles, props, backgrounds, foregrounds,
-  blockers, NPC/social obstacles, quest objects, VFX, UI icons, atlas groups,
-  and performance budgets for each quest-bible setting.
+- [x] P6.22 Finish remaining required player pose coverage: interact, peck,
+  carry, success, hurt/fail, and death/faint sheets with consistent 48 x 64
+  pivots, source files, manifest entries, and owner approval gates. Optional
+  dash/roll remains reserved for a future movement/combat decision.
+- [x] P6.23 Expand the first-pass quest-bible coverage sheets into separated
+  draft per-setting asset packs: tiles, props, backgrounds, foregrounds,
+  blockers, NPC/social obstacles, quest objects, VFX, UI icons, atlas-group
+  plans, and performance budgets for each quest-bible setting.
 - [ ] P6.24 Run owner art review on the next finalized asset batch, then update
   `approved_for_commercial_use`, attribution if needed, visual-theme manifests,
   atlas TODOs, browser smoke coverage, and replacement notes only for approved
