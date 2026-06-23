@@ -134,7 +134,7 @@ describe('visual theme manifests', () => {
     ).toBe(false);
   });
 
-  it('wires the reviewed UI group through atlas metadata with direct PNG fallbacks', () => {
+  it('wires the reviewed UI group through atlas metadata without direct PNG payloads', () => {
     const theme = loadVisualTheme(defaultVisualThemeManifest);
     const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
 
@@ -146,7 +146,7 @@ describe('visual theme manifests', () => {
         frameKey: assetId,
       });
       expect(sprite?.source.path).toBe(`ui/${assetId}.png`);
-      expect(sprite?.source.runtimeUrl).toEqual(expect.any(String));
+      expect(sprite?.source.runtimeUrl).toBeUndefined();
       expect(sprite?.approval).toEqual({
         approvedForCommercialUse: true,
         approvedForProjectUse: true,

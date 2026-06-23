@@ -38,6 +38,53 @@ interface E2eState {
 const DEBUG_STATE_KEY = '__PARIS_PIGEON_DEBUG__';
 const MOVEMENT_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 
+test('exposes critical initial game text through the DOM accessibility mirror', async ({
+  page,
+}) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.clear();
+  });
+  await page.reload();
+
+  const mirror = page.getByTestId('accessibility-mirror');
+  await expect(mirror).toBeAttached();
+  await expect(mirror).toHaveAttribute(
+    'aria-label',
+    'Paris Pigeon Adventure text mirror',
+  );
+  await expect(mirror).toHaveAttribute('role', 'region');
+  await expect(
+    page.getByTestId('accessibility-objective'),
+  ).toHaveAttribute('aria-live', 'polite');
+  await expect(
+    page.getByTestId('accessibility-dialogue'),
+  ).toHaveAttribute('aria-live', 'polite');
+
+  await expect(page.getByTestId('accessibility-zone')).toContainText(
+    'Rue des Miettes',
+  );
+  await expect(page.getByTestId('accessibility-objective')).toContainText(
+    /Objective: Crumb Courier - Available - .+/,
+  );
+  await expect(page.getByTestId('accessibility-inventory')).toContainText(
+    'Satchel:',
+  );
+  await expect(page.getByTestId('accessibility-settings')).toContainText(
+    'Subtitles:',
+  );
+  await expect(page.locator('#game [data-testid="accessibility-mirror"]')).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => window.location.search), {
+      message: 'expected mirror coverage to run without debug or e2e flags',
+    })
+    .toBe('');
+
+  expect(browserErrors).toEqual([]);
+});
+
 test('exposes pause settings for subtitles and reduced motion by keyboard', async ({
   page,
 }) => {

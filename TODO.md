@@ -481,81 +481,41 @@ lands. If an item establishes a durable DOM accessibility contract, raises a
 performance budget, adds a dependency, changes save/content contracts, or changes
 deployment posture, create or update an ADR before implementation.
 
-- [ ] P8.1 Responsive portrait UI readability pass. Current status: P7-F6 fixed
-  horizontal overflow and added e2e viewport containment for `375 x 667`, but
-  text remains small. Remaining work: design and implement a compact portrait
-  layout for the HUD, prompt, dialogue, quest log, inventory, map, pause, and
-  settings without regressing the accepted `960 x 540` game viewport. Relevant
-  files: `src/scenes/BootScene.ts`, `src/style.css`,
-  `src/localization/firstPlayableLocalization.ts`,
-  `tests/e2e/player-behavior.spec.ts`, and `docs/testing/player-behavior/`.
-  Validation: capture desktop, `960 x 540`, and `375 x 667` screenshots, then
-  run `npm run typecheck`, `npm run lint`, `npm run test:e2e`, and
-  `npm run performance:budgets`.
-- [ ] P8.2 Semantic accessibility mirror for critical game text. Current status:
-  P7-F7 and `docs/testing/accessibility.md` record that screen readers do not
-  receive the canvas-rendered HUD, dialogue, quest, inventory, map, or settings
-  text. Remaining work: define a read-only DOM/ARIA mirror for current zone,
-  active objective, interaction prompt, dialogue, inventory summary, map or panel
-  state, pause/settings, and story-relevant subtitles, driven by typed runtime
-  state instead of scene mutation. Relevant files: `src/main.ts`,
-  `src/scenes/BootScene.ts`, `src/runtime/debugState.ts` or a new runtime UI
-  state module, `docs/testing/accessibility.md`, and
-  `tests/e2e/accessibility.spec.ts`. Validation: keyboard-only play remains
-  covered, screen-reader text is asserted from DOM state, and `npm run test:e2e`
-  plus `npm run test` pass.
-- [ ] P8.3 Generic quest `play-cue` effect consumption. Current status: P7-F9
-  records authored generic quest `play-cue` effects that are not yet consumed by
-  scene audio mapping. Remaining work: route generic quest effects through the
-  active audio theme runtime, validate cue IDs against the selected audio theme,
-  define no-op or debug behavior for unavailable audio files, and add captions
-  when a cue carries story or objective information. Relevant files:
-  `src/game/genericQuestRuntime.ts`, `src/game/questBibleRuntime.ts`,
-  `src/scenes/BootScene.ts`, `src/audio/defaultAudioTheme.ts`,
-  `src/runtime/contentValidation.ts`, `docs/contracts/audio-theme.schema.json`,
-  and the `src/content/questBible/` slices that author `play-cue` effects.
-  Validation: focused unit tests for effect emission and content validation,
-  browser smoke coverage for at least one quest-bible cue, then run
-  `npm run typecheck`, `npm run lint`, `npm run test`, `npm run test:e2e`, and
-  `npm run performance:budgets`.
-- [ ] P8.4 Performance headroom and asset loading margin. Current status: P7-F8
-  passed but left little initial-load margin: `3.49s <= 3.50s`, with largest
-  runtime file `1.48 MiB <= 1.60 MiB`. Remaining work: profile the production
-  build, reduce initial payload or request pressure before adding more runtime
-  art or audio, and prefer the accepted local atlas pipeline and existing
-  fallback metadata over new dependencies. Relevant files:
-  `docs/performance-budgets.md`, `scripts/check-performance-budgets.mjs`,
-  `src/themes/defaultVisualTheme.ts`,
-  `assets/atlases/paris_paper_cutout/atlas-groups.json`,
-  `assets/licenses/asset_manifest.json`, and
-  `tests/unit/performanceBudgets.test.ts`. Validation: record before/after
-  budget numbers, run `npm run build`, `npm run performance:budgets`, and rerun
-  browser smoke coverage if loading behavior changes.
-- [ ] P8.5 Full quest-bible no-debug route smoke. Current status: P7 completed a
-  fresh Crumb Courier route plus Table Republic and quest-bible route checks,
-  but no single browser route proves every quest-bible vertical slice can be
-  completed in sequence by normal player actions. Remaining work: add or record
-  a route from first load through `street_terrasses_table_republic`,
-  `bois_de_vincennes_free_party`, `catacombes_bass_below`,
-  `cafe_marais_gallery_gaze`, `river_quais_fanfare_signal`,
-  `stalingrad_crumb_constitution`, `ratp_controller_checkpoint`, and
-  `republique_president_strike`, including save/reload at at least one mid-chain
-  phase. Relevant files: `src/content/questBible/`,
-  `src/game/questBibleRuntime.ts`, `tests/e2e/playable-loop.spec.ts` or a new
-  quest-bible route spec, and `docs/testing/player-behavior/`. Validation:
-  Playwright or dated manual report evidence, no debug shortcuts unless clearly
-  justified in the report, and `npm run test:e2e` passing.
-- [ ] P8.6 Remove legacy or obsolete comments and code. Current status: no
-  dedicated cleanup audit has been recorded after the P5-P8 runtime, UI,
-  accessibility, audio, and quest-bible changes. Remaining work: search for
-  stale comments, obsolete TODO/FIXME notes, unused helpers, unreachable
-  branches, redundant compatibility shims, and dead test fixtures; remove or
-  rewrite only entries that no longer describe current behavior. Preserve
-  documented save compatibility, content-pack contracts, debug/e2e surfaces, and
-  ADR-backed boundaries unless the cleanup PR includes the replacement docs and
-  tests. Relevant files: start with `src/`, `tests/`, `docs/`, `TODO.md`, and
-  accepted ADRs; use TypeScript, ESLint, and targeted `rg` searches to identify
-  candidates before editing. Validation: commit the audit notes or PR summary,
-  keep behavior changes out of scope unless proven dead by tests, and run
-  `npm run typecheck`, `npm run lint`, `npm run test`, plus `npm run test:e2e`
-  when runtime, UI, save/load, quest, or browser-facing code changes.
+- [x] P8.1 Responsive portrait UI readability pass. Added compact portrait UI
+  layout profiles for HUD, prompt, dialogue, quest log, inventory, map, pause,
+  and settings while preserving the accepted `960 x 540` viewport. Evidence:
+  `docs/testing/player-behavior/2026-06-23-p8-production-readiness.md` and
+  screenshots for desktop, `960 x 540`, and `375 x 667`.
+- [x] P8.2 Semantic accessibility mirror for critical game text. Added typed UI
+  text state and a read-only DOM/ARIA mirror for current zone, objective,
+  prompt, dialogue, inventory, active panel, map, pause/settings, quest summary,
+  and story-relevant audio captions. Evidence:
+  `docs/adr/0014-dom-accessibility-mirror.md`,
+  `docs/testing/accessibility.md`, and `tests/e2e/accessibility.spec.ts`.
+- [x] P8.3 Generic quest `play-cue` effect consumption. Generic quest updates now
+  return applied content effects, scene runtime dispatches `play-cue` effects
+  through the active audio theme, cue IDs are validated against audio theme event
+  mappings, and captions remain visible in debug/accessibility text state.
+  Evidence: `src/game/questBibleRuntime.ts`, `src/game/terraceQuestState.ts`,
+  `src/audio/defaultAudioTheme.ts`, `src/runtime/contentValidation.ts`, and
+  focused audio/content/runtime tests.
+- [x] P8.4 Performance headroom and asset loading margin. Removed direct runtime
+  PNG imports for UI sprites that are already served from the accepted packed
+  atlas path, keeping fallback metadata without duplicate initial payload
+  pressure. Evidence: `src/themes/defaultVisualTheme.ts`,
+  `tests/unit/visualTheme.test.ts`, and the P8 validation report.
+- [x] P8.5 Full quest-bible no-debug route smoke. Added
+  `tests/e2e/quest-bible-no-debug.spec.ts`, which completes Crumb Courier,
+  Table Republic, every quest-bible vertical slice, a mid-chain reload, and the
+  Republique civic route in normal URL mode with no debug shortcuts. Runtime
+  fixes for multi-target quest objectives keep Quais, Stalingrad, and RATP route
+  interactions data-driven. Evidence:
+  `docs/testing/player-behavior/2026-06-23-p8-production-readiness.md`.
+- [x] P8.6 Remove legacy or obsolete comments and code. Audited `src/`, `tests/`,
+  `docs/`, and `TODO.md` for stale comments, obsolete TODO/FIXME notes,
+  redundant compatibility shims, and dead test fixtures after the P8 runtime,
+  UI, accessibility, audio, and quest-bible changes. No behavior code was
+  removed: remaining hits are active roadmap/docs text, intentional save
+  compatibility coverage, temporary story wording, or stable test helper loops.
+  Evidence: `docs/testing/player-behavior/2026-06-23-p8-production-readiness.md`
+  and full validation in this PR.

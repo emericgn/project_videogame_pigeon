@@ -78,6 +78,10 @@ export function validateContentBundle(
     );
   }
 
+  errors.push(
+    ...validateAuthoredPlayCueMappings(input.contentPacks, input.audioThemes),
+  );
+
   return {
     ok: errors.length === 0,
     errors,
@@ -100,6 +104,32 @@ export function collectAudioThemeAssetPaths(
   );
 }
 
+export function collectContentPackPlayCueEventIds(
+  contentPack: ContentPackData,
+): readonly string[] {
+  const eventIds = new Set<string>();
+
+  for (const quest of contentPack.quests) {
+    if (!('kind' in quest) || quest.kind !== 'generic') {
+      continue;
+    }
+
+    for (const transition of quest.transitions) {
+      for (const effect of transition.effects ?? []) {
+        if (
+          effect.type === 'emit_content_effect' &&
+          effect.contentEffect.type === 'play-cue' &&
+          effect.contentEffect.id
+        ) {
+          eventIds.add(effect.contentEffect.id);
+        }
+      }
+    }
+  }
+
+  return Array.from(eventIds).sort();
+}
+
 function validateThemeSupport(
   label: 'Visual theme' | 'Audio theme',
   themeId: string,
@@ -114,6 +144,50 @@ function validateThemeSupport(
       (contentPackId) =>
         `${label} '${themeId}' supports missing content pack '${contentPackId}'.`,
     );
+}
+
+function validateAuthoredPlayCueMappings(
+  contentPacks: readonly ContentPackData[],
+  audioThemes: readonly AudioThemeManifest[],
+): readonly string[] {
+  const errors: string[] = [];
+
+  for (const contentPack of contentPacks) {
+    const playCueEventIds = collectContentPackPlayCueEventIds(contentPack);
+
+    if (playCueEventIds.length === 0) {
+      continue;
+    }
+
+    const supportingAudioThemes = audioThemes.filter((audioTheme) =>
+      audioTheme.supportedContentPackIds.includes(contentPack.id),
+    );
+
+    if (supportingAudioThemes.length === 0) {
+      for (const eventId of playCueEventIds) {
+        errors.push(
+          `Content pack '${contentPack.id}' authors play-cue '${eventId}' but no audio theme in the bundle supports this content pack.`,
+        );
+      }
+      continue;
+    }
+
+    for (const audioTheme of supportingAudioThemes) {
+      const mappedEventIds = new Set(
+        audioTheme.eventMappings.map((mapping) => mapping.eventId),
+      );
+
+      for (const eventId of playCueEventIds) {
+        if (!mappedEventIds.has(eventId)) {
+          errors.push(
+            `Audio theme '${audioTheme.id}' supporting content pack '${contentPack.id}' is missing event mapping for authored play-cue '${eventId}'.`,
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
 }
 
 function joinAssetPath(root: string, path: string): string {

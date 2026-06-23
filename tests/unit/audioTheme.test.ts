@@ -71,6 +71,26 @@ describe('audio theme mappings', () => {
     expect(runtime.getState().activeLoops).toEqual([]);
   });
 
+  it('resolves authored quest-bible play-cue ids as logical audio events', () => {
+    const runtime = createAudioThemeRuntime(
+      loadAudioTheme(defaultAudioThemeManifest),
+    );
+
+    const resolved = runtime.dispatchEvent(
+      audioEventIds.boisBassHeardFromParkGate,
+    );
+
+    expect(resolved.map((event) => event.eventId)).toEqual([
+      'cue_bois_bass_heard_from_park_gate',
+    ]);
+    expect(resolved.map((event) => event.cue.id)).toEqual([
+      'stinger_quest_accept',
+    ]);
+    expect(defaultAudioThemeManifest.cues.map((cue) => cue.id)).not.toContain(
+      'cue_bois_bass_heard_from_park_gate',
+    );
+  });
+
   it('applies master, bus, cue, and mute state to effective volume', () => {
     const runtime = createAudioThemeRuntime(
       loadAudioTheme(defaultAudioThemeManifest),

@@ -661,6 +661,17 @@ export const firstPlayablePack = {
           targetZoneId: FIRST_PLAYABLE_ZONE_ID,
           targetSpawnPointId: 'from_nature',
         },
+        {
+          id: 'to_bois_free_party_path',
+          label: 'Bois service path',
+          position: {
+            x: 1284,
+            y: 336,
+          },
+          radius: 96,
+          targetZoneId: 'bois_vincennes_night_clearing',
+          targetSpawnPointId: 'from_park_service_path',
+        },
       ],
       blockers: [
         {

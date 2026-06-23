@@ -363,7 +363,16 @@ export const cafeMaraisGalleryGazeSlice = {
           facing: 'east',
         },
       ],
-      exits: [],
+      exits: [
+        {
+          id: 'to_quais_bouquinistes',
+          label: 'Quais invitation line',
+          position: { x: 1168, y: 584 },
+          radius: 82,
+          targetZoneId: 'zone_quais_fanfare_bouquinistes',
+          targetSpawnPointId: 'quais_fanfare_arrival',
+        },
+      ],
       blockers: [
         {
           id: 'gallery_front_wall',

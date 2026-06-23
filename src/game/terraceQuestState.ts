@@ -16,6 +16,7 @@ import {
 import {
   advanceGenericQuestRuntime,
   normalizeGenericQuestRuntime,
+  type GenericQuestAppliedEffect,
   type GenericQuestDefinition,
   type GenericQuestRuntimeEvent,
   type GenericQuestRuntimeState,
@@ -65,6 +66,11 @@ export interface TerraceRuntimeState {
   readonly rewards: readonly TerraceRewardGrant[];
 }
 
+export interface TerraceRuntimeUpdate {
+  readonly state: TerraceRuntimeState;
+  readonly appliedEffects: readonly GenericQuestAppliedEffect[];
+}
+
 export const terraceQuest = firstPlayableContent.terraceQuest;
 
 export const terraceObjectiveIds = {
@@ -108,10 +114,20 @@ export function advanceTerraceQuest(
   state: TerraceRuntimeState,
   action: TerraceQuestAction,
 ): TerraceRuntimeState {
+  return advanceTerraceQuestWithUpdate(state, action).state;
+}
+
+export function advanceTerraceQuestWithUpdate(
+  state: TerraceRuntimeState,
+  action: TerraceQuestAction,
+): TerraceRuntimeUpdate {
   const normalizedAction = normalizeTerraceAction(action);
 
   if (!isTerraceActionTargetValid(normalizedAction)) {
-    return state;
+    return {
+      state,
+      appliedEffects: [],
+    };
   }
 
   const update = advanceGenericQuestRuntime(
@@ -121,10 +137,16 @@ export function advanceTerraceQuest(
   );
 
   if (update.appliedTransitions.length === 0) {
-    return state;
+    return {
+      state,
+      appliedEffects: [],
+    };
   }
 
-  return createTerraceStateFromGenericRuntime(update.state);
+  return {
+    state: createTerraceStateFromGenericRuntime(update.state),
+    appliedEffects: update.appliedEffects,
+  };
 }
 
 export function getTerraceObjectiveText(

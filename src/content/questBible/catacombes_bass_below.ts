@@ -386,6 +386,14 @@ export const catacombesBassBelowSlice = {
           targetZoneId: 'bois_vincennes_night_clearing',
           targetSpawnPointId: 'from_catacombes_grate',
         },
+        {
+          id: 'to_marais_receipt_tunnel',
+          label: 'Marais receipt tunnel',
+          position: { x: 1216, y: 226 },
+          radius: 82,
+          targetZoneId: 'zone_marais_gallery_terrasse',
+          targetSpawnPointId: 'marais_gallery_arrival',
+        },
       ],
       blockers: [
         {

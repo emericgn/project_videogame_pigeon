@@ -15,10 +15,14 @@ import {
   advanceGenericQuestRuntime,
   createGenericQuestRuntime,
   normalizeGenericQuestRuntime,
+  type GenericQuestAppliedEffect,
+  type GenericQuestAppliedTransition,
   type GenericQuestDefinition,
   type GenericQuestRewardGrant,
   type GenericQuestRuntimeEvent,
   type GenericQuestRuntimeState,
+  type GenericQuestRuntimeUpdate,
+  type GenericQuestState,
   type GenericQuestStatusMatcher,
   type GenericQuestTransitionDefinition,
 } from './genericQuestRuntime';
@@ -112,7 +116,15 @@ export function withQuestBiblePrerequisiteRewards(
 export function unlockQuestBibleRuntime(
   state: GenericQuestRuntimeState,
 ): GenericQuestRuntimeState {
+  return unlockQuestBibleRuntimeWithUpdate(state).state;
+}
+
+export function unlockQuestBibleRuntimeWithUpdate(
+  state: GenericQuestRuntimeState,
+): GenericQuestRuntimeUpdate {
   let nextState = state;
+  const appliedTransitions: GenericQuestAppliedTransition[] = [];
+  const appliedEffects: GenericQuestAppliedEffect[] = [];
   let changed = true;
 
   while (changed) {
@@ -144,6 +156,8 @@ export function unlockQuestBibleRuntime(
 
         if (update.appliedTransitions.length > 0) {
           nextState = update.state;
+          appliedTransitions.push(...update.appliedTransitions);
+          appliedEffects.push(...update.appliedEffects);
           changed = true;
           break;
         }
@@ -151,22 +165,51 @@ export function unlockQuestBibleRuntime(
     }
   }
 
-  return nextState;
+  return {
+    state: nextState,
+    appliedTransitions,
+    appliedEffects,
+  };
 }
 
 export function advanceQuestBibleRuntime(
   state: GenericQuestRuntimeState,
   event: GenericQuestRuntimeEvent,
 ): GenericQuestRuntimeState {
+  return advanceQuestBibleRuntimeWithUpdate(state, event).state;
+}
+
+export function advanceQuestBibleRuntimeWithUpdate(
+  state: GenericQuestRuntimeState,
+  event: GenericQuestRuntimeEvent,
+): GenericQuestRuntimeUpdate {
   const update = advanceGenericQuestRuntime(
     state,
     questBibleRuntimeDefinitions,
     event,
   );
 
-  return update.appliedTransitions.length === 0
-    ? state
-    : unlockQuestBibleRuntime(update.state);
+  if (update.appliedTransitions.length === 0) {
+    return {
+      state,
+      appliedTransitions: [],
+      appliedEffects: [],
+    };
+  }
+
+  const unlockUpdate = unlockQuestBibleRuntimeWithUpdate(update.state);
+
+  return {
+    state: unlockUpdate.state,
+    appliedTransitions: [
+      ...update.appliedTransitions,
+      ...unlockUpdate.appliedTransitions,
+    ],
+    appliedEffects: [
+      ...update.appliedEffects,
+      ...unlockUpdate.appliedEffects,
+    ],
+  };
 }
 
 export function getActiveQuestBibleDefinition(
@@ -231,6 +274,42 @@ export function getQuestBibleInteractionEvent(
   return undefined;
 }
 
+export function getQuestBibleZoneEnterEvent(
+  state: GenericQuestRuntimeState,
+  zoneId: string,
+): GenericQuestRuntimeEvent | undefined {
+  for (const definition of questBibleQuestDefinitions) {
+    const quest = state.quests[definition.id];
+
+    if (!quest || quest.status === 'locked' || quest.status === 'completed') {
+      continue;
+    }
+
+    const activeObjective = definition.objectives.find(
+      (objective) =>
+        objective.kind === 'reach-zone' &&
+        objective.targetId === zoneId &&
+        quest.objectives[objective.id]?.status === 'active',
+    );
+
+    if (!activeObjective) {
+      continue;
+    }
+
+    const eventType = getApplicableObjectiveTransitionEventType(
+      state,
+      definition,
+      activeObjective.id,
+    );
+
+    if (eventType) {
+      return { type: eventType, questId: definition.id };
+    }
+  }
+
+  return undefined;
+}
+
 export function isQuestBibleInteractable(
   state: GenericQuestRuntimeState,
   interactable: StreetInteractable,
@@ -240,9 +319,7 @@ export function isQuestBibleInteractable(
   }
 
   return questBibleQuestDefinitions.some((definition) =>
-    definition.objectives.some(
-      (objective) => objective.targetId === interactable.id,
-    ),
+    definitionReferencesInteractable(definition, interactable.id),
   );
 }
 
@@ -255,9 +332,7 @@ export function getQuestBibleInteractableStatus(
   }
 
   const definition = questBibleQuestDefinitions.find((candidate) =>
-    candidate.objectives.some(
-      (objective) => objective.targetId === interactable.id,
-    ),
+    definitionReferencesInteractable(candidate, interactable.id),
   );
 
   return definition ? state.quests[definition.id]?.status : undefined;
@@ -328,15 +403,154 @@ function getObjectiveTargetEvent(
       quest.objectives[objective.id]?.status === 'active',
   );
 
-  if (!activeObjective) {
+  if (activeObjective) {
+    return getApplicableObjectiveTransitionEventType(
+      state,
+      definition,
+      activeObjective.id,
+      interactableId,
+      false,
+    );
+  }
+
+  const activeObjectiveWithTargetedTransition = definition.objectives.find(
+    (objective) =>
+      quest.objectives[objective.id]?.status === 'active' &&
+      getApplicableObjectiveTransitionEventType(
+        state,
+        definition,
+        objective.id,
+        interactableId,
+        true,
+      ) !== undefined,
+  );
+
+  if (!activeObjectiveWithTargetedTransition) {
     return undefined;
   }
 
-  return definition.transitions.find(
-    (transition) =>
-      matchesStatus(quest.status, transition.fromStatus) &&
-      transitionTouchesObjective(transition, activeObjective.id),
+  return getApplicableObjectiveTransitionEventType(
+    state,
+    definition,
+    activeObjectiveWithTargetedTransition.id,
+    interactableId,
+    true,
+  );
+}
+
+function getApplicableObjectiveTransitionEventType(
+  state: GenericQuestRuntimeState,
+  definition: GenericAuthoredQuestDefinition,
+  objectiveId: string,
+  interactableId?: string,
+  requireInteractableTarget = false,
+): string | undefined {
+  const quest = state.quests[definition.id];
+
+  if (!quest) {
+    return undefined;
+  }
+
+  const applicableTransitions = definition.transitions.filter((transition) => {
+    if (
+      !matchesStatus(quest.status, transition.fromStatus) ||
+      !transitionTouchesObjective(transition, objectiveId) ||
+      (interactableId !== undefined &&
+        !transitionTargetsInteractable(
+          quest,
+          transition,
+          interactableId,
+          requireInteractableTarget,
+        ))
+    ) {
+      return false;
+    }
+
+    const update = advanceGenericQuestRuntime(
+      state,
+      questBibleRuntimeDefinitions,
+      {
+        type: transition.eventType,
+        questId: definition.id,
+      },
+    );
+
+    return update.appliedTransitions.some(
+      (appliedTransition) => appliedTransition.transitionId === transition.id,
+    );
+  });
+  const statusChangingTransition = applicableTransitions.find(
+    (transition) => transition.toStatus !== undefined,
+  );
+  const conditionedTransition = applicableTransitions.find(
+    (transition) => (transition.conditions ?? []).length > 0,
+  );
+
+  return (
+    statusChangingTransition ??
+    conditionedTransition ??
+    applicableTransitions[0]
   )?.eventType;
+}
+
+function transitionTargetsInteractable(
+  quest: GenericQuestState,
+  transition: GenericQuestTransitionDefinition,
+  interactableId: string,
+  requireInteractableTarget: boolean,
+): boolean {
+  const flagEffect = (transition.effects ?? []).find(
+    (effect) =>
+      effect.type === 'set_quest_flag' &&
+      effect.flagId === interactableId,
+  );
+  const targetsOtherInteractable = (transition.effects ?? []).some(
+    (effect) =>
+      effect.type === 'set_quest_flag' &&
+      effect.flagId !== interactableId &&
+      isKnownInteractableId(effect.flagId),
+  );
+
+  if (flagEffect) {
+    return quest.flags[interactableId] !== true;
+  }
+
+  if (targetsOtherInteractable) {
+    return false;
+  }
+
+  if (!requireInteractableTarget) {
+    return true;
+  }
+
+  return (
+    transition.id.includes(interactableId) ||
+    transition.eventType.includes(interactableId)
+  );
+}
+
+function isKnownInteractableId(interactableId: string): boolean {
+  return firstPlayableContent.interactables.some(
+    (interactable) => interactable.id === interactableId,
+  );
+}
+
+function definitionReferencesInteractable(
+  definition: GenericAuthoredQuestDefinition,
+  interactableId: string,
+): boolean {
+  return (
+    definition.objectives.some(
+      (objective) => objective.targetId === interactableId,
+    ) ||
+    definition.transitions.some((transition) =>
+      (transition.effects ?? []).some(
+        (effect) =>
+          effect.type === 'set_quest_flag' &&
+          effect.flagId === interactableId,
+      ),
+    )
+  );
 }
 
 function transitionTouchesObjective(

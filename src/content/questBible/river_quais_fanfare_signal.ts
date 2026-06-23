@@ -394,7 +394,16 @@ export const riverQuaisFanfareSignalSlice = {
           facing: 'east',
         },
       ],
-      exits: [],
+      exits: [
+        {
+          id: 'to_stalingrad_ticket_court',
+          label: 'Stalingrad signal route',
+          position: { x: 1318, y: 548 },
+          radius: 86,
+          targetZoneId: 'stalingrad_ticket_court',
+          targetSpawnPointId: 'from_terrace_route',
+        },
+      ],
       blockers: [
         {
           id: 'seine_water_edge',
