@@ -1,0 +1,140 @@
+[
+  {
+    "label": "desktop-dense-city",
+    "zoneId": "place_republique_strike",
+    "zoneKind": "city",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "frameRate": {
+      "averageFps": 120,
+      "minimumFps": 118.8,
+      "sampledFrames": 120,
+      "windowMs": 1000
+    },
+    "loadedPacks": [
+      "ui-startup",
+      "shared-vfx-startup",
+      "shared-zone-visuals",
+      "city-zone-visuals"
+    ],
+    "errors": [],
+    "screenshot": "desktop-dense-city.png"
+  },
+  {
+    "label": "mobile-dense-city",
+    "zoneId": "place_republique_strike",
+    "zoneKind": "city",
+    "viewport": {
+      "width": 375,
+      "height": 667
+    },
+    "frameRate": {
+      "averageFps": 120,
+      "minimumFps": 119.3,
+      "sampledFrames": 120,
+      "windowMs": 1000
+    },
+    "loadedPacks": [
+      "ui-startup",
+      "shared-vfx-startup",
+      "shared-zone-visuals",
+      "city-zone-visuals"
+    ],
+    "errors": [],
+    "screenshot": "mobile-dense-city.png"
+  },
+  {
+    "label": "desktop-metro",
+    "zoneId": "stalingrad_ticket_court",
+    "zoneKind": "metro",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "frameRate": {
+      "averageFps": 120,
+      "minimumFps": 119.8,
+      "sampledFrames": 120,
+      "windowMs": 1000
+    },
+    "loadedPacks": [
+      "ui-startup",
+      "shared-vfx-startup",
+      "shared-zone-visuals",
+      "metro-zone-visuals"
+    ],
+    "errors": [],
+    "screenshot": "desktop-metro.png"
+  },
+  {
+    "label": "mobile-metro",
+    "zoneId": "stalingrad_ticket_court",
+    "zoneKind": "metro",
+    "viewport": {
+      "width": 375,
+      "height": 667
+    },
+    "frameRate": {
+      "averageFps": 120,
+      "minimumFps": 118.8,
+      "sampledFrames": 120,
+      "windowMs": 1000
+    },
+    "loadedPacks": [
+      "ui-startup",
+      "shared-vfx-startup",
+      "shared-zone-visuals",
+      "metro-zone-visuals"
+    ],
+    "errors": [],
+    "screenshot": "mobile-metro.png"
+  },
+  {
+    "label": "desktop-nature",
+    "zoneId": "bois_vincennes_night_clearing",
+    "zoneKind": "nature",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "frameRate": {
+      "averageFps": 120,
+      "minimumFps": 118.5,
+      "sampledFrames": 120,
+      "windowMs": 1000
+    },
+    "loadedPacks": [
+      "ui-startup",
+      "shared-vfx-startup",
+      "shared-zone-visuals",
+      "nature-zone-visuals"
+    ],
+    "errors": [],
+    "screenshot": "desktop-nature.png"
+  },
+  {
+    "label": "mobile-nature",
+    "zoneId": "bois_vincennes_night_clearing",
+    "zoneKind": "nature",
+    "viewport": {
+      "width": 375,
+      "height": 667
+    },
+    "frameRate": {
+      "averageFps": 120,
+      "minimumFps": 119.6,
+      "sampledFrames": 120,
+      "windowMs": 1000
+    },
+    "loadedPacks": [
+      "ui-startup",
+      "shared-vfx-startup",
+      "shared-zone-visuals",
+      "nature-zone-visuals"
+    ],
+    "errors": [],
+    "screenshot": "mobile-nature.png"
+  }
+]

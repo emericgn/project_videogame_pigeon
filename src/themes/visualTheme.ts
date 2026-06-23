@@ -4,6 +4,19 @@ export const visualZoneKinds = [
   'restaurant',
   'nature',
 ] as const;
+export const visualAssetBudgetGroups = [
+  'shared',
+  'city',
+  'metro',
+  'nature',
+  'interiors',
+  'ui',
+] as const;
+export const visualAssetLoadPhases = [
+  'startup',
+  'zone-entry',
+  'transition-prefetch',
+] as const;
 
 export interface VisualThemeManifest {
   readonly schemaVersion: '0.1.0';
@@ -13,6 +26,7 @@ export interface VisualThemeManifest {
   readonly displayName: string;
   readonly assetRoot: string;
   readonly atlases?: readonly VisualThemeAtlasManifest[];
+  readonly assetPacks?: readonly VisualThemeAssetPackManifest[];
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
@@ -41,6 +55,9 @@ export interface VisualThemeManifest {
 }
 
 export type VisualZoneKind = (typeof visualZoneKinds)[number];
+export type VisualAssetBudgetGroup =
+  (typeof visualAssetBudgetGroups)[number];
+export type VisualAssetLoadPhase = (typeof visualAssetLoadPhases)[number];
 
 export interface VisualThemeVector2 {
   readonly x: number;
@@ -71,6 +88,39 @@ export interface VisualThemeAtlasManifest {
     readonly metadataRuntimeUrl?: string;
   };
 }
+
+export interface VisualThemeAssetPackManifest {
+  readonly id: string;
+  readonly budgetGroup: VisualAssetBudgetGroup;
+  readonly loadPhase: VisualAssetLoadPhase;
+  readonly spriteIds?: readonly string[];
+  readonly atlasIds?: readonly string[];
+  readonly zoneIds?: readonly string[];
+  readonly zoneKinds?: readonly VisualZoneKind[];
+  readonly optional?: boolean;
+  readonly fallback?: {
+    readonly kind: 'placeholder' | 'skip';
+    readonly reason: string;
+  };
+}
+
+export interface VisualThemeRuntimeAtlasUrls {
+  readonly imageRuntimeUrl: string;
+  readonly metadataRuntimeUrl: string;
+}
+
+export interface VisualThemeRuntimeAssetPack {
+  readonly id: string;
+  readonly sprites?: Readonly<Record<string, string>>;
+  readonly atlases?: Readonly<Record<string, VisualThemeRuntimeAtlasUrls>>;
+}
+
+export type VisualThemeAssetPackLoader =
+  () => Promise<VisualThemeRuntimeAssetPack>;
+
+export type VisualThemeAssetPackLoaderMap = Readonly<
+  Record<string, VisualThemeAssetPackLoader>
+>;
 
 export interface PixelArtDirectionManifest {
   readonly pixelGrid: {
@@ -180,6 +230,7 @@ export interface VisualTheme {
   readonly displayName: string;
   readonly assetRoot: string;
   readonly atlases: readonly VisualThemeAtlasManifest[];
+  readonly assetPacks: readonly VisualThemeAssetPackManifest[];
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
@@ -628,6 +679,13 @@ export function validateVisualThemeManifest(
     }
   }
 
+  validateVisualThemeAssetPacks({
+    atlasIds,
+    errors,
+    manifest,
+    spriteIds,
+  });
+
   return {
     ok: errors.length === 0,
     errors,
@@ -649,6 +707,7 @@ export function loadVisualTheme(manifest: VisualThemeManifest): VisualTheme {
     displayName: manifest.displayName,
     assetRoot: manifest.assetRoot,
     atlases: manifest.atlases ?? [],
+    assetPacks: manifest.assetPacks ?? [],
     supportedContentPackIds: manifest.supportedContentPackIds,
     palette: manifest.palette,
     uiSkin: manifest.uiSkin,
@@ -715,6 +774,155 @@ export function resolveVisualWorldSpriteAnimationFrame(
     frameIndex,
     reducedMotion: false,
   };
+}
+
+function validateVisualThemeAssetPacks({
+  atlasIds,
+  errors,
+  manifest,
+  spriteIds,
+}: {
+  atlasIds: ReadonlySet<string>;
+  errors: string[];
+  manifest: VisualThemeManifest;
+  spriteIds: ReadonlySet<string>;
+}): void {
+  const packs = manifest.assetPacks ?? [];
+
+  if (packs.length === 0) {
+    return;
+  }
+
+  const packIds = new Set<string>();
+  const assignedAtlasIds = new Map<string, string>();
+  const assignedSpriteIds = new Map<string, string>();
+
+  for (const pack of packs) {
+    if (!resourceIdPattern.test(pack.id)) {
+      errors.push(`Visual asset pack id '${pack.id}' is not a valid resource id.`);
+    }
+
+    if (packIds.has(pack.id)) {
+      errors.push(`Duplicate visual asset pack id '${pack.id}'.`);
+    }
+    packIds.add(pack.id);
+
+    if (!isVisualAssetBudgetGroup(pack.budgetGroup)) {
+      errors.push(
+        `Visual asset pack '${pack.id}' has invalid budget group '${pack.budgetGroup}'.`,
+      );
+    }
+
+    if (!isVisualAssetLoadPhase(pack.loadPhase)) {
+      errors.push(
+        `Visual asset pack '${pack.id}' has invalid load phase '${pack.loadPhase}'.`,
+      );
+    }
+
+    if ((pack.spriteIds?.length ?? 0) + (pack.atlasIds?.length ?? 0) === 0) {
+      errors.push(
+        `Visual asset pack '${pack.id}' must reference at least one sprite or atlas.`,
+      );
+    }
+
+    for (const spriteId of pack.spriteIds ?? []) {
+      if (!spriteIds.has(spriteId)) {
+        errors.push(
+          `Visual asset pack '${pack.id}' references missing sprite '${spriteId}'.`,
+        );
+        continue;
+      }
+
+      const firstPackId = assignedSpriteIds.get(spriteId);
+      if (firstPackId) {
+        errors.push(
+          `Visual sprite '${spriteId}' is assigned to asset packs '${firstPackId}' and '${pack.id}'.`,
+        );
+        continue;
+      }
+
+      assignedSpriteIds.set(spriteId, pack.id);
+    }
+
+    for (const atlasId of pack.atlasIds ?? []) {
+      if (!atlasIds.has(atlasId)) {
+        errors.push(
+          `Visual asset pack '${pack.id}' references missing atlas '${atlasId}'.`,
+        );
+        continue;
+      }
+
+      const firstPackId = assignedAtlasIds.get(atlasId);
+      if (firstPackId) {
+        errors.push(
+          `Visual atlas '${atlasId}' is assigned to asset packs '${firstPackId}' and '${pack.id}'.`,
+        );
+        continue;
+      }
+
+      assignedAtlasIds.set(atlasId, pack.id);
+    }
+
+    for (const zoneId of pack.zoneIds ?? []) {
+      if (!contentIdPattern.test(zoneId)) {
+        errors.push(
+          `Visual asset pack '${pack.id}' has invalid zone id '${zoneId}'.`,
+        );
+      }
+    }
+
+    for (const zoneKind of pack.zoneKinds ?? []) {
+      if (!isVisualZoneKind(zoneKind)) {
+        errors.push(
+          `Visual asset pack '${pack.id}' has invalid zone kind '${zoneKind}'.`,
+        );
+      }
+    }
+
+    if (pack.optional !== undefined) {
+      validateBoolean(errors, `assetPacks.${pack.id}.optional`, pack.optional);
+    }
+
+    if (pack.fallback) {
+      if (pack.fallback.kind !== 'placeholder' && pack.fallback.kind !== 'skip') {
+        errors.push(
+          `Visual asset pack '${pack.id}' has invalid fallback kind '${pack.fallback.kind}'.`,
+        );
+      }
+
+      if (pack.fallback.reason.trim().length === 0) {
+        errors.push(
+          `Visual asset pack '${pack.id}' fallback reason must not be empty.`,
+        );
+      }
+    }
+  }
+
+  for (const spriteId of spriteIds) {
+    if (!assignedSpriteIds.has(spriteId)) {
+      errors.push(`Visual sprite '${spriteId}' is not assigned to an asset pack.`);
+    }
+  }
+
+  for (const atlasId of atlasIds) {
+    if (!assignedAtlasIds.has(atlasId)) {
+      errors.push(`Visual atlas '${atlasId}' is not assigned to an asset pack.`);
+    }
+  }
+}
+
+function isVisualAssetBudgetGroup(
+  value: string,
+): value is VisualAssetBudgetGroup {
+  return visualAssetBudgetGroups.includes(value as VisualAssetBudgetGroup);
+}
+
+function isVisualAssetLoadPhase(value: string): value is VisualAssetLoadPhase {
+  return visualAssetLoadPhases.includes(value as VisualAssetLoadPhase);
+}
+
+function isVisualZoneKind(value: string): value is VisualZoneKind {
+  return visualZoneKinds.includes(value as VisualZoneKind);
 }
 
 function validateHexColor(

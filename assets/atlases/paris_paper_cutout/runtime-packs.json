@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "0.1.0",
+  "kind": "visual-theme-runtime-packs",
+  "themeId": "paris_paper_cutout",
+  "packs": [
+    {
+      "id": "ui-startup",
+      "budgetGroup": "ui",
+      "loadPhase": "startup",
+      "atlasIds": ["ui-atlas"],
+      "spriteIds": [
+        "craftpix-cyberpunk-icon-01-32x32",
+        "craftpix-cyberpunk-icon-08-32x32",
+        "craftpix-cyberpunk-icon-33-32x32",
+        "craftpix-undead-loot-icon-07-32x32",
+        "craftpix-mineral-icon-01-32x32",
+        "craftpix-mineral-icon-10-32x32"
+      ],
+      "fallback": {
+        "kind": "placeholder",
+        "reason": "UI atlas missing during startup."
+      }
+    },
+    {
+      "id": "shared-vfx-startup",
+      "budgetGroup": "shared",
+      "loadPhase": "startup",
+      "spriteIds": [
+        "craftpix-tiny-hero-walk-dust-sheet",
+        "craftpix-tiny-hero-jump-dust-sheet"
+      ],
+      "optional": true,
+      "fallback": {
+        "kind": "skip",
+        "reason": "Optional movement VFX can be skipped when unavailable."
+      }
+    },
+    {
+      "id": "shared-zone-visuals",
+      "budgetGroup": "shared",
+      "loadPhase": "zone-entry",
+      "spriteIds": [
+        "craftpix-street-rat-walk-32x32-sheet",
+        "craftpix-street-cat-1-walk-48x48-sheet",
+        "craftpix-street-dog-1-walk-48x48-sheet",
+        "craftpix-green-zone-stone-6-70x44",
+        "craftpix-loot-envelope-32x32"
+      ],
+      "zoneIds": ["catacombes_service_tunnels"],
+      "zoneKinds": ["city", "metro", "restaurant", "nature"],
+      "fallback": {
+        "kind": "placeholder",
+        "reason": "Shared small zone visuals should remain visible if missing."
+      }
+    },
+    {
+      "id": "city-zone-visuals",
+      "budgetGroup": "city",
+      "loadPhase": "zone-entry",
+      "spriteIds": [
+        "craftpix-hunt-black-grouse-flight-32x32-sheet",
+        "craftpix-green-zone-bench-1-45x22",
+        "craftpix-ruins-brown-gray-2"
+      ],
+      "zoneKinds": ["city"],
+      "fallback": {
+        "kind": "placeholder",
+        "reason": "City-specific visuals should remain visible if missing."
+      }
+    },
+    {
+      "id": "metro-zone-visuals",
+      "budgetGroup": "metro",
+      "loadPhase": "zone-entry",
+      "spriteIds": [
+        "craftpix-stalingrad-station-regular-1-idle-128x128-sheet"
+      ],
+      "zoneIds": ["stalingrad_ticket_court"],
+      "zoneKinds": ["metro"],
+      "fallback": {
+        "kind": "placeholder",
+        "reason": "Metro ambience actor should remain visible if missing."
+      }
+    },
+    {
+      "id": "nature-zone-visuals",
+      "budgetGroup": "nature",
+      "loadPhase": "zone-entry",
+      "spriteIds": [
+        "bois-de-vincennes-forest-tileset-32x32",
+        "bois-de-vincennes-forest-rocks-124x124-sheet",
+        "bois-de-vincennes-forest-leaves-32x32-sheet",
+        "bois-de-vincennes-forest-tree-1",
+        "bois-de-vincennes-forest-tree-2",
+        "bois-de-vincennes-forest-tree-3",
+        "craftpix-topdown-tree-plain-2",
+        "craftpix-topdown-tree-broken-4",
+        "craftpix-green-zone-bush-17-50x25",
+        "craftpix-topdown-bush-pink-flowers-32x32",
+        "craftpix-topdown-fern-1-32x32",
+        "craftpix-forest-chanterelles-1-32x32",
+        "craftpix-cloud-white-shape-2-144x33",
+        "craftpix-hunt-hare-walk-32x32-sheet"
+      ],
+      "zoneIds": ["bois_vincennes_night_clearing"],
+      "zoneKinds": ["nature"],
+      "fallback": {
+        "kind": "placeholder",
+        "reason": "Nature visuals should remain visible if missing."
+      }
+    },
+    {
+      "id": "interiors-zone-visuals",
+      "budgetGroup": "interiors",
+      "loadPhase": "zone-entry",
+      "spriteIds": [
+        "craftpix-undead-bones-6",
+        "craftpix-crystal-yellow-3",
+        "craftpix-glassblower-light-animation-sheet",
+        "craftpix-cave-crystal-blue-green-32x32",
+        "craftpix-cave-mushroom-1-light-32x32"
+      ],
+      "zoneIds": [
+        "catacombes_service_tunnels",
+        "zone_marais_gallery_terrasse"
+      ],
+      "fallback": {
+        "kind": "placeholder",
+        "reason": "Interior quest visuals should remain visible if missing."
+      }
+    }
+  ]
+}

@@ -96,6 +96,12 @@ interface AssetManifest {
   }[];
 }
 
+interface RuntimePackMetadata {
+  readonly kind: string;
+  readonly packs: VisualThemeManifest['assetPacks'];
+  readonly themeId: string;
+}
+
 describe('visual theme manifests', () => {
   it('loads the default visual theme manifest into Phaser-friendly colors', () => {
     const theme = loadVisualTheme(defaultVisualThemeManifest);
@@ -118,6 +124,15 @@ describe('visual theme manifests', () => {
     expect(theme.atlases[0]?.source.metadataPath).toBe(
       'assets/atlases/paris_paper_cutout/ui-atlas.json',
     );
+    expect(theme.assetPacks.map((pack) => pack.id)).toEqual([
+      'ui-startup',
+      'shared-vfx-startup',
+      'shared-zone-visuals',
+      'city-zone-visuals',
+      'metro-zone-visuals',
+      'nature-zone-visuals',
+      'interiors-zone-visuals',
+    ]);
     expect(theme.sprites[0]?.source.path).toBe(
       'tilesets/bois-de-vincennes-forest-tileset-32x32.png',
     );
@@ -385,12 +400,12 @@ describe('visual theme manifests', () => {
 
     for (const assetId of expectedCraftPixBatch2RuntimeAssetIds) {
       expect(sprites.get(assetId)?.atlas).toBeUndefined();
-      expect(sprites.get(assetId)?.source.runtimeUrl).toBeDefined();
       expect(sprites.get(assetId)?.approval).toEqual({
         approvedForCommercialUse: false,
         approvedForProjectUse: true,
       });
       expect(worldSpriteAssetIds.has(assetId)).toBe(true);
+      expect(getPackForSprite(theme, assetId)).toBeDefined();
     }
 
     expect(
@@ -425,12 +440,12 @@ describe('visual theme manifests', () => {
 
     for (const assetId of expectedAmbientActorRuntimeAssetIds) {
       expect(sprites.get(assetId)?.atlas).toBeUndefined();
-      expect(sprites.get(assetId)?.source.runtimeUrl).toBeDefined();
       expect(sprites.get(assetId)?.frameSize).toBeDefined();
       expect(sprites.get(assetId)?.approval).toEqual({
         approvedForCommercialUse: false,
         approvedForProjectUse: true,
       });
+      expect(getPackForSprite(theme, assetId)).toBeDefined();
     }
 
     expect(ambientWorldSprites.map((sprite) => sprite.target.id)).toEqual(
@@ -455,6 +470,45 @@ describe('visual theme manifests', () => {
     expect(validateVisualThemeManifest(defaultVisualThemeManifest)).toEqual({
       ok: true,
       errors: [],
+    });
+  });
+
+  it('assigns every runtime sprite and atlas to one visual asset pack', () => {
+    const theme = loadVisualTheme(defaultVisualThemeManifest);
+    const metadata = readRuntimePackMetadata();
+    const assignedSpriteIds = new Map<string, string>();
+    const assignedAtlasIds = new Map<string, string>();
+
+    expect(metadata).toMatchObject({
+      kind: 'visual-theme-runtime-packs',
+      themeId: DEFAULT_VISUAL_THEME_ID,
+    });
+    expect(defaultVisualThemeManifest.assetPacks).toEqual(metadata.packs);
+
+    for (const pack of theme.assetPacks) {
+      for (const spriteId of pack.spriteIds ?? []) {
+        expect(assignedSpriteIds.has(spriteId)).toBe(false);
+        assignedSpriteIds.set(spriteId, pack.id);
+      }
+
+      for (const atlasId of pack.atlasIds ?? []) {
+        expect(assignedAtlasIds.has(atlasId)).toBe(false);
+        assignedAtlasIds.set(atlasId, pack.id);
+      }
+    }
+
+    expect([...assignedSpriteIds.keys()].sort()).toEqual(
+      theme.sprites.map((sprite) => sprite.id).sort(),
+    );
+    expect([...assignedAtlasIds.keys()].sort()).toEqual(
+      theme.atlases.map((atlas) => atlas.id).sort(),
+    );
+    expect(
+      theme.assetPacks.find((pack) => pack.id === 'nature-zone-visuals'),
+    ).toMatchObject({
+      budgetGroup: 'nature',
+      loadPhase: 'zone-entry',
+      zoneIds: ['bois_vincennes_night_clearing'],
     });
   });
 
@@ -667,8 +721,24 @@ describe('visual theme manifests', () => {
   });
 });
 
+function getPackForSprite(
+  theme: ReturnType<typeof loadVisualTheme>,
+  spriteId: string,
+) {
+  return theme.assetPacks.find((pack) => pack.spriteIds?.includes(spriteId));
+}
+
 function readAssetManifest(): AssetManifest {
   return JSON.parse(
     readFileSync('assets/licenses/asset_manifest.json', 'utf8'),
   ) as AssetManifest;
+}
+
+function readRuntimePackMetadata(): RuntimePackMetadata {
+  return JSON.parse(
+    readFileSync(
+      'assets/atlases/paris_paper_cutout/runtime-packs.json',
+      'utf8',
+    ),
+  ) as RuntimePackMetadata;
 }

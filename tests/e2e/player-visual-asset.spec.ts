@@ -260,6 +260,10 @@ interface E2eVisualAssetState {
   atlasFrameKey?: string;
   atlasImagePath?: string;
   atlasMetadataPath?: string;
+  packId?: string;
+  budgetGroup?: string;
+  loadPhase?: string;
+  fallbackReason?: string;
   loadSource?: 'atlas' | 'direct-png' | 'missing';
   loaded: boolean;
   approvedForProjectUse?: boolean;
@@ -271,8 +275,26 @@ interface E2eVisualAtlasState {
   groupId: string;
   imagePath: string;
   metadataPath: string;
+  packId?: string;
+  budgetGroup?: string;
+  loadPhase?: string;
+  fallbackReason?: string;
   loaded: boolean;
   textureKey?: string;
+}
+
+interface E2eVisualPackState {
+  packId: string;
+  budgetGroup: string;
+  loadPhase: string;
+  spriteIds: readonly string[];
+  atlasIds: readonly string[];
+  zoneIds?: readonly string[];
+  zoneKinds?: readonly string[];
+  optional: boolean;
+  loaded: boolean;
+  loading: boolean;
+  failedReason?: string;
 }
 
 interface E2eWorldVisualState {
@@ -284,7 +306,11 @@ interface E2eWorldVisualState {
   textureKey: string;
   atlasId?: string;
   atlasFrameKey?: string;
-  loadSource?: 'atlas' | 'direct-png';
+  packId?: string;
+  budgetGroup?: string;
+  loadPhase?: string;
+  fallbackReason?: string;
+  loadSource?: 'atlas' | 'direct-png' | 'missing';
   frame?: string;
   animation?: {
     frames: readonly string[];
@@ -306,6 +332,7 @@ interface E2eState {
   playerVisual?: E2ePlayerVisualState;
   visualAssets?: E2eVisualAssetState[];
   visualAtlases?: E2eVisualAtlasState[];
+  visualPacks?: E2eVisualPackState[];
   worldVisuals?: E2eWorldVisualState[];
   settings?: {
     reducedMotion: boolean;
@@ -335,13 +362,16 @@ test.describe('external-only runtime visual asset wiring', () => {
       expect(playerVisual.approvedForProjectUse).toBeUndefined();
       expect(playerVisual.approvedForCommercialUse).toBeUndefined();
       expect(playerVisual.textureKey).toBeUndefined();
-      const importedAsset = await waitForVisualAsset(
+      const importedAsset = await waitForVisualAssetRecord(
         page,
         EXPECTED_IMPORTED_ASSET_ID,
       );
       expect(importedAsset.sourcePath).toBe(EXPECTED_IMPORTED_ASSET_PATH);
-      expect(importedAsset.loaded).toBe(true);
-      expect(importedAsset.textureKey).toBe(EXPECTED_IMPORTED_ASSET_ID);
+      expect(importedAsset.loaded).toBe(false);
+      expect(importedAsset.textureKey).toBeUndefined();
+      expect(importedAsset.packId).toBe('nature-zone-visuals');
+      expect(importedAsset.budgetGroup).toBe('nature');
+      expect(importedAsset.loadPhase).toBe('zone-entry');
       expect(importedAsset.approvedForProjectUse).toBe(true);
       expect(importedAsset.approvedForCommercialUse).toBe(false);
       expect(
@@ -853,6 +883,25 @@ async function waitForVisualAsset(
   await expect
     .poll(async () => (await findVisualAsset(page, assetId))?.loaded, {
       message: `expected visual asset ${assetId} to be loaded`,
+      timeout: 5_000,
+    })
+    .toBe(true);
+
+  const visualAsset = await findVisualAsset(page, assetId);
+  if (!visualAsset) {
+    throw new Error(`Game did not publish visual asset ${assetId}.`);
+  }
+
+  return visualAsset;
+}
+
+async function waitForVisualAssetRecord(
+  page: Page,
+  assetId: string,
+): Promise<E2eVisualAssetState> {
+  await expect
+    .poll(async () => Boolean(await findVisualAsset(page, assetId)), {
+      message: `expected visual asset ${assetId} to be published`,
       timeout: 5_000,
     })
     .toBe(true);

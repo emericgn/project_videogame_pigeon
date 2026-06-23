@@ -15,6 +15,13 @@
   "groups": [
     {
       "id": "forest",
+      "runtime": {
+        "packId": "nature-zone-visuals",
+        "budgetGroup": "nature",
+        "loadPhase": "zone-entry",
+        "zoneIds": ["bois_vincennes_night_clearing"],
+        "zoneKinds": ["nature"]
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/forest-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/forest-atlas.json"
@@ -73,6 +80,12 @@
     },
     {
       "id": "catacombes",
+      "runtime": {
+        "packId": "interiors-zone-visuals",
+        "budgetGroup": "interiors",
+        "loadPhase": "zone-entry",
+        "zoneIds": ["catacombes_service_tunnels"]
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/catacombes-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/catacombes-atlas.json"
@@ -109,6 +122,12 @@
     },
     {
       "id": "metro",
+      "runtime": {
+        "packId": "metro-zone-visuals",
+        "budgetGroup": "metro",
+        "loadPhase": "zone-entry",
+        "zoneKinds": ["metro"]
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/metro-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/metro-atlas.json"
@@ -132,6 +151,11 @@
     },
     {
       "id": "ui",
+      "runtime": {
+        "packId": "ui-startup",
+        "budgetGroup": "ui",
+        "loadPhase": "startup"
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/ui-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/ui-atlas.json"
@@ -183,6 +207,11 @@
     },
     {
       "id": "vfx",
+      "runtime": {
+        "packId": "shared-vfx-startup",
+        "budgetGroup": "shared",
+        "loadPhase": "startup"
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/vfx-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/vfx-atlas.json"
@@ -212,6 +241,13 @@
     },
     {
       "id": "batch1-runtime-decor",
+      "runtime": {
+        "packId": "shared-zone-visuals",
+        "budgetGroup": "shared",
+        "loadPhase": "zone-entry",
+        "zoneIds": ["catacombes_service_tunnels"],
+        "zoneKinds": ["city", "metro", "restaurant", "nature"]
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/batch1-runtime-decor-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/batch1-runtime-decor-atlas.json"
@@ -266,6 +302,12 @@
     },
     {
       "id": "batch1-path-candidates",
+      "runtime": {
+        "packId": "held-path-candidates",
+        "budgetGroup": "shared",
+        "loadPhase": "transition-prefetch",
+        "optional": true
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/batch1-path-candidates-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/batch1-path-candidates-atlas.json"
@@ -303,6 +345,13 @@
     },
     {
       "id": "batch2-runtime-decor",
+      "runtime": {
+        "packId": "shared-zone-visuals",
+        "budgetGroup": "shared",
+        "loadPhase": "zone-entry",
+        "zoneIds": ["catacombes_service_tunnels"],
+        "zoneKinds": ["city", "metro", "restaurant", "nature"]
+      },
       "output": {
         "image": "assets/atlases/paris_paper_cutout/batch2-runtime-decor-atlas.png",
         "metadata": "assets/atlases/paris_paper_cutout/batch2-runtime-decor-atlas.json"

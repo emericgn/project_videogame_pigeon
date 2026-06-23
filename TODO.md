@@ -7,31 +7,41 @@ expanded blocked/future detail live in `docs/roadmap-history.md`.
 
 ## Active TODO
 
-- [ ] P8.8 Scalable visual performance budget model. Current status: P8.8.0
-    baseline documented; ADR/budget model work starts at P8.8.1.
+- [x] P8.8 Scalable visual performance budget model. Completed in
+    `codex/p8-8-scalable-performance-budgets-2`; lands through PR.
     Goal is to support richer zone art, denser environment detail, and future
     visual-theme packs without blindly raising startup cost.
     - [x] P8.8.0 Measure current `main` budget headroom and document the
         baseline in `docs/performance-budgets.md`.
-    - [ ] P8.8.1 Update or supersede ADR `0006` before changing enforced
+    - [x] P8.8.1 Update or supersede ADR `0006` before changing enforced
         limits. Separate first-load budgets, per-zone visual budgets, total
         runtime art/content budgets, source maps, and frame-rate targets.
-    - [ ] P8.8.2 Extend `scripts/check-performance-budgets.mjs` to report
+        ADR `0019` now owns the P8.8 model; ADR `0006` is superseded for
+        numeric budget structure.
+    - [x] P8.8.2 Extend `scripts/check-performance-budgets.mjs` to report
         first-load files, lazy-loaded chunks, per-zone/theme pack totals,
         largest atlas/page, and total runtime output. Keep dependency-free
         unless an ADR justifies tooling.
-    - [ ] P8.8.3 Add grouping metadata through existing visual theme, atlas, or
+    - [x] P8.8.3 Add grouping metadata through existing visual theme, atlas, or
         zone manifests so city, metro, nature, interiors, UI, and shared assets
         can be budgeted without hard-coded path exceptions.
-    - [ ] P8.8.4 Implement lazy loading and code splitting for richer zone
+        Uses visual asset packs in
+        `assets/atlases/paris_paper_cutout/runtime-packs.json`.
+    - [x] P8.8.4 Implement lazy loading and code splitting for richer zone
         visual packs before increasing startup payload.
-    - [ ] P8.8.5 Draft larger numeric limits for review: preserve current
+    - [x] P8.8.5 Draft larger numeric limits for review: preserve current
         initial-load target, introduce per-zone visual budget around 512 KiB
         before audio for normal rich zones, require explicit hero-scene
         exceptions, and set a higher total runtime art/content ceiling.
-    - [ ] P8.8.6 Validate with `npm run performance:budgets`, asset
+        Accepted docs budget keeps 3.5 second estimated first load, sets 512
+        KiB normal zone/theme packs and atlas pages, and sets 8 MiB total
+        runtime art/content.
+    - [x] P8.8.6 Validate with `npm run performance:budgets`, asset
         validation, desktop/mobile browser smoke screenshots, and debug FPS
         samples for dense city, metro, and nature scenes.
+        Evidence: `npm run performance:budgets`, `npm run assets:validate`,
+        `npm run assets:atlas:check`, e2e smoke, and
+        `docs/review/p8-8-performance-validation/`.
 
 ## Future Queue
 

@@ -23,12 +23,17 @@ Visual asset smoke fields:
   sprite is active
 - `visualAssets[]`: `assetId`, `sourcePath`, `loaded`, `textureKey`,
   `approvedForProjectUse`, `approvedForCommercialUse`, optional `loadSource`,
-  `atlasId`, `atlasFrameKey`, `atlasImagePath`, `atlasMetadataPath`
+  `atlasId`, `atlasFrameKey`, `atlasImagePath`, `atlasMetadataPath`,
+  `packId`, `budgetGroup`, `loadPhase`, `fallbackReason`
 - `visualAtlases[]`: `atlasId`, `groupId`, `imagePath`, `metadataPath`,
-  `loaded`, `textureKey`
+  `loaded`, `textureKey`, optional `packId`, `budgetGroup`, `loadPhase`,
+  `fallbackReason`
+- `visualPacks[]`: `packId`, `budgetGroup`, `loadPhase`, `spriteIds`,
+  `atlasIds`, optional `zoneIds`, `zoneKinds`, `failedReason`, and
+  `loaded`/`loading` flags
 - `worldVisuals[]`: created decorative overlays for current zone/interactables,
-  optional atlas fields; gameplay collision/progression still comes from
-  content data
+  optional atlas and pack fields; gameplay collision/progression still comes
+  from content data
 
 P4 smoke loads the first playable scene, starts Crumb Courier by keyboard,
 verifies local save progress, reloads from that save, and completes the quest.
