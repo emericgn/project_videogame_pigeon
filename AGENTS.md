@@ -94,6 +94,13 @@ Do not delete old ADRs. If a decision changes, supersede it with a new ADR.
 - Write custom code when no suitable package exists, when dependency risk is too
   high, or when the project needs a small domain-specific layer around a library.
 
+## Coding Style
+
+- Use 4 spaces for indentation in new and edited source code, scripts, config,
+  and structured documentation where indentation is needed.
+- Keep style-only edits scoped. Do not reformat unrelated existing files solely
+  to convert indentation.
+
 ## Modular Game Boundaries
 
 - Engine/runtime code owns rendering, input, camera, physics/collision, scene

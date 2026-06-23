@@ -26,6 +26,13 @@ revert edits made by other contributors.
 - ADR `0001` should choose the browser game engine and architecture before
   stack, tooling, or runtime implementation work proceeds.
 
+## Coding Style
+
+- Use 4 spaces for indentation in new and edited source code, scripts, config,
+  and structured documentation where indentation is needed.
+- Keep style-only changes scoped. Do not reformat unrelated existing files
+  solely to convert indentation.
+
 ## Validation
 
 Run project tooling once it exists: format, lint, typecheck, tests, build, and

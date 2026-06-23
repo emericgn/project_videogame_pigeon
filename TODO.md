@@ -15,6 +15,8 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
   and contribution workflow.
 - [x] P0.6 Define data contracts for content packs, visual themes, audio themes,
   player customization, equipment, and save files.
+- [x] P0.7 Document coding style guidelines with 4-space indentation for new
+    and edited files.
 
 ## P1 Core Prototype
 
