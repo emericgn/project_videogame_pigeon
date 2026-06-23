@@ -132,89 +132,37 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## P6 Pixel-Art Asset Workflow
 
-- [x] P6.1 Accept ADR `0009` for the pixel-art asset workflow: define the raw
-  source, processed asset, atlas, license manifest, and attribution boundaries
-  that future art work must follow.
-- [x] P6.2 Create the asset folder skeleton and license records:
-  `assets/source/`, typed `assets/processed/` folders, `assets/atlases/`,
-  `assets/licenses/asset_manifest.json`, and `assets/licenses/ATTRIBUTION.md`.
-- [x] P6.3 Document the project art direction in `docs/ART_DIRECTION.md`,
-  covering 2.5D pixel-art staging, zone palettes, layering, animation, UI,
-  readability, performance, and forbidden visual directions.
-- [x] P6.4 Document the active legal, style, and naming rules in
-  `docs/PIXEL_ART_RULES.md` so agents can review asset provenance, commercial
-  use, pixel-grid consistency, manifests, attribution, and stable IDs.
-- [x] P6.5 Document the operational asset pipeline in
-  `docs/ASSET_PIPELINE.md`: source priority, repository layout, import,
-  generation, processing, sprite-sheet, atlas, validation, runtime import, and
-  placeholder replacement workflows.
-- [x] P6.6 Add the vertical-slice art backlog in `docs/ASSET_TODO.md`, with
-  priorities, current statuses, target sizes, and notes for player, enemy,
-  VFX, puzzle, environment, and UI assets.
-- [x] P6.7 Add initial Node-based asset maintenance helpers under
-  `scripts/assets/` for validating processed assets and generating manifest
-  placeholder entries without adding new dependency risk.
-- [x] P6.8 Add the atlas build placeholder script in
-  `scripts/assets/build_asset_atlas.js`: detect Phaser/Vite, prepare
-  `assets/atlases/`, explain the planned atlas workflow, and create a TODO
-  artifact without mutating processed assets.
-- [x] P6.9 Update `TODO.md` and `AGENTS.md` so the roadmap and agent workflow
-  expose the P6 asset workflow, always rules, source priority, and avoid list.
-- [x] P6.10 Scan existing asset usage and document integration notes: confirm
-  current gameplay uses procedural Phaser drawing, list generated/processed
-  files, and identify that no raster asset is currently approved or wired.
-- [x] P6.11 Create a small generated-original starter draft set for player,
-  slime, VFX, UI icons, and puzzle objects; store raw source sheets under
-  `assets/source/generated` and exact-size processed PNGs under typed
-  `assets/processed` folders.
-- [x] P6.12 Populate `assets/licenses/asset_manifest.json` for every processed
-  draft asset without overwriting metadata or marking unclear/unreviewed assets
-  as commercially approved.
-- [x] P6.13 Polish the existing draft player pigeon runtime art: refine the
-  idle, run, and attack silhouettes; improve outline, contrast, accessory
-  reads, and mobile readability; store the generated source; and approve only
-  the generated-original player assets that are safe to wire.
-- [x] P6.14 Create first-pass quest-bible environment coverage sheets for the
-  full quest list: include Paris street, park/free-party, Catacombes,
-  cafe/gallery, Seine quay, metro/Stalingrad, RATP checkpoint, and Republique
-  strike tiles/background reads while keeping the drafts unwired.
-- [x] P6.15 Create first-pass quest-bible NPC and social-obstacle coverage for
-  the same settings, including party crowd, municipal worker, fashionista,
-  fanfare musician, server, Stalingrad regular, RATP controller, and strike
-  steward silhouettes as draft-only processed assets.
-- [x] P6.16 Create first-pass quest-bible puzzle and quest-object coverage for
-  the same settings, including bass map, permit fragment, red ribbon, fanfare
-  score, table-number marker, route scrap, decoy ticket, and route-tag props.
-- [x] P6.17 Create first-pass quest-bible VFX and animation-feedback coverage
-  for the same settings, including bass pulse, echo hint, pickup sparkle,
-  route cue, ticket stamp, crowd-opening cue, lawful crumb cue, and signal
-  burst concepts.
-- [x] P6.18 Create first-pass quest-bible UI and quest-marker coverage for the
-  same settings, including compact map tags, objective markers, state badges,
-  route indicators, and mobile HUD icon concepts as draft-only processed
-  assets.
-- [x] P6.19 Review provenance, manifest entries, attribution needs, hashes,
-  mobile readability, and approval boundaries for this pass; mark only the
-  generated-original player runtime assets as commercially approved and leave
-  all unreviewed family coverage sheets in draft status.
-- [x] P6.20 Wire only approved processed player assets into visual-theme
-  manifests and runtime loading paths without loading from `assets/source/` or
-  relying on unclear-license placeholders.
-- [x] P6.21 Add a small browser smoke check that verifies approved visual-theme
-  player asset loading at desktop and mobile-like viewports without treating
-  draft family sheets as complete.
-- [x] P6.22 Finish remaining required player pose coverage: interact, peck,
-  carry, success, hurt/fail, and death/faint sheets with consistent 48 x 64
-  pivots, source files, manifest entries, and owner approval gates. Optional
-  dash/roll remains reserved for a future movement/combat decision.
-- [x] P6.23 Expand the first-pass quest-bible coverage sheets into separated
-  draft per-setting asset packs: tiles, props, backgrounds, foregrounds,
-  blockers, NPC/social obstacles, quest objects, VFX, UI icons, atlas-group
-  plans, and performance budgets for each quest-bible setting.
-- [ ] P6.24 Run owner art review on the next finalized asset batch, then update
-  `approved_for_commercial_use`, attribution if needed, visual-theme manifests,
-  atlas TODOs, browser smoke coverage, and replacement notes only for approved
-  processed assets.
+Keep this section owner-readable. Detailed history for the generated P6.22 and
+P6.23 draft packs lives in `docs/P6_ASSET_PACKS.md`; those generated assets are
+now fallback material behind artist-curated external packs.
+
+- [x] P6.1 Keep asset safety rules and folders in place. This means
+  `assets/source`, `assets/processed`, `assets/atlases`,
+  `assets/licenses/asset_manifest.json`, `assets/licenses/ATTRIBUTION.md`,
+  `docs/ART_DIRECTION.md`, `docs/PIXEL_ART_RULES.md`,
+  `docs/ASSET_PIPELINE.md`, and `docs/ASSET_TODO.md` exist and remain the
+  source of truth.
+- [x] P6.2 Use existing curated artist packs first. Imported the first approved
+  batch from the attached archives into `assets/source/external` and
+  `assets/processed`, with environment, cave, forest, trap, UI, VFX, creature,
+  and item candidates documented in `docs/EXTERNAL_ASSET_IMPORTS.md`.
+- [x] P6.3 Track project-use approval separately from commercial approval. ADR
+  `0012` adds `approved_for_project_use`, `project_use_scope`, and
+  `owner_approval_reference`; this non-commercial project can use
+  project-approved assets, while commercial release checks still require
+  `approved_for_commercial_use`.
+- [x] P6.4 Keep generated assets only as fallback. Existing generated player,
+  quest, environment, UI, VFX, and puzzle drafts remain in the manifest, but
+  unapproved generated packs stay unwired unless they are explicitly reviewed.
+- [ ] P6.5 Owner art review. Pick the best imported assets for the first
+  playable zones, reject mismatched ones, and record any replacement notes in
+  `docs/ASSET_TODO.md` and the manifest.
+- [ ] P6.6 Build atlas groups for reviewed assets. Group only
+  `approved_for_project_use` PNGs by player, forest, catacombes, metro, UI, and
+  VFX so browser/mobile loading stays small.
+- [ ] P6.7 Wire selected assets into gameplay. Only after P6.5 and P6.6, update
+  visual-theme manifests/runtime loading, then add browser smoke coverage for
+  the imported art.
 
 ## P7 Player Behavior Testing
 

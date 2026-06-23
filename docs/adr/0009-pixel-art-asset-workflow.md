@@ -2,6 +2,7 @@
 
 Status: Accepted
 Date: 2026-06-22
+Amended by: ADR 0012 for non-commercial project-use approval gates.
 
 ## Context
 
@@ -32,9 +33,10 @@ and `assets/processed/vfx`. Atlas outputs live under `assets/atlases`.
 Every processed asset must have a manifest entry in
 `assets/licenses/asset_manifest.json`. Attribution-required or useful
 traceability entries must be documented in
-`assets/licenses/ATTRIBUTION.md`. Gameplay code may only depend on assets with
-`approved_for_commercial_use: true`; placeholders and unclear-license assets
-must remain blocked from gameplay.
+`assets/licenses/ATTRIBUTION.md`. Runtime approval gates are defined by ADR
+0012: this non-commercial project uses `approved_for_project_use`, while future
+commercial release checks use `approved_for_commercial_use`. Placeholders and
+unclear-license assets must remain blocked from gameplay.
 
 Asset creation follows this priority: existing approved project assets first,
 verified external assets second, generated-original assets third, and
@@ -63,8 +65,9 @@ Node.js modules so they can run without adding dependency risk.
   filtering, no mipmaps for pixel sprites, small animation sheets, and atlas
   planning for browser/mobile performance.
 - The manifest approval gate creates extra metadata work, but prevents
-  accidental use of ripped, fan-made, non-commercial, no-derivatives,
-  share-alike, GPL, or unclear-license art.
+  accidental use of ripped, fan-made, no-derivatives, share-alike, GPL, or
+  unclear-license art. ADR 0012 permits owner-approved non-commercial assets
+  for this project only.
 - Starter generated art remains draft material until reviewed; it is not a
   substitute for final art direction review, mobile readability checks, or
   gameplay integration tests.

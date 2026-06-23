@@ -10,6 +10,9 @@ generated images, and reference material.
 - Public domain or permissively licensed assets with attribution requirements
   tracked.
 - Purchased or commissioned assets whose license allows game use.
+- Owner-approved assets for this non-commercial project, tracked with
+  `approved_for_project_use: true` and not marked commercial unless commercial
+  rights are separately verified.
 - AI-generated assets reviewed for style fit, provenance notes, and obvious
   third-party copying risks.
 
@@ -19,7 +22,8 @@ generated images, and reference material.
 - Protected characters, logos, trademarks, layouts, or recognizable UI copied
   from reference games.
 - Assets with unclear license terms or missing source notes.
-- Audio samples, fonts, or images that cannot be redistributed with the game.
+- Audio samples, fonts, or images that cannot be used in the target project
+  scope.
 
 ## Attribution And Metadata
 
@@ -28,6 +32,7 @@ notes such as `asset-manifest.json` or `ATTRIBUTION.md`. Track:
 
 - asset name and file path;
 - creator or source URL;
+- project-use and commercial-use approval status;
 - license and required attribution;
 - modification notes;
 - generated-asset prompt or tool, when applicable.

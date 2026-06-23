@@ -14,22 +14,29 @@ tilesets, backgrounds, UI, VFX, atlases, and references.
 - Never use search-engine images unless the original license page is verified.
 - Never use fan art.
 - Never use assets with unclear licenses.
-- Avoid non-commercial, no-derivatives, GPL, and share-alike art unless
-  explicitly approved by the project owner.
+- Avoid no-derivatives, GPL, and share-alike art unless explicitly approved by
+  the project owner. Non-commercial art is allowed only for this
+  non-commercial project when artist/project-owner approval is recorded and the
+  asset is blocked from commercial release.
 - Every external asset must be recorded in
   `assets/licenses/asset_manifest.json`.
 - Every attribution-required asset must be listed in
   `assets/licenses/ATTRIBUTION.md`.
-- Assets may not be imported into gameplay unless
+- Assets may not be imported into this project's gameplay unless
+  `approved_for_project_use` is `true`.
+- Assets may not be imported into a future commercial release unless
   `approved_for_commercial_use` is `true`.
 - For generated-original assets, set `source_type` to `generated` and
   `license` to `project-owned-generated-original` unless the project owner says
   otherwise.
-- For external assets, `source_url`, `author`, `license`, and commercial-use
-  approval fields must be completed before gameplay use.
-- For placeholder art, `approved_for_commercial_use` must be `false`.
-- No gameplay code may depend on an asset that is not approved for commercial
-  use.
+- For external assets, `source_url` or `owner_approval_reference`, `author`
+  when known, `license`, `approved_for_project_use`,
+  `approved_for_commercial_use`, and `project_use_scope` must be completed
+  before gameplay use.
+- For placeholder art, `approved_for_project_use` and
+  `approved_for_commercial_use` must both be `false`.
+- No gameplay code may depend on an asset that is not approved for the target
+  scope.
 
 ## Style Rules
 

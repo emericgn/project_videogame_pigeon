@@ -40,14 +40,35 @@ const SOURCE_TYPES = new Set([
 ]);
 
 function main() {
-  const report = validateAssets();
+  const options = parseArgs(process.argv.slice(2));
+  const report = validateAssets(options);
   printReport(report);
   if (report.errors.length > 0) {
     process.exitCode = 1;
   }
 }
 
-function validateAssets() {
+function parseArgs(args) {
+  const options = { scope: 'project' };
+
+  for (const arg of args) {
+    if (arg === '--scope=project') {
+      options.scope = 'project';
+      continue;
+    }
+
+    if (arg === '--scope=commercial') {
+      options.scope = 'commercial';
+      continue;
+    }
+
+    throw new Error(`Unknown argument: ${arg}`);
+  }
+
+  return options;
+}
+
+function validateAssets({ scope = 'project' } = {}) {
   const errors = [];
   const warnings = [];
   const processedFiles = existsSync(PROCESSED_DIR)
@@ -77,7 +98,7 @@ function validateAssets() {
     validateReadableFile(file, errors);
     validatePng(file, warnings);
     validateDimensions(file, warnings);
-    validateApproval(entry, gameplayReferences, errors, warnings);
+    validateApproval(entry, gameplayReferences, errors, warnings, scope);
     validateSourceFile(entry, errors);
   }
 
@@ -91,6 +112,7 @@ function validateAssets() {
     errors,
     entries: entries.length,
     processedFiles: processedFiles.length,
+    scope,
     warnings,
   };
 }
@@ -143,18 +165,47 @@ function validateManifestEntry(entry, entriesByFile, errors, warnings) {
     warnings.push(`manifest entry has unknown source_type: ${file}`);
   }
 
+  if (typeof entry.approved_for_project_use !== 'boolean') {
+    errors.push(`manifest entry missing boolean approved_for_project_use: ${file}`);
+  }
+
+  if (typeof entry.approved_for_commercial_use !== 'boolean') {
+    errors.push(`manifest entry missing boolean approved_for_commercial_use: ${file}`);
+  }
+
+  if (
+    entry.approved_for_commercial_use === true &&
+    entry.approved_for_project_use !== true
+  ) {
+    errors.push(`commercial asset must also be approved for project use: ${file}`);
+  }
+
   if (entry.source_type === 'external') {
-    if (!entry.source_url || !entry.author || !entry.license) {
+    if (!entry.author || !entry.license) {
       errors.push(`external asset without license metadata: ${file}`);
     }
 
-    if (entry.approved_for_commercial_use !== true) {
-      errors.push(`external asset without approval: ${file}`);
+    if (!entry.source_url && !entry.owner_approval_reference) {
+      errors.push(`external asset without source URL or owner approval reference: ${file}`);
+    }
+
+    if (!isApprovedForRuntime(entry)) {
+      errors.push(`external asset without runtime approval: ${file}`);
+    }
+
+    if (
+      entry.approved_for_project_use === true &&
+      !['commercial', 'non-commercial'].includes(entry.project_use_scope)
+    ) {
+      errors.push(`project-approved asset has invalid project_use_scope: ${file}`);
     }
   }
 
-  if (entry.source_type === 'placeholder' && entry.approved_for_commercial_use) {
-    errors.push(`placeholder asset cannot be commercially approved: ${file}`);
+  if (
+    entry.source_type === 'placeholder' &&
+    (entry.approved_for_commercial_use || entry.approved_for_project_use)
+  ) {
+    errors.push(`placeholder asset cannot be approved for runtime use: ${file}`);
   }
 
   if (typeof entry.notes !== 'string' || entry.notes.trim().length === 0) {
@@ -238,15 +289,32 @@ function isSheetDimension(actual, expected) {
   return actual >= expected && actual % expected === 0;
 }
 
-function validateApproval(entry, gameplayReferences, errors, warnings) {
-  if (gameplayReferences.has(entry.file) && entry.approved_for_commercial_use !== true) {
-    errors.push(`gameplay asset not approved for commercial use: ${entry.file}`);
+function validateApproval(entry, gameplayReferences, errors, warnings, scope) {
+  if (gameplayReferences.has(entry.file) && !isApprovedForRuntime(entry, scope)) {
+    errors.push(`gameplay asset not approved for runtime use: ${entry.file}`);
     return;
   }
 
-  if (entry.approved_for_commercial_use !== true) {
+  if (!isApprovedForRuntime(entry, scope)) {
     warnings.push(`possible placeholder asset or draft: ${entry.file}`);
+    return;
   }
+
+  if (
+    scope === 'project' &&
+    entry.approved_for_project_use === true &&
+    entry.approved_for_commercial_use !== true
+  ) {
+    warnings.push(`project-use only; not approved for commercial release: ${entry.file}`);
+  }
+}
+
+function isApprovedForRuntime(entry, scope = 'project') {
+  if (scope === 'commercial') {
+    return entry.approved_for_commercial_use === true;
+  }
+
+  return entry.approved_for_project_use === true;
 }
 
 function validateSourceFile(entry, errors) {
@@ -327,6 +395,7 @@ function normalizePath(path) {
 
 function printReport(report) {
   console.log('Asset validation report');
+  console.log(`Scope: ${report.scope}`);
   console.log(`Processed files scanned: ${report.processedFiles}`);
   console.log(`Manifest entries: ${report.entries}`);
   console.log('');

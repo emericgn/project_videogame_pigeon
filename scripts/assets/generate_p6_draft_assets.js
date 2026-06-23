@@ -1029,11 +1029,14 @@ function updateManifest(assets) {
       : '';
     const entry = {
       approved_for_commercial_use: false,
+      approved_for_project_use: false,
       author: asset.author ?? AUTHOR,
       category: asset.category,
       file: asset.file,
       id: asset.id,
       license: 'project-owned-generated-original',
+      license_verified_from:
+        'Generated source metadata recorded under assets/source/generated.',
       modified: asset.modified,
       modifications: asset.modifications,
       notes: `${asset.note} ${frameNote}${
@@ -1042,6 +1045,8 @@ function updateManifest(assets) {
           : ''
       } Generated-original draft only; not wired into gameplay and not commercially approved until owner review. Atlas group: ${asset.atlasGroup}. sha256:${sha256(asset.file)}`,
       requires_attribution: false,
+      owner_approval_reference: '',
+      project_use_scope: '',
       source_file: asset.sourceFile,
       source_type: 'generated',
       source_url: '',

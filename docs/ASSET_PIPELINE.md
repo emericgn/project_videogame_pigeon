@@ -23,14 +23,17 @@ Create or import assets in this order.
 
 1. Existing approved project assets first.
    Reuse assets already listed in `assets/licenses/asset_manifest.json` when
-   they match the art brief, have `approved_for_commercial_use: true`, and are
+   they match the art brief, have `approved_for_project_use: true`, and are
    already processed for the intended runtime use. Prefer adding a new manifest
    reference or atlas entry over duplicating a similar file.
 2. Approved external assets second.
    Use external art only after checking the primary source, creator, license,
-   commercial-use rights, redistribution rights, modification rights, and
-   attribution requirements. Search result previews, fan mirrors, scraped
-   sprite sheets, and unclear marketplace listings are not enough.
+   project-use rights, commercial-release rights when relevant,
+   redistribution restrictions, modification rights, and attribution
+   requirements. Owner-approved non-commercial packs may be used for this
+   project only when the approval is recorded in the manifest. Search result
+   previews, fan mirrors, scraped sprite sheets, and unclear marketplace
+   listings are not enough.
 3. Generated-original assets third.
    Generate original art only when existing and external approved assets do not
    cover the need. Prompts must describe this game's own subject, mood, and
@@ -116,7 +119,14 @@ Required fields for each asset entry:
 - `author`: person, organization, project owner, or generation tool.
 - `license`: exact license or project-owned status.
 - `requires_attribution`: boolean.
+- `approved_for_project_use`: boolean. This gates this non-commercial project.
+- `project_use_scope`: `commercial`, `non-commercial`, or empty when not
+  approved for project use.
 - `approved_for_commercial_use`: boolean.
+- `owner_approval_reference`: short note when project approval comes from the
+  project owner rather than a public source page.
+- `license_verified_from`: embedded license file, source URL, receipt, or other
+  review evidence.
 - `modified`: boolean.
 - `modifications`: concise description of cropping, palette edits, resizing,
   cleanup, animation slicing, alpha cleanup, or atlas packing.
@@ -136,7 +146,11 @@ Example entry:
   "author": "OpenAI image generation draft refined by Codex deterministic PNG export",
   "license": "project-owned-generated-original",
   "requires_attribution": false,
+  "approved_for_project_use": false,
+  "project_use_scope": "",
   "approved_for_commercial_use": false,
+  "owner_approval_reference": "",
+  "license_verified_from": "Generated source metadata recorded in assets/source/generated.",
   "modified": true,
   "modifications": "Raw generated source sheet was used as visual direction; processed transparent PNG was redrawn/exported into exact runtime dimensions.",
   "notes": "Draft starter art only; not wired into gameplay and not commercially approved until owner review."
@@ -155,14 +169,18 @@ Use this checklist before adding external source files:
 1. Confirm the asset need and target category.
 2. Search existing approved project assets first.
 3. Inspect the external asset at its primary source, not a preview or mirror.
-4. Reject assets with unclear terms, non-commercial terms, no-derivatives terms,
-   share-alike obligations, GPL-style obligations, fan-art uncertainty, ripped
-   sprites, protected logos, recognizable characters, or trademarked layouts.
+4. Reject assets with unclear terms, no-derivatives terms, share-alike
+   obligations, GPL-style obligations, fan-art uncertainty, ripped sprites,
+   protected logos, recognizable characters, or trademarked layouts. Accept
+   non-commercial terms only when the project owner has explicitly approved
+   this non-commercial scope and the manifest marks the asset as not approved
+   for commercial release.
 5. Save the untouched original under `assets/source/external/<source-id>/`.
 6. Save license text, purchase receipts, source URLs, and author notes beside
    the raw source or in the manifest.
-7. Create or update the manifest entry with the license, attribution, and
-   approval status.
+7. Create or update the manifest entry with the license, attribution, project
+   approval, commercial approval, source evidence, and owner approval reference
+   when needed.
 8. Process a separate copy into `assets/processed/`.
 9. Update `ATTRIBUTION.md` when attribution is required or useful for review.
 
@@ -257,7 +275,7 @@ not pack everything into one oversized texture.
 
 Atlas rules:
 
-- Build atlases only from approved processed assets.
+- Build atlases only from project-approved processed assets.
 - Store atlas image and metadata under `assets/atlases/<theme-id>/`.
 - Keep atlas page dimensions mobile-safe. Prefer pages at or below
   `2048x2048` unless a browser smoke test proves larger pages are safe.
@@ -281,7 +299,9 @@ An asset is ready for gameplay wiring only when all of these are true:
 - It has a manifest entry.
 - Its `file` points to a processed path or an atlas manifest entry points to
   an atlas path.
-- `approved_for_commercial_use` is `true`.
+- `approved_for_project_use` is `true` for this non-commercial project.
+- `approved_for_commercial_use` is `true` only when the target is a future
+  commercial release.
 - Attribution requirements are recorded in both the manifest and
   `ATTRIBUTION.md`.
 - Generated-original notes are present when `source_type` is `generated`.
@@ -334,8 +354,9 @@ license approval, and attribution records.
 Every placeholder must have a replacement plan before it is committed:
 
 - Manifest `source_type` is `placeholder`.
-- Manifest `approved_for_commercial_use` is `false` unless a future accepted
-  project decision explicitly allows reviewed placeholder gameplay usage.
+- Manifest `approved_for_project_use` and `approved_for_commercial_use` are
+  both `false` unless a future accepted project decision explicitly allows
+  reviewed placeholder gameplay usage.
 - Manifest `replacement.required` is `true`.
 - The record names the intended final asset ID, owning feature, and reason the
   placeholder exists.
@@ -359,7 +380,8 @@ Replacement workflow:
 Before a PR wires an art asset into gameplay or a visual theme, confirm:
 
 - Existing approved project assets were checked first.
-- External assets were verified from primary sources.
+- External assets were verified from primary sources or recorded with a
+  project-owner non-commercial approval reference.
 - Generated assets include prompt/tool/model/date metadata.
 - Raw files live only under `assets/source/`.
 - Runtime files live under `assets/processed/` or `assets/atlases/`.

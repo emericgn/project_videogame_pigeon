@@ -155,8 +155,8 @@ When working on art assets, always:
 2. Read `docs/PIXEL_ART_RULES.md`.
 3. Read `docs/ASSET_PIPELINE.md`.
 4. Prefer existing approved project assets.
-5. Use external assets only if license and commercial-use permission are
-   verified.
+5. Use external assets only if license/project-use permission is verified, or
+   the project owner has recorded artist approval for this non-commercial game.
 6. Generate original assets only when needed.
 7. Never use ripped, copyrighted, trademarked, fan-art, or unclear-license
    assets.
@@ -167,8 +167,8 @@ When working on art assets, always:
 11. Record every asset in `assets/licenses/asset_manifest.json`.
 12. Update `assets/licenses/ATTRIBUTION.md` when attribution is required.
 13. Validate assets before wiring them into gameplay.
-14. Do not use any asset in gameplay unless `approved_for_commercial_use` is
-    `true`.
+14. Do not use any asset in gameplay unless `approved_for_project_use` is
+    `true`; commercial releases also require `approved_for_commercial_use`.
 15. Keep assets readable on mobile screens.
 16. Preserve pixel-art quality with nearest-neighbor scaling.
 17. Keep combat sprites and puzzle objects visually clear.
@@ -176,15 +176,16 @@ When working on art assets, always:
 Preferred asset priority list:
 
 1. Existing approved project assets
-2. CC0 or public-domain assets
-3. Paid commercial-use assets
-4. CC-BY assets with proper attribution
-5. Generated original assets
-6. Placeholder programmer art
+2. Curated owner-approved external assets
+3. CC0 or public-domain assets
+4. Paid commercial-use assets
+5. CC-BY assets with proper attribution
+6. Generated original assets
+7. Placeholder programmer art
 
 Avoid list:
 
-- non-commercial licenses
+- non-commercial licenses without recorded owner approval
 - no-derivatives licenses
 - share-alike art
 - GPL art
