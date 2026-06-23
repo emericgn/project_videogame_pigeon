@@ -4,23 +4,6 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## Active TODO
 
-- [ ] Agent communication skill merge follow-up. Current status: personal
-    `$caveman` skill installed at `~/.codex/skills/caveman`; branch
-    `codex/add-caveman-skill` pushed; PR #81
-    `https://github.com/JeanMichelChien/project_videogame_pigeon/pull/81`
-    opened with CI `Verify` passing. Remaining work: refresh/fix the
-    repo-local `JeanMichelChien` `gh` token, rerun
-    `GH_CONFIG_DIR="$(git rev-parse --path-format=absolute --git-dir)/gh-auth" gh auth status`,
-    merge PR #81, then switch to `main`, fetch `origin/main`, and fast-forward
-    local `main`. Validation already run: `npm run lint`, `npm run typecheck`,
-    Ruby YAML parse for `~/.codex/skills/caveman/SKILL.md` and
-    `agents/openai.yaml`; GitHub CI `Verify` passed. Blocker: immediately
-    before merge on 2026-06-23, repo-local `gh auth status` reported the
-    `JeanMichelChien` keyring token invalid. Next step: run
-    `GH_CONFIG_DIR="$(git rev-parse --path-format=absolute --git-dir)/gh-auth" gh auth refresh -h github.com`
-    or reauthenticate the repo-local profile, verify it is still
-    `JeanMichelChien`, then merge PR #81.
-
 - [ ] P8.8 Scalable visual performance budget model. Current status: P8.8.0
     baseline documented; ADR/budget model work starts at P8.8.1.
     Goal is to support richer zone art, denser environment detail, and future
