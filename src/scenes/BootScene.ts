@@ -244,8 +244,10 @@ const POSITION_SAVE_INTERVAL_MS = 500;
 const SETTINGS_VOLUME_STEP = 0.1;
 const FRAME_RATE_SAMPLE_SIZE = 120;
 const MISSING_VISUAL_TEXTURE_ID = 'missing-visual-placeholder';
-const PLAYER_IDLE_SPRITE_ID = 'player-idle-32x48';
-const PLAYER_RUN_SPRITE_ID = 'player-run-32x48-sheet';
+const PLAYER_IDLE_SPRITE_ID = 'player-polished-pigeon-idle-256x256';
+const PLAYER_RUN_SPRITE_ID = 'player-polished-pigeon-run-256x256-sheet';
+const PLAYER_RUN_FRAME_COUNT = 5;
+const PLAYER_SPRITE_SCALE = 0.38;
 const PLAYER_PART_BASE_Y = {
   beak: -14,
   beret: -31,
@@ -408,6 +410,7 @@ export class BootScene extends Phaser.Scene {
     this.renderZone(this.currentZone);
     this.applyPixelTextureFiltering();
     this.createPlayer(playerStart);
+    void this.loadVisualThemePacks(['player-motion-deferred']);
     this.createCameraTarget(playerStart);
     this.createHud();
     this.applySettings();
@@ -1905,7 +1908,7 @@ export class BootScene extends Phaser.Scene {
       ? this.add
           .sprite(0, -6, PLAYER_IDLE_SPRITE_ID)
           .setOrigin(0.5, 0.76)
-          .setScale(2)
+          .setScale(PLAYER_SPRITE_SCALE)
       : undefined;
     this.playerTail = this.add
       .triangle(-30, 4, 0, 0, 20, 10, 0, 20, player.wingColor)
@@ -4855,7 +4858,7 @@ export class BootScene extends Phaser.Scene {
     if (shouldUseRunSheet) {
       this.playerSprite.setTexture(
         PLAYER_RUN_SPRITE_ID,
-        Math.floor(this.time.now / 110) % 6,
+        Math.floor(this.time.now / 110) % PLAYER_RUN_FRAME_COUNT,
       );
     } else {
       this.playerSprite.setTexture(PLAYER_IDLE_SPRITE_ID);

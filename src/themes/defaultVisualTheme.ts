@@ -22,6 +22,14 @@ const uiAtlasId = 'ui-atlas';
 export const defaultVisualThemeAssetPackLoaders = {
   'ui-startup': () =>
     import('./parisPaperCutoutPacks/uiStartup').then((module) => module.default),
+  'player-startup': () =>
+    import('./parisPaperCutoutPacks/playerStartup').then(
+      (module) => module.default,
+    ),
+  'player-motion-deferred': () =>
+    import('./parisPaperCutoutPacks/playerMotionDeferred').then(
+      (module) => module.default,
+    ),
   'shared-vfx-startup': () =>
     import('./parisPaperCutoutPacks/sharedVfxStartup').then(
       (module) => module.default,
@@ -90,6 +98,27 @@ export const defaultVisualThemeManifest = {
         kind: 'placeholder',
         reason: 'UI atlas missing during startup.',
       },
+    },
+    {
+      id: 'player-startup',
+      budgetGroup: 'shared',
+      loadPhase: 'startup',
+      spriteIds: ['player-polished-pigeon-idle-256x256'],
+      fallback: {
+        kind: 'placeholder',
+        reason: 'Procedural player fallback remains available if player art is missing.',
+      },
+    },
+    {
+      id: 'player-motion-deferred',
+      budgetGroup: 'shared',
+      loadPhase: 'transition-prefetch',
+      spriteIds: ['player-polished-pigeon-run-256x256-sheet'],
+      fallback: {
+        kind: 'skip',
+        reason: 'Player idle sprite can remain active until motion art loads.',
+      },
+      optional: true,
     },
     {
       id: 'shared-vfx-startup',
@@ -353,6 +382,34 @@ export const defaultVisualThemeManifest = {
     },
   ],
   sprites: [
+    {
+      id: 'player-polished-pigeon-idle-256x256',
+      source: {
+        path: 'characters/player-polished-pigeon-idle-256x256.png',
+        mimeType: 'image/png',
+      },
+      size: {
+        width: 256,
+        height: 256,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'player-polished-pigeon-run-256x256-sheet',
+      source: {
+        path: 'characters/player-polished-pigeon-run-256x256-sheet.png',
+        mimeType: 'image/png',
+      },
+      size: {
+        width: 1280,
+        height: 256,
+      },
+      frameSize: {
+        width: 256,
+        height: 256,
+      },
+      approval: projectApprovedOnly,
+    },
     {
       id: 'bois-de-vincennes-forest-tileset-32x32',
       source: {

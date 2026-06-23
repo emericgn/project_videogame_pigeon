@@ -6,11 +6,23 @@ PNGs, raw generated source records, and manifest entries were removed. Source
 external replacements from `docs/EXTERNAL_ASSET_WANTED_LIST.md` instead of
 restoring these generated drafts.
 
+Exception: the recovered `polished-player-adventurer` generated sheet was
+explicitly owner-approved on 2026-06-23 for this non-commercial project and is
+now tracked under `assets/source/generated/polished-player-adventurer/`. Its
+idle/run crops are wired as main player art, and its sword pose is used for the
+game icon. It is not approved for commercial release.
+
 ## P6.22 Player Pose Coverage
 
 P6.22 attempted to fill the remaining player pose coverage with reusable pigeon
 action sheets. Those generated processed sheets were removed and should not be
 restored for gameplay.
+
+The current player replacement is not the removed P6.22 coverage set. It is a
+separate recovered and owner-approved source sheet with new processed asset IDs:
+`player-polished-pigeon-idle-256x256`,
+`player-polished-pigeon-run-256x256-sheet`, and
+`player-polished-pigeon-sword-384x288-sheet`.
 
 Removed processed files:
 

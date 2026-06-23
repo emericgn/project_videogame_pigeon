@@ -28,6 +28,17 @@ const expectedUiAtlasAssets = [
   'craftpix-mineral-icon-01-32x32',
   'craftpix-mineral-icon-10-32x32',
 ] as const;
+const expectedPlayerRuntimeAssetIds = [
+  'player-polished-pigeon-idle-256x256',
+  'player-polished-pigeon-run-256x256-sheet',
+] as const;
+const expectedApprovedGeneratedAssetIds = [
+  ...expectedPlayerRuntimeAssetIds,
+  'player-polished-pigeon-sword-384x288-sheet',
+  'paris-pigeon-game-icon-64x64',
+  'paris-pigeon-game-icon-192x192',
+  'paris-pigeon-game-icon-512x512',
+] as const;
 
 const expectedCraftPixBatch1RuntimeAssetIds = [
   'craftpix-topdown-tree-plain-2',
@@ -121,8 +132,10 @@ const expectedP89AssetDensityRuntimeAssetIds = [
   'craftpix-cave-rock-beige-light-64x64',
 ] as const;
 interface AssetManifestEntry {
+  readonly approved_for_commercial_use?: boolean;
   readonly approved_for_project_use?: boolean;
   readonly id?: string;
+  readonly project_use_scope?: string;
   readonly source_type?: string;
 }
 
@@ -166,6 +179,8 @@ describe('visual theme manifests', () => {
     );
     expect(theme.assetPacks.map((pack) => pack.id)).toEqual([
       'ui-startup',
+      'player-startup',
+      'player-motion-deferred',
       'shared-vfx-startup',
       'shared-zone-visuals',
       'city-zone-visuals',
@@ -173,9 +188,34 @@ describe('visual theme manifests', () => {
       'nature-zone-visuals',
       'interiors-zone-visuals',
     ]);
-    expect(theme.sprites[0]?.source.path).toBe(
-      'tilesets/bois-de-vincennes-forest-tileset-32x32.png',
-    );
+    expect(
+      theme.sprites.find(
+        (sprite) => sprite.id === 'bois-de-vincennes-forest-tileset-32x32',
+      )?.source.path,
+    ).toBe('tilesets/bois-de-vincennes-forest-tileset-32x32.png');
+    expect(
+      theme.sprites.find(
+        (sprite) => sprite.id === 'player-polished-pigeon-idle-256x256',
+      )?.approval,
+    ).toEqual({
+      approvedForCommercialUse: false,
+      approvedForProjectUse: true,
+    });
+    expect(
+      theme.sprites.find(
+        (sprite) => sprite.id === 'player-polished-pigeon-run-256x256-sheet',
+      )?.frameSize,
+    ).toEqual({
+      width: 256,
+      height: 256,
+    });
+    expect(
+      theme.assetPacks.find((pack) => pack.id === 'player-startup')?.spriteIds,
+    ).toEqual(['player-polished-pigeon-idle-256x256']);
+    expect(
+      theme.assetPacks.find((pack) => pack.id === 'player-motion-deferred')
+        ?.spriteIds,
+    ).toEqual(['player-polished-pigeon-run-256x256-sheet']);
     expect(
       theme.sprites.find(
         (sprite) => sprite.id === 'bois-de-vincennes-forest-tree-1',
@@ -197,7 +237,7 @@ describe('visual theme manifests', () => {
     );
   });
 
-  it('keeps generated assets out of project-approved runtime art', () => {
+  it('only wires explicitly approved generated player art into runtime art', () => {
     const manifest = readAssetManifest();
     const manifestAssets = new Map(
       manifest.assets.map((asset) => [asset.id, asset]),
@@ -211,16 +251,26 @@ describe('visual theme manifests', () => {
     const generatedRuntimeAssetIds = [...runtimeAssetIds].filter(
       (assetId) => manifestAssets.get(assetId)?.source_type === 'generated',
     );
-    const approvedGeneratedAssetIds = manifest.assets
+    const approvedGeneratedAssets = manifest.assets
       .filter(
         (asset) =>
           asset.source_type === 'generated' &&
           asset.approved_for_project_use === true,
-      )
-      .map((asset) => asset.id);
+      );
+    const approvedGeneratedAssetIds = approvedGeneratedAssets.map(
+      (asset) => asset.id,
+    );
 
-    expect(generatedRuntimeAssetIds).toEqual([]);
-    expect(approvedGeneratedAssetIds).toEqual([]);
+    expect(generatedRuntimeAssetIds.sort()).toEqual(
+      [...expectedPlayerRuntimeAssetIds].sort(),
+    );
+    expect(approvedGeneratedAssetIds.sort()).toEqual(
+      [...expectedApprovedGeneratedAssetIds].sort(),
+    );
+    for (const asset of approvedGeneratedAssets) {
+      expect(asset.approved_for_commercial_use).toBe(false);
+      expect(asset.project_use_scope).toBe('non-commercial');
+    }
     expect(
       manifest.atlases?.some((atlas) => atlas.group_id === 'player'),
     ).toBe(false);
@@ -606,14 +656,16 @@ describe('visual theme manifests', () => {
         ...defaultVisualThemeManifest.scene,
         streetColor: 'blue',
       },
-      sprites: [
-        {
-          ...defaultVisualThemeManifest.sprites[0],
-          source: {
-            path: '/absolute.png',
-          },
-        },
-      ],
+      sprites: defaultVisualThemeManifest.sprites.map((sprite) =>
+        sprite.id === 'bois-de-vincennes-forest-tileset-32x32'
+          ? {
+              ...sprite,
+              source: {
+                path: '/absolute.png',
+              },
+            }
+          : sprite,
+      ),
     } satisfies VisualThemeManifest;
 
     expect(validateVisualThemeManifest(malformed).errors).toEqual(
@@ -644,15 +696,17 @@ describe('visual theme manifests', () => {
           ...defaultVisualThemeManifest.atlases[0],
         },
       ],
-      sprites: [
-        {
-          ...defaultVisualThemeManifest.sprites[0],
-          atlas: {
-            atlasId: 'missing-atlas',
-            frameKey: 'bad frame key',
-          },
-        },
-      ],
+      sprites: defaultVisualThemeManifest.sprites.map((sprite) =>
+        sprite.id === 'bois-de-vincennes-forest-tileset-32x32'
+          ? {
+              ...sprite,
+              atlas: {
+                atlasId: 'missing-atlas',
+                frameKey: 'bad frame key',
+              },
+            }
+          : sprite,
+      ),
     } satisfies VisualThemeManifest;
 
     expect(validateVisualThemeManifest(malformed).errors).toEqual(

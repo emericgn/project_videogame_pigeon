@@ -12,11 +12,10 @@ batch1 are imported and classified in `docs/EXTERNAL_ASSET_IMPORTS.md`. Those
 assets are preferred over generated drafts when they fit the scene. Generated
 P6.22 player pose drafts and P6.23 quest/environment packs were removed from
 the asset tree: their processed PNGs, raw generated source records, and
-manifest entries were removed. The default visual theme no longer wires
-generated player PNGs into gameplay; the existing procedural pigeon renderer
-stays active until an imported or owner-approved external player pack is
-selected. Selected project-approved external assets are wired as decorative-only
-world overlays.
+manifest entries were removed. One recovered generated player sheet,
+`polished-player-adventurer`, is now owner-approved for this non-commercial
+project and wired as the main player sprite and game icon. Selected
+project-approved external assets are wired as decorative-only world overlays.
 
 Use `docs/EXTERNAL_ASSET_WANTED_LIST.md` as the source list for external art
 that still needs to be found or commissioned.
@@ -49,14 +48,14 @@ metadata is recorded in `assets/atlases/paris_paper_cutout/atlas-groups.json`.
 
 | Item | Priority | Status | Target size | Notes |
 | --- | --- | --- | --- | --- |
-| Idle | P0 | missing | 32 x 48 px | Find an external or owner-made pigeon idle sprite; removed generated processed draft. |
-| Run/hop | P0 | missing | 6 frames, 32 x 48 px each | Find an external or owner-made movement sheet with stable pivot and readable beak direction. |
+| Idle | P0 | approved | 256 x 256 px | Uses `player-polished-pigeon-idle-256x256`, cropped from owner-approved generated source `polished-player-adventurer`. Project use only; not commercial-approved. |
+| Run/hop | P0 | approved | 5 frames, 256 x 256 px each | Uses `player-polished-pigeon-run-256x256-sheet`, cropped from owner-approved generated source `polished-player-adventurer`. Project use only; not commercial-approved. |
 | Interact/peck | P0 | missing | 4 frames, 48 x 64 px each | Needed for crumbs, switches, route tags, and clue taps. |
 | Carry | P0 | missing | 6 frames, 48 x 64 px each | Needed for quest items such as score pages, route scraps, ribbons, and tickets. |
 | Success | P1 | missing | 4 frames, 48 x 64 px each | Compact reward feedback without covering prompts. |
 | Hurt/fail | P1 | missing | 4 frames, 48 x 64 px each | Short readable flinch for hazards and failed puzzle attempts. |
 | Death/faint | P1 | missing | 5 frames, 48 x 64 px each | Non-graphic failure pose suitable for the game’s comic tone. |
-| Optional attack | P2 | missing | 4 frames, 64 x 64 px each | Combat is future-facing; source only if combat is accepted or the pose doubles as a comic peck/swat. |
+| Optional attack | P2 | draft | 5 frames, 384 x 288 px each | `player-polished-pigeon-sword-384x288-sheet` is retained from the approved source for review, but combat is not wired. |
 | Optional dash or roll | P2 | missing | 32 x 48 px or 48 x 64 px | Reserved until movement/combat design explicitly needs it; do not generate or wire by default. |
 
 ## Simple Enemies
@@ -225,7 +224,7 @@ replace final separated assets, owner approval, atlases, or runtime wiring.
 
 | Item | Priority | Status | Notes |
 | --- | --- | --- | --- |
-| Current player external replacement | P0 | missing | Generated processed player files were removed; find an imported or owner-approved external player pack before replacing the procedural renderer. |
+| Current player replacement | P0 | approved | Owner-approved generated player idle/run sprites replace the procedural renderer for the non-commercial project; source external/commercial-ready replacements before any commercial release. |
 | Quest-bible external asset sourcing | P0 | missing | Generated processed family sheets and P6.23 per-setting packs were removed; use `docs/EXTERNAL_ASSET_WANTED_LIST.md` to source external replacements for backgrounds, props, blockers, social obstacles, quest objects, VFX, and UI markers. |
-| Visual-theme manifest wiring for approved assets | P0 | approved | Default visual theme uses the procedural player renderer and loads only imported external or existing-project approved raster assets; generated family sheets remain unwired. |
-| Browser asset smoke check | P1 | approved | `tests/e2e/player-visual-asset.spec.ts` checks the procedural player fallback plus imported external runtime assets at desktop and mobile-like viewports. |
+| Visual-theme manifest wiring for approved assets | P0 | approved | Default visual theme loads project-approved player sprites at startup and keeps procedural player fallback available if they fail to load. |
+| Browser asset smoke check | P1 | approved | `tests/e2e/player-visual-asset.spec.ts` checks the sprite player renderer plus imported runtime assets at desktop and mobile-like viewports. |

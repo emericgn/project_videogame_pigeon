@@ -1,0 +1,12 @@
+{
+    "asset_id": "polished-player-adventurer",
+    "source_type": "generated",
+    "source_commit": "915a117ab64ba12ae9f1d091964a67082136afec",
+    "source_history_path": "assets/source/generated/polished-player-adventurer-source.png",
+    "recovered_from_git_history": true,
+    "approval": "Project owner confirmed use of the polished red-scarf pigeon sheet for the main character and game icon in Codex thread on 2026-06-23.",
+    "project_use_scope": "non-commercial",
+    "commercial_use": false,
+    "generation_metadata": "Original generation prompt, tool, seed, and model are unavailable in repository history.",
+    "review_notes": "Pixel-art pigeon adventurer sheet with turnaround, run, and sword action poses. Magenta background is chroma-keyed to transparency in processed runtime assets."
+}
