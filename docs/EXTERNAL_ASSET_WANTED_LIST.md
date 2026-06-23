@@ -20,6 +20,7 @@ before gameplay or visual-theme wiring.
 | Small props, icons, rubble, crystals, trees, bones, and plinth glow | CraftPix curated batch1, partially runtime-wired. |
 | Small animals, NPC crops, and item crops | 32rogues crops, project-approved but not broadly runtime-wired. |
 | Trap sheets and movement dust | Foozle/CraftPix sheets, approved but only use when they fit the quest. |
+| Stalingrad station regular ambience | CraftPix station-regular idle/walk sheets, project-approved but not runtime-wired. |
 
 ## Global P0 Needs
 
@@ -86,7 +87,7 @@ before gameplay or visual-theme wiring.
 | Missing asset | Target format | Notes |
 | --- | --- | --- |
 | Stalingrad station background layers | 960 x 270 or larger, far/mid/foreground | Needs platform edge, broken screens, machine banks, corridor reveal, railings, benches, and low-light readable routes. |
-| Station crowd and rough-edge NPCs | 32 x 48 or 48 x 64 sprites | Commuters, station regulars, tourists, crackheads where the setting calls for it, and cleaner-spray hazards. Comedy should target systems and pigeon misunderstanding. |
+| Station crowd and rough-edge NPCs | 32 x 48 or 48 x 64 sprites | Partially covered by CraftPix station-regular idle/walk sheets for respectful ambience. Still needs commuters, tourists, crackheads where the setting calls for it, and cleaner-spray hazards. Comedy should target systems and pigeon misunderstanding, not caricature or misery. |
 | Quest objects and icons | 32/64 px props, 16/32 px icons | Route scraps, debate marker, controller stamp mark, broken sign, map update, and corridor unlock marker. |
 | Station feedback VFX | 32 x 32 sheets | Ticket-stamp flash, cleaner spray edge, map pulse, route-scrap pickup, and corridor reveal. |
 

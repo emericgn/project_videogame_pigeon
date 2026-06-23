@@ -80,3 +80,13 @@ Only add assets here when attribution is required or useful for traceability.
 - Changes made: selected PNG files copied unchanged and renamed into project folders.
 - Used in: project-approved nature props, cave accents, sky/background candidates, utility icons, gallery props, and animal/NPC candidate sheets.
 - Hold notes: duplicate batch1 bridge, top-down tree, crystal, cursed-land, undead, and glassblower archives were not reimported; side-view, horror-heavy, combat, homelessness-themed, zombie, soldier, and raider packs remain held or rejected for runtime use pending explicit tone and gameplay review.
+
+## CraftPix Stalingrad Ambient Actor Sheets
+
+- Author: CraftPix.
+- Source: Owner-provided local archive; general freebie source https://craftpix.net/freebies/.
+- License: CraftPix Freebie Product License, referenced by embedded `Licens.txt` at https://craftpix.net/file-licenses/.
+- Approval: owner-approved for this personal non-commercial project on 2026-06-23; commercial release requires renewed verification before these entries can be marked commercial-approved.
+- Changes made: selected idle and walk PNG files copied unchanged and renamed into project folders.
+- Used in: project-approved Stalingrad station regular and public-court participant ambience candidates.
+- Hold notes: attack, hurt, dead, special, jump, run, PSD, preview, coupon, and other non-selected archive files were not imported and must not be used in runtime for this pass.

@@ -266,6 +266,38 @@ large backdrops, alternate icons, and side-view flavor sheets remain candidates
 until a future actor, parallax, UI, or crop-review task selects exact runtime
 uses.
 
+## CraftPix Stalingrad Ambient Actor Import
+
+This import uses the owner-provided archive
+`/Users/emegon/Downloads/craftpix-net-724171-free-homeless-character-sprite-sheets-pixel-art.zip`.
+The project owner explicitly requested this attached pack for Stalingrad
+ambience on 2026-06-23. The embedded license file points to
+`https://craftpix.net/file-licenses/`, and the manifest keeps these entries
+`approved_for_project_use: true` and `approved_for_commercial_use: false` until
+commercial rights are explicitly reverified.
+
+Only idle and walk sheets were imported. Attack, hurt, dead, special, jump,
+run, PSD, preview, coupon, and URL/coupon art files were not copied into
+processed runtime folders. Future runtime use must keep these as respectful
+station regular or public-court participant ambience, not caricature, enemies,
+combat actors, fail-state actors, or misery punchlines.
+
+Processed character sheets added:
+
+- `assets/processed/characters/craftpix-stalingrad-station-regular-1-idle-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-1-idle-alt-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-1-walk-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-2-idle-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-2-idle-alt-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-2-walk-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-3-idle-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-3-idle-alt-128x128-sheet.png`
+- `assets/processed/characters/craftpix-stalingrad-station-regular-3-walk-128x128-sheet.png`
+
+No runtime/theme code was edited for this import. Atlas grouping is deferred
+until a future ambient actor placement pass defines frame timing, placement,
+and browser smoke coverage.
+
 ## CraftPix Batch1 Processed Assets Added
 
 Trees and nature props:
