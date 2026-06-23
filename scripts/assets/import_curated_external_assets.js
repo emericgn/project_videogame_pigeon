@@ -164,8 +164,8 @@ const PACKS = {
     author: 'Unknown artist; project owner has artist approval',
     extractor: 'unzip',
     license:
-      'Owner-approved non-commercial project use; archive lacks embedded license/readme metadata.',
-    licenseSource: OWNER_APPROVAL,
+      'Owner-approved personal non-commercial project use; archive lacks embedded license/readme metadata. Project owner will obtain and record artist approval before any commercial use.',
+    licenseSource: `${OWNER_APPROVAL} Commercial use requires future recorded artist approval.`,
     requiresAttribution: true,
     slug: 'owner-approved-critters',
     sourceUrl: '',

@@ -18,6 +18,8 @@ other workstreams.
   approval scope, processed files, and next owner-review groups.
 - `P6_ASSET_PACKS.md` - implemented P6.22/P6.23 draft asset pack contracts,
   source records, approval boundaries, and per-setting atlas plans.
+- `P6_QUEST_ASSET_REUSE_PLAN.md` - owner visual review and one imported-asset
+  reuse subtask per quest before atlas/runtime wiring.
 - `contributing.md` - branch, validation, and PR workflow.
 
 ## P0 Notes
