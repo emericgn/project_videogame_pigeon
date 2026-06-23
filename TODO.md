@@ -156,15 +156,68 @@ now fallback material behind artist-curated external packs.
 - [x] P6.4 Keep generated assets only as fallback. Existing generated player,
   quest, environment, UI, VFX, and puzzle drafts remain in the manifest, but
   unapproved generated packs stay unwired unless they are explicitly reviewed.
-- [ ] P6.5 Owner art review. Pick the best imported assets for the first
-  playable zones, reject mismatched ones, and record any replacement notes in
-  `docs/ASSET_TODO.md` and the manifest.
-- [ ] P6.6 Build atlas groups for reviewed assets. Group only
+- [x] P6.5 Owner visual review. Decide which imported assets fit now, which are
+  conditional, and which should stay on hold; record the results in
+  `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. Do not wire any asset into gameplay from
+  this review alone.
+- [ ] P6.5.1 Exact cell/crop review. For conditional imported sheets, select
+  exact cells, create derivative manifest entries where needed, reject
+  mismatches, and keep project-use/commercial-use metadata accurate.
+- [ ] P6.6 Execute imported-asset reuse subtasks for each quest. The subtasks
+  are defined in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`; use imported assets
+  before generated drafts, and keep all runtime wiring behind review and atlas
+  gates.
+- [x] P6.6.0 Plan one imported-asset reuse subtask for each quest. Record the
+  per-quest reuse plan in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`, use imported
+  assets before generated drafts, and keep all runtime wiring behind review and
+  atlas gates.
+- [ ] P6.7 Build atlas groups for reviewed assets. Group only
   `approved_for_project_use` PNGs by player, forest, catacombes, metro, UI, and
   VFX so browser/mobile loading stays small.
-- [ ] P6.7 Wire selected assets into gameplay. Only after P6.5 and P6.6, update
+- [ ] P6.8 Wire selected assets into gameplay. Only after P6.5 and P6.7, update
   visual-theme manifests/runtime loading, then add browser smoke coverage for
   the imported art.
+
+### P6 Quest Asset Reuse Subtasks
+
+- [ ] P6.6.1 `bois_de_vincennes_free_party`: reuse forest tiles, rocks,
+  leaves, and trees first; review critters, 32rogues animals/rogues/items, and
+  dust VFX only as conditional candidates. Missing speaker stacks, cables,
+  battery crates, flour markings, `bass_crumb_map`, skull-sticker grate,
+  party lights, and bass-pulse/route UI.
+- [ ] P6.6.2 `catacombes_bass_below`: reuse cave tiles, decorations, minerals,
+  and selected undead/mineral icons first. Missing municipal workers,
+  warning-sign hazards, candle/signboard states, skull-plaque shadow-arrow
+  states, exact `bone_permit_fragment`, and parallax layers.
+- [ ] P6.6.3 `cafe_marais_gallery_gaze`: reuse interior floor/wall atlases for
+  cafe/gallery blockouts; review 32rogues rogues/items and CraftPix cyber icons
+  as conditional candidates. Missing cafe props, gallery props, red ribbon,
+  bespoke NPCs, and social-stealth player poses.
+- [ ] P6.6.4 `river_quais_fanfare_signal`: reuse generic isometric jumpstart
+  and interior atlases only for quay blockout; review 32rogues items/rogues and
+  dust VFX as conditional candidates. Missing fanfare instruments, musicians,
+  sheet-music states, boat/river backgrounds, bouquinistes, benches, cyclist
+  markings, and Seine parallax.
+- [ ] P6.6.5 `street_terrasses_table_republic`: reuse interior atlases for
+  facade/terrace blockout; review generic blockouts, 32rogues items/animals,
+  and dust VFX. Missing Paris street pavement, tables/chairs, chalkboards,
+  umbrellas, heaters, scooters, servers, inspectors, trays, table numbers,
+  strike steward/diners, and terrace-specific player poses.
+- [ ] P6.6.6 `stalingrad_crumb_constitution`: reuse interior atlases for
+  station blockout; review CraftPix cyber icons 01/08/33, 32rogues items, dust
+  VFX, and optional toxic hazard language. Icon 19 needs special tone review.
+  Missing ticket machines, broken screens, benches, railings, platform edge,
+  corridor reveal, route-scrap states, crowd variants, and cleaner-spray VFX.
+- [ ] P6.6.7 `ratp_controller_checkpoint`: reuse interior atlases, CraftPix
+  cyber icons, 32rogues rogues/items, and optional dust VFX. Missing validator,
+  ticket gate, queue lane, cones, route tags, bottle-cap tickets,
+  controller/commuter line-of-sight silhouettes, metro parallax, and
+  social-stealth player poses. Avoid protected RATP logos or baked text.
+- [ ] P6.6.8 `republique_president_strike`: review 32rogues rogues/items,
+  CraftPix cyber icons, dust VFX, and generic plaza blockout candidates.
+  Missing civic plaza, banner ropes, barriers, scooters, union balloons, snack
+  stand, signal cart, crowd bands, opened route, protest backgrounds, and
+  strike-specific player poses.
 
 ## P7 Player Behavior Testing
 

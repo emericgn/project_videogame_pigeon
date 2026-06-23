@@ -35,6 +35,12 @@ Imported pack coverage:
 | 32rogues | Seth Boyles | Animal, monster, rogue, and item sheets | approved | not marked approved |
 | Critters | Unknown artist; owner has artist approval | Wolf, boar, and stag sheets | approved | not marked approved |
 
+This is a personal non-commercial project. Critters remain project-approved
+from the owner's artist approval, but they are not marked commercial-approved
+because the archive lacks embedded author/source/license metadata. If the game
+ever targets commercial release, the owner will obtain and record the artists'
+commercial approval before changing `approved_for_commercial_use`.
+
 ## Processed Assets Added
 
 Environment and tiles:
@@ -126,3 +132,5 @@ Start with these groups:
 After review, keep approved assets in the manifest, reject mismatched assets by
 setting `approved_for_project_use` to `false`, then build atlas groups before
 runtime wiring.
+
+The per-quest reuse plan is tracked in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`.

@@ -15,17 +15,21 @@ explicitly keeps them. The polished generated player idle, run, and
 sword-attack sprites remain the only raster player assets currently wired into
 the default visual theme.
 
+Owner visual review and the per-quest imported-asset reuse subtasks are tracked
+in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. Treat that plan as the next selection
+guide before cropping sheets, building atlases, or wiring visual themes.
+
 ## Curated External Review Queue
 
 | Group | Priority | Status | Target size | Notes |
 | --- | --- | --- | --- | --- |
-| Bois de Vincennes forest set | P0 | draft | 32 x 32 tiles plus prop sheets | Project-use approved KipperFalcon forest tiles, leaves, rocks, and trees exist in `assets/processed`; owner review should choose the playable forest subset before atlas/runtime wiring. |
-| Catacombes cave set | P0 | draft | 32 x 32 tiles plus prop sheets | Project-use approved KipperFalcon cave tiles, decorations, and minerals exist in `assets/processed`; use these before generated Catacombes drafts when they fit readability. |
-| Interior isometric set | P1 | draft | 96 x 96 floor atlas, 704 x 520 wall atlas | Project-use approved KipperFalcon interior floor and wall atlases exist for cafe, metro, and room blockouts; needs layout test before runtime use. |
-| Puzzle trap set | P1 | draft | trap animation sheets | Foozle trap sheets are project-use and commercial approved; pick hazards that fit light puzzles and avoid overloading simple adventure scenes. |
-| UI icon candidates | P1 | draft | 32 x 32 icons | CraftPix mineral, cyber, and undead icons are imported for inventory, checkpoint, and quest markers; review for Paris-pigeon tone before replacing generated UI drafts. |
-| Creature/enemy candidates | P2 | draft | mixed sheets | CraftPix, 32rogues, and owner-approved critter sheets are imported; crop or split only after choosing actual enemy/NPC roles. |
-| Movement dust VFX | P2 | draft | small animation sheets | CraftPix dust sheets are imported; use only if they remain readable at mobile scale and match the player animation style. |
+| Bois de Vincennes forest set | P0 | approved | 32 x 32 tiles plus prop sheets | Owner visual review says KipperFalcon forest tiles, leaves, rocks, and trees fit now; still needs atlas/layout/runtime work before gameplay wiring. |
+| Catacombes cave set | P0 | approved | 32 x 32 tiles plus prop sheets | Owner visual review says KipperFalcon cave tiles, decorations, and minerals fit now; use these before generated Catacombes drafts. |
+| Interior isometric set | P1 | approved | 96 x 96 floor atlas, 704 x 520 wall atlas | Owner visual review says this fits cafe, metro, and station blockouts; needs layout test before runtime use. |
+| Puzzle trap set | P1 | approved | trap animation sheets | Foozle trap sheets are readable and project/commercial approved; use sparingly for light environmental puzzles. |
+| UI icon candidates | P1 | draft | 32 x 32 icons | CraftPix mineral, cyber, and undead icons are conditional candidates for inventory, checkpoint, and quest markers; do not replace the main UI skin wholesale. |
+| Creature/enemy candidates | P2 | draft | mixed sheets | 32rogues and owner-approved critter sheets are conditional crop sources; CraftPix owlet sheets stay on hold unless a future enemy role needs them. |
+| Movement dust VFX | P2 | draft | small animation sheets | CraftPix dust sheets are conditional candidates; use only if mobile-readable and compatible with the player animation style. |
 
 ## Player
 
