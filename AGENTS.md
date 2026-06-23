@@ -17,17 +17,20 @@ assets, layouts, names, or trademarked presentation.
 
 - Read `TODO.md` and accepted ADRs before starting.
 - Work from a spec, issue, TODO item, or explicit user instruction.
-- For every implemented change, create a fresh task branch before editing unless
-  already on a dedicated branch for that exact change.
+- For every new task, create a fresh task branch before editing unless already
+  on a dedicated branch for that exact task.
 - For every implemented change, deliver the work through a pull request and
   merge that pull request to `main` before considering the task complete.
+- User approval is not required to create, update, or merge pull requests for
+  completed task work once the task requirements are clear, validation has run,
+  and required checks pass.
 - This PR-and-merge requirement applies to new chats and subagents. Subagents
   may make scoped edits, but the coordinating agent must integrate the work,
   create or update the PR, and merge it to `main`.
 - Do not commit directly to `main`. If a PR cannot be created or merged because
-  of conflicts, failed checks, permissions, or missing user approval for a
-  required external action, report the blocker and leave the branch/PR clearly
-  identified.
+  of conflicts, failed checks, permissions, wrong GitHub identity, or missing
+  user approval for a separate required external action, report the blocker and
+  leave the branch/PR clearly identified.
 - Keep branches and PRs small: one feature, fix, or decision per PR.
 - Prefer additive, typed, data-driven changes over hard-coded game content.
 - Keep unrelated refactors out of feature PRs.
