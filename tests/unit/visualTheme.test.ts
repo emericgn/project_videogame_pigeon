@@ -80,6 +80,45 @@ const expectedAmbientActorTargetIds = [
   'ambient_ratp_checkpoint_rat',
   'ambient_republique_route_dog',
 ] as const;
+const p89AssetDensityZoneIds = [
+  'rue_des_miettes',
+  'cite_station_platform',
+  'bistro_crumbs_interior',
+  'square_plume_park',
+  'bois_vincennes_night_clearing',
+  'catacombes_service_tunnels',
+  'zone_marais_gallery_terrasse',
+  'zone_quais_fanfare_bouquinistes',
+  'stalingrad_ticket_court',
+  'ratp_controller_corridor',
+  'place_republique_strike',
+  'future_clean_city_order_route',
+] as const;
+const p89AssetDensityUiAssetSetIds = [
+  'hud',
+  'dialogue',
+  'quest-log',
+  'inventory',
+  'map',
+  'pause',
+  'completion',
+] as const;
+const expectedP89AssetDensityRuntimeAssetIds = [
+  'craftpix-street-city4-pale-houses-midground-1920x1080',
+  'craftpix-street-city4-pale-fountain-bush-midground-1920x1080',
+  'craftpix-sky-clouds-02-layer-1-576x324',
+  'craftpix-cloud-gray-shape-2-190x46',
+  'craftpix-bridges-water-animation-sheet',
+  'craftpix-glassblower-forge-prop',
+  'interior-isometric-floor-atlas-96x96',
+  'craftpix-stalingrad-station-regular-2-idle-128x128-sheet',
+  'craftpix-stalingrad-station-regular-3-idle-128x128-sheet',
+  'craftpix-green-zone-fountain-1-72x72',
+  'craftpix-topdown-bush-blue-flowers-32x32',
+  'craftpix-topdown-bush-simple-1-32x32',
+  'craftpix-cave-crystal-white-32x32',
+  'craftpix-cave-rock-beige-light-64x64',
+] as const;
 interface AssetManifestEntry {
   readonly approved_for_project_use?: boolean;
   readonly id?: string;
@@ -428,6 +467,50 @@ describe('visual theme manifests', () => {
     for (const assetId of heldCraftPixBatch2RuntimeAssetIds) {
       expect(sprites.has(assetId)).toBe(false);
       expect(worldSpriteAssetIds.has(assetId)).toBe(false);
+    }
+  });
+
+  it('keeps P8.9 gameplay screens above the asset-density floor', () => {
+    const theme = loadVisualTheme(defaultVisualThemeManifest);
+    const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
+    const uiAssetSets = new Map(
+      theme.uiAssetSets.map((assetSet) => [assetSet.id, assetSet.spriteIds]),
+    );
+    const zoneWorldSprites = theme.worldSprites.filter(
+      (sprite) => sprite.target.kind === 'zone',
+    );
+    const zoneCounts = new Map<string, number>();
+
+    for (const sprite of zoneWorldSprites) {
+      zoneCounts.set(
+        sprite.target.id,
+        (zoneCounts.get(sprite.target.id) ?? 0) + 1,
+      );
+    }
+
+    for (const zoneId of p89AssetDensityZoneIds) {
+      expect(zoneCounts.get(zoneId) ?? 0).toBeGreaterThanOrEqual(5);
+    }
+
+    for (const assetSetId of p89AssetDensityUiAssetSetIds) {
+      const assetIds = uiAssetSets.get(assetSetId) ?? [];
+
+      expect(assetIds.length).toBeGreaterThanOrEqual(5);
+      for (const assetId of assetIds) {
+        expect(sprites.has(assetId)).toBe(true);
+        expect(getPackForSprite(theme, assetId)).toBeDefined();
+      }
+    }
+
+    for (const assetId of expectedP89AssetDensityRuntimeAssetIds) {
+      expect(sprites.get(assetId)?.approval).toEqual({
+        approvedForCommercialUse: false,
+        approvedForProjectUse: true,
+      });
+      expect(getPackForSprite(theme, assetId)).toBeDefined();
+      expect(
+        zoneWorldSprites.some((worldSprite) => worldSprite.assetId === assetId),
+      ).toBe(true);
     }
   });
 

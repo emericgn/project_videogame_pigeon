@@ -48,9 +48,14 @@ expanded blocked/future detail live in `docs/roadmap-history.md`.
 Expanded details for these planned/blocked items live in
 `docs/roadmap-history.md`.
 
-- [ ] P8.9 Post-budget asset experience enhancement. Use P8.8 budget headroom
+- [x] P8.9 Post-budget asset experience enhancement. Use P8.8 budget headroom
     to make every screen read as asset-rich, not rectangle-first.
-    - [ ] P8.9.0 Define the visible-asset floor and audit current coverage.
+    Completed on `codex/p8-9-ui-helper-icons`: every target gameplay and UI
+    screen now reaches the 5-visible-asset floor. Processed approved assets
+    covered the scope, so no source/external fallback asset needed a
+    `to update later` runtime tag. Evidence lives in
+    `docs/review/p8-9-asset-density/`.
+    - [x] P8.9.0 Define the visible-asset floor and audit current coverage.
         Every gameplay, panel, overlay, and quest-zone screen must show at
         least 5 visible art asset instances in default desktop and mobile
         screenshots. Count sprites, atlas frames, image backgrounds, props,
@@ -59,7 +64,7 @@ Expanded details for these planned/blocked items live in
         `assets/processed/**`; when no exact processed asset exists, choose
         the closest `assets/source/external/**` candidate, process/license it
         before runtime wiring, and tag the asset plan entry `to update later`.
-    - [ ] P8.9.1 Raise base gameplay screens to the 5-visible-asset floor.
+    - [x] P8.9.1 Raise base gameplay screens to the 5-visible-asset floor.
         Cover `rue_des_miettes`, `cite_station_platform`,
         `bistro_crumbs_interior`, and `square_plume_park`. Initial candidate
         pools: processed street backdrops, green-zone props, street animals,
@@ -68,7 +73,7 @@ Expanded details for these planned/blocked items live in
         backgrounds, glassblower/interior packs, homeless/station character
         sheets, green-zone tileset, and icon packs under
         `assets/source/external/**`.
-    - [ ] P8.9.2 Raise quest-zone gameplay screens to the 5-visible-asset
+    - [x] P8.9.2 Raise quest-zone gameplay screens to the 5-visible-asset
         floor. Cover `bois_vincennes_night_clearing`,
         `catacombes_service_tunnels`, `zone_marais_gallery_terrasse`,
         `zone_quais_fanfare_bouquinistes`, `stalingrad_ticket_court`,
@@ -79,7 +84,7 @@ Expanded details for these planned/blocked items live in
         `to update later`: cave/forest/isometric packs, bridges, paint icons,
         street backgrounds, station character sheets, and loot/icon packs under
         `assets/source/external/**`.
-    - [ ] P8.9.3 Raise UI screens to the 5-visible-asset floor. Cover HUD,
+    - [x] P8.9.3 Raise UI screens to the 5-visible-asset floor. Cover HUD,
         dialogue panel, quest log, inventory, map, pause overlay, and
         completion overlay. Use the existing `ui-startup` atlas plus processed
         item icons where available; add panel-specific icon slots/stamps
@@ -87,13 +92,13 @@ Expanded details for these planned/blocked items live in
         tag `to update later`: fantasy UI, cyberpunk resource, mine, mineral,
         loot, undead loot, and paint icon packs under
         `assets/source/external/**`.
-    - [ ] P8.9.4 Implement density through data-driven visual theme packs.
+    - [x] P8.9.4 Implement density through data-driven visual theme packs.
         Extend `src/themes/defaultVisualTheme.ts`,
         `src/themes/parisPaperCutoutPacks/*`, atlas metadata, and
         `worldSprites`/UI asset mappings so each screen owns an explicit
         asset list and the same assets can be replaced later without touching
         runtime logic.
-    - [ ] P8.9.5 Validate asset-rich screens. Run `npm run assets:validate`,
+    - [x] P8.9.5 Validate asset-rich screens. Run `npm run assets:validate`,
         `npm run assets:atlas:check`, `npm run performance:budgets`, focused
         UI/gameplay smoke tests, and desktop/mobile screenshots for every
         screen above. Save evidence under `docs/review/` and call out any
