@@ -19,6 +19,8 @@ before choosing the stack, build tooling, or runtime architecture.
 ## Documentation
 
 - `docs/README.md` - documentation map.
+- `VISUAL_ASSET_IMPORT_GUIDE.md` - human-readable workflow for importing your
+  own visual assets and knowing what files or records to produce.
 - `docs/specs/README.md` - specs area and expected spec locations.
 - `docs/adr/README.md` - ADR format and decision process.
 - `docs/asset-policy.md` - asset sourcing, licensing, and attribution rules.

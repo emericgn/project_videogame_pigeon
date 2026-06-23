@@ -302,6 +302,11 @@ and performance checks.
   - [x] P6.10.5 Update docs and focused tests for the batch. Validation includes
     asset manifest checks, visual-theme unit coverage, browser debug-state
     coverage for placed assets, build, and performance budgets.
+- [x] P6.11 Create a root-level human-readable visual asset import guide for the
+  project owner. Document what to produce, where raw source files, processed
+  runtime files, license evidence, attribution, manifest entries, optional atlas
+  metadata, and visual-theme wiring belong; include blocked asset types and
+  validation commands. Implemented in `VISUAL_ASSET_IMPORT_GUIDE.md`.
 
 ### P6 Quest Asset Reuse Subtasks
 
