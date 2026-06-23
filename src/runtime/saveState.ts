@@ -16,6 +16,11 @@ import {
   type TerraceQuestStatus,
   type TerraceRuntimeState,
 } from '../game/terraceQuestState';
+import type {
+  GenericQuestRewardGrant,
+  GenericQuestRuntimeState,
+  GenericQuestState,
+} from '../game/genericQuestRuntime';
 import { DEFAULT_AUDIO_THEME_ID } from '../audio/defaultAudioTheme';
 import { DEFAULT_VISUAL_THEME_ID } from '../themes/defaultVisualTheme';
 
@@ -347,6 +352,54 @@ export function withTerraceQuestState(
   });
 }
 
+export function getGenericQuestRuntimeValue(
+  save: GameSaveState,
+  questIds: readonly string[],
+  seedRewards: readonly GenericQuestRewardGrant[] = [],
+): unknown {
+  const questIdSet = new Set(questIds);
+  const questSaves = save.quests.filter((quest) =>
+    questIdSet.has(quest.questId),
+  );
+  const quests = Object.fromEntries(
+    questSaves.map((quest) => [quest.questId, createGenericRuntimeQuest(quest)]),
+  );
+  const rewards = questSaves.flatMap(createGenericRewardGrantsFromQuestSave);
+
+  return {
+    flags: save.world.flags,
+    quests,
+    rewards: [...seedRewards, ...rewards],
+  };
+}
+
+export function withGenericQuestRuntimeState(
+  save: GameSaveState,
+  state: GenericQuestRuntimeState,
+  questIds: readonly string[],
+): GameSaveState {
+  const questIdSet = new Set(questIds);
+  const genericQuestSaves = questIds
+    .map((questId) => state.quests[questId])
+    .filter((quest): quest is GenericQuestState => quest !== undefined)
+    .map((quest) => createGenericQuestSave(quest, state.rewards));
+  const otherQuests = save.quests.filter(
+    (quest) => !questIdSet.has(quest.questId),
+  );
+
+  return normalizeGameSave({
+    ...save,
+    quests: [...otherQuests, ...genericQuestSaves],
+    world: {
+      ...save.world,
+      flags: {
+        ...save.world.flags,
+        ...state.flags,
+      },
+    },
+  });
+}
+
 export function serializeGameSave(save: GameSaveState): string {
   return JSON.stringify(normalizeGameSave(save));
 }
@@ -421,6 +474,78 @@ export function saveGameSave(
 
 export function clearGameSave(storage = getLocalStorage()): void {
   storage?.removeItem(SAVE_STORAGE_KEY);
+}
+
+function createGenericQuestSave(
+  state: GenericQuestState,
+  rewards: readonly GenericQuestRewardGrant[],
+): QuestSaveState {
+  const questRewards = rewards.filter(
+    (reward) => reward.sourceQuestId === state.questId,
+  );
+
+  return {
+    questId: state.questId,
+    status: toGenericSaveQuestStatus(state.status),
+    objectives: Object.values(state.objectives).map((objective) =>
+      objective.currentCount > 0
+        ? {
+            objectiveId: objective.objectiveId,
+            status: objective.status,
+            currentCount: objective.currentCount,
+          }
+        : {
+            objectiveId: objective.objectiveId,
+            status: objective.status,
+          },
+    ),
+    variables: {
+      runtime_status: state.status,
+      quest_flags: { ...state.flags },
+      reward_ids: questRewards.map((reward) => reward.rewardId),
+    },
+  };
+}
+
+function createGenericRuntimeQuest(
+  quest: QuestSaveState,
+): Readonly<Record<string, unknown>> {
+  const variables = isRecord(quest.variables) ? quest.variables : {};
+  const objectiveEntries = quest.objectives.map((objective) => [
+    objective.objectiveId,
+    {
+      status: objective.status,
+      currentCount: objective.currentCount ?? 0,
+    },
+  ]);
+
+  return {
+    status:
+      typeof variables.runtime_status === 'string'
+        ? variables.runtime_status
+        : quest.status,
+    objectives: Object.fromEntries(objectiveEntries),
+    flags: isRecord(variables.quest_flags) ? variables.quest_flags : {},
+  };
+}
+
+function createGenericRewardGrantsFromQuestSave(
+  quest: QuestSaveState,
+): readonly GenericQuestRewardGrant[] {
+  const variables = isRecord(quest.variables) ? quest.variables : {};
+  const rewardIds = Array.isArray(variables.reward_ids)
+    ? variables.reward_ids.filter((id): id is string => typeof id === 'string')
+    : [];
+  const status =
+    typeof variables.runtime_status === 'string'
+      ? variables.runtime_status
+      : quest.status;
+
+  return rewardIds.map((rewardId) => ({
+    rewardId,
+    sourceQuestId: quest.questId,
+    grantedAtStatus: status,
+  }));
 }
 
 function createCrumbCourierObjectives(
@@ -561,6 +686,26 @@ function toTerraceSaveQuestStatus(status: TerraceQuestStatus): SaveQuestStatus {
 
   if (status === 'completed') {
     return 'completed';
+  }
+
+  return 'active';
+}
+
+function toGenericSaveQuestStatus(status: string): SaveQuestStatus {
+  if (status === 'locked') {
+    return 'locked';
+  }
+
+  if (status === 'available') {
+    return 'available';
+  }
+
+  if (status === 'completed') {
+    return 'completed';
+  }
+
+  if (status === 'failed') {
+    return 'failed';
   }
 
   return 'active';
