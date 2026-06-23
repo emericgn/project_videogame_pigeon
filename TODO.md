@@ -74,6 +74,30 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
         dense city, metro, and nature scenes. Record expected tradeoffs and any
         approved budget increases in PR notes.
 
+- [ ] P8.9 Post-budget asset experience enhancement. Current status: blocked
+    until P8.8 lands with accepted larger zone/theme and total art/content
+    budgets. Use the new headroom to make the playable experience feel richer,
+    denser, and more specific without bypassing asset approval or lazy-loading
+    boundaries.
+    - [ ] P8.9.0 Pick the highest-impact zones and moments for asset upgrades:
+        Paris streets/cafe terrasses, metro/RATP checks, Stalingrad station
+        texture, Bois de Vincennes free party, Catacombes atmosphere, Marais
+        gallery/cafe details, quais fanfare activity, and strike crowd detail.
+    - [ ] P8.9.1 Prefer existing approved project assets and owner-approved
+        external packs before generating originals. Update
+        `assets/licenses/asset_manifest.json`, attribution, atlas metadata, and
+        visual-theme references before any asset reaches gameplay.
+    - [ ] P8.9.2 Add environment richness through layered backgrounds,
+        reusable props, ambient actor variants, readable quest objects,
+        localized visual jokes, UI icons, VFX, and transition details tied to
+        authored zones and quests rather than hard-coded scene logic.
+    - [ ] P8.9.3 Keep the richer visuals modular and replaceable: content packs
+        choose placement and story meaning, visual themes own sprite/atlas and
+        animation definitions, and runtime code only loads validated theme data.
+    - [ ] P8.9.4 Validate each upgrade against the new budgets with asset
+        validation, atlas checks, `npm run performance:budgets`, desktop/mobile
+        screenshots, and debug FPS samples for the affected zones.
+
 When new work is incomplete or blocked beyond these planned items, add an
 unchecked item here with the current status, remaining work, relevant files or
 branches, validation already run, known blockers, and the next concrete step.
