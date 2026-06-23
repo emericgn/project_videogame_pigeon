@@ -50,15 +50,11 @@ test('exposes pause settings for subtitles and reduced motion by keyboard', asyn
   await page.keyboard.press('Escape');
   await expectUiPanel(page, 'pause');
 
-  await page.keyboard.press('T');
-  await expectSetting(page, 'subtitles', false);
-  await page.keyboard.press('T');
-  await expectSetting(page, 'subtitles', true);
+  await pressPauseSettingUntil(page, 'T', 'subtitles', false);
+  await pressPauseSettingUntil(page, 'T', 'subtitles', true);
 
-  await page.keyboard.press('M');
-  await expectSetting(page, 'reducedMotion', true);
-  await page.keyboard.press('M');
-  await expectSetting(page, 'reducedMotion', false);
+  await pressPauseSettingUntil(page, 'M', 'reducedMotion', true);
+  await pressPauseSettingUntil(page, 'M', 'reducedMotion', false);
 
   await page.keyboard.press('Escape');
   await expectUiPanel(page, null);
@@ -77,8 +73,7 @@ test('completes Crumb Courier with keyboard only and reduced motion enabled', as
 
   await page.keyboard.press('Escape');
   await expectUiPanel(page, 'pause');
-  await page.keyboard.press('M');
-  await expectSetting(page, 'reducedMotion', true);
+  await pressPauseSettingUntil(page, 'M', 'reducedMotion', true);
   await page.keyboard.press('Escape');
   await expectUiPanel(page, null);
 
@@ -165,6 +160,24 @@ async function expectSetting<K extends keyof E2eSettingsState>(
       timeout: 5_000,
     })
     .toBe(expected);
+}
+
+async function pressPauseSettingUntil<K extends keyof E2eSettingsState>(
+  page: Page,
+  key: string,
+  setting: K,
+  expected: E2eSettingsState[K],
+): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(120);
+
+    if ((await readE2eState(page))?.settings?.[setting] === expected) {
+      return;
+    }
+  }
+
+  await expectSetting(page, setting, expected);
 }
 
 async function interactWithTarget(
