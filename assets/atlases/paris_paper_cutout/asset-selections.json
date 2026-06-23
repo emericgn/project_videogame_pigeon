@@ -508,6 +508,65 @@
       "approvedForCommercialUse": true,
       "decision": "hold",
       "holdNote": "Polished but fantasy-enemy tone has no current Paris quest role."
+    },
+    {
+      "sourceAssetId": "craftpix-batch2-runtime-decor",
+      "file": "src/themes/defaultVisualTheme.ts",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-runtime-direct-slice",
+      "targetUses": [
+        "bois_de_vincennes_free_party",
+        "catacombes_bass_below",
+        "cafe_marais_gallery_gaze",
+        "river_quais_fanfare_signal",
+        "republique_president_strike"
+      ],
+      "selectedAssetIds": [
+        "craftpix-green-zone-bush-17-50x25",
+        "craftpix-topdown-bush-pink-flowers-32x32",
+        "craftpix-topdown-fern-1-32x32",
+        "craftpix-green-zone-stone-6-70x44",
+        "craftpix-forest-chanterelles-1-32x32",
+        "craftpix-cave-crystal-blue-green-32x32",
+        "craftpix-cave-mushroom-1-light-32x32",
+        "craftpix-green-zone-bench-1-45x22",
+        "craftpix-cloud-white-shape-2-144x33",
+        "craftpix-loot-envelope-32x32"
+      ],
+      "reviewNote": "Small project-approved batch2 assets are wired as direct decorative-only world sprites that Vite can inline under the current runtime budget. A few low-cost accents are reused across zones to avoid adding startup requests. They do not change collision, quest progression, save data, or content-pack objective logic."
+    },
+    {
+      "sourceAssetId": "craftpix-batch2-nature-candidates",
+      "file": "assets/processed/props/craftpix-topdown-bush-simple-2-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Additional bush, rock, mushroom, green-zone, and larger backdrop imports are project-approved candidates only. Side-view and large backdrop pieces need placement/crop review before runtime use."
+    },
+    {
+      "sourceAssetId": "craftpix-batch2-icon-candidates",
+      "file": "assets/processed/ui/craftpix-mine-lantern-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Mine, loot, and paint icon candidates are imported for future exact UI or quest-item review. Baked-background variants, weapons, occult items, and fantasy RPG UI panels remain rejected for the current runtime skin."
+    },
+    {
+      "sourceAssetId": "craftpix-batch2-hunt-animal-sheets",
+      "file": "assets/processed/enemies/craftpix-hunt-boar-walk-32x32-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Top-down animal sheets are good future ambient actor and Bois obstacle candidates, but runtime use waits for a safe actor animation placement contract. Side-view street animals stay flavor candidates only."
+    },
+    {
+      "sourceAssetId": "craftpix-batch2-tone-rejected-packs",
+      "file": "",
+      "approvedForProjectUse": false,
+      "approvedForCommercialUse": false,
+      "decision": "reject",
+      "rejectedNote": "Homelessness-themed combat sheets, zombies, soldiers, raiders, heavy body-horror cursed-land pieces, and side-view road/crosswalk gameplay surfaces are rejected for this pass because they clash with the Paris pigeon tone, non-combat quest structure, or 2.5D perspective rules."
     }
   ]
 }

@@ -190,6 +190,82 @@ They are placed as decorative-only overlays in Bois de Vincennes, Catacombes,
 Le Marais, and Republique. They do not affect collision, quest progression,
 hit areas, or authored content-pack data.
 
+## CraftPix Batch2 Imported Packs
+
+The import command is:
+
+```sh
+node scripts/assets/import_craftpix_batch2_assets.js
+```
+
+This batch uses owner-provided CraftPix archives from `/Users/emegon/Downloads`.
+The project owner confirmed non-commercial artist approval for this personal
+project on 2026-06-23. Embedded license files point to
+`https://craftpix.net/file-licenses/`, and the manifest keeps these entries
+`approved_for_project_use: true` and `approved_for_commercial_use: false` until
+commercial rights are explicitly reverified.
+
+Subagents performed read-only archive inventory in parallel:
+
+- Nature and terrain: selected no-shadow top-down bushes, ferns, rocks, small
+  forest mushrooms, and held side-view tree/bush/rock packs for backdrop review
+  only.
+- Cave and dungeon: selected neutral cave rocks, crystals, and mushrooms while
+  rejecting body-horror, occult, guillotine, combat
+  trap, and skull-heavy material for this pass.
+- Backgrounds: selected sky/nature/street backdrop candidates for future
+  parallax work, with side-view roads and crosswalks rejected as gameplay
+  surfaces.
+- Character sprites: selected top-down animal sheets as future ambient actor or
+  Bois obstacle candidates while rejecting zombie, soldier, raider, and
+  homelessness-themed combat sheets for the current tone and gameplay scope.
+- UI and item icons: selected transparent utility, envelope, feather, wrench,
+  and pigment-crate candidates while holding backed icons, fantasy RPG panels,
+  baked text, weapons, occult items, and unrelated RPG loot.
+- Duplicate check: bridge, top-down tree, crystal, cursed-land, undead, and
+  glassblower archives already imported by batch1 were byte-identical and were
+  not reimported.
+
+Imported pack coverage:
+
+| Pack | Imported use | Project use | Commercial release |
+| --- | --- | --- | --- |
+| Free Top-Down Bushes Pixel Art | Selected no-shadow bushes and fern props | approved | not marked approved |
+| Free Rocks And Stones Top-Down Pixel Art | Selected no-shadow rocks | approved | not marked approved |
+| Free Top-Down Pixel Art Cave Objects | Neutral cave rocks, crystals, mushroom, and web | approved | not marked approved |
+| Free Forest Objects Top-Down Pixel Art | Chanterelles and mushroom props | approved | not marked approved |
+| Free Green Zone Tileset Pixel Art | Small bench, bush, stone, and fountain candidates | approved | not marked approved |
+| Free Clouds Pixel Art Asset Pack | Small cloud accents | approved | not marked approved |
+| Free Sky With Clouds Background Pixel Art Set | Sky backdrop candidate | approved | not marked approved |
+| Free Nature Backgrounds Pixel Art | Nature backdrop candidate | approved | not marked approved |
+| Free Pixel Art Street 2D Backgrounds | Non-walkable city backdrop candidates | approved | not marked approved |
+| Free Pixel Art Icons For Mine Location | Lantern and rope utility icons | approved | not marked approved |
+| Free Paint Pixel Art Icon Pack | Pigment-crate and art-supply candidates | approved | not marked approved |
+| Free 40 Loot Icons Pixel Art | Feather, envelope, and wrench candidates | approved | not marked approved |
+| Free Top-Down Hunt Animals Pixel Sprite Pack | Top-down boar, hare, fox, and bird sheets | approved | not marked approved |
+| Free Street Animal Pixel Art Asset Pack | Side-view rat, cat, and dog flavor sheets | approved | not marked approved |
+
+Runtime wiring in this batch is intentionally narrow. The default visual theme
+uses only small reviewed decorative assets as direct PNG runtime sprites:
+
+- `craftpix-green-zone-bush-17-50x25`
+- `craftpix-topdown-bush-pink-flowers-32x32`
+- `craftpix-topdown-fern-1-32x32`
+- `craftpix-green-zone-stone-6-70x44`
+- `craftpix-forest-chanterelles-1-32x32`
+- `craftpix-cave-crystal-blue-green-32x32`
+- `craftpix-cave-mushroom-1-light-32x32`
+- `craftpix-green-zone-bench-1-45x22`
+- `craftpix-cloud-white-shape-2-144x33`
+- `craftpix-loot-envelope-32x32`
+
+They are placed as decorative-only overlays in Bois de Vincennes, Catacombes,
+Le Marais, Quais de Seine, and Republique. They do not affect collision, quest
+progression, hit areas, or authored content-pack data. Imported animal sheets,
+large backdrops, alternate icons, and side-view flavor sheets remain candidates
+until a future actor, parallax, UI, or crop-review task selects exact runtime
+uses.
+
 ## CraftPix Batch1 Processed Assets Added
 
 Trees and nature props:

@@ -507,6 +507,36 @@ Validation notes: the approved crop candidates are project-approved only and
 not atlas-grouped. Runtime tests should verify the signal-cart visual does not
 alter collision/progression and that rejected cyber icon 19 remains absent.
 
+## CraftPix Batch2 Runtime Update
+
+P6.14 imports selected owner-approved CraftPix assets through
+`scripts/assets/import_craftpix_batch2_assets.js`. The default visual theme
+wires only small direct-PNG decorative overlays so the runtime stays inside the
+current startup budget:
+
+- `bois_de_vincennes_free_party`: low bush, flower bush, fern, small stone,
+  chanterelles, and a soft cloud accent.
+- `catacombes_bass_below`: blue-green crystal, mushroom, and small stone accent.
+- `cafe_marais_gallery_gaze`: envelope note on the gallery plinth.
+- `river_quais_fanfare_signal`: small promenade bench over the existing bench
+  row blockout.
+- `republique_president_strike`: envelope/route-note accent near the signal
+  cart area.
+
+The batch also imports held candidates for future work: no-shadow rocks and
+bush variants, cave rocks/crystals, forest mushrooms, green-zone props, small
+cloud and large backdrop candidates, mine/loot/paint icons, top-down animal
+sheets, and side-view street animal flavor sheets. These remain out of runtime
+until a future crop, actor, parallax, UI, or quest-object pass selects exact
+uses. Homelessness-themed combat sheets, zombie/soldier/raider combat sheets,
+side-view road gameplay surfaces, and body-horror/horror-heavy pieces are
+rejected or held out for this pass.
+
+Validation notes: runtime-wired batch2 assets are project-approved only, not
+commercial-approved, and loaded as direct PNG runtime sprites. Browser debug/e2e
+coverage should assert direct loading, target placement, and absence of held
+batch2 animal/icon candidates.
+
 ## Next Runtime-Pass Queue
 
 Recommended first P6.8.1 target: Bois forest decoration replacement using the

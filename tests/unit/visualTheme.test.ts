@@ -43,6 +43,24 @@ const heldCraftPixBatch1RuntimeAssetIds = [
   'craftpix-cursed-land-ground-tileset',
   'craftpix-undead-skull-pile',
 ] as const;
+const expectedCraftPixBatch2RuntimeAssetIds = [
+  'craftpix-green-zone-bush-17-50x25',
+  'craftpix-topdown-bush-pink-flowers-32x32',
+  'craftpix-topdown-fern-1-32x32',
+  'craftpix-green-zone-stone-6-70x44',
+  'craftpix-forest-chanterelles-1-32x32',
+  'craftpix-cave-crystal-blue-green-32x32',
+  'craftpix-cave-mushroom-1-light-32x32',
+  'craftpix-green-zone-bench-1-45x22',
+  'craftpix-cloud-white-shape-2-144x33',
+  'craftpix-loot-envelope-32x32',
+] as const;
+const heldCraftPixBatch2RuntimeAssetIds = [
+  'craftpix-hunt-boar-walk-32x32-sheet',
+  'craftpix-street-cat-1-walk-48x48-sheet',
+  'craftpix-mine-lantern-32x32',
+  'craftpix-topdown-bush-simple-2-32x32',
+] as const;
 interface AssetManifestEntry {
   readonly approved_for_project_use?: boolean;
   readonly id?: string;
@@ -268,6 +286,46 @@ describe('visual theme manifests', () => {
     });
 
     for (const assetId of heldCraftPixBatch1RuntimeAssetIds) {
+      expect(sprites.has(assetId)).toBe(false);
+      expect(worldSpriteAssetIds.has(assetId)).toBe(false);
+    }
+  });
+
+  it('wires the CraftPix batch2 decorative runtime slice as direct small PNGs', () => {
+    const theme = loadVisualTheme(defaultVisualThemeManifest);
+    const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
+    const worldSpriteAssetIds = new Set(
+      theme.worldSprites.map((sprite) => sprite.assetId),
+    );
+
+    for (const assetId of expectedCraftPixBatch2RuntimeAssetIds) {
+      expect(sprites.get(assetId)?.atlas).toBeUndefined();
+      expect(sprites.get(assetId)?.source.runtimeUrl).toBeDefined();
+      expect(sprites.get(assetId)?.approval).toEqual({
+        approvedForCommercialUse: false,
+        approvedForProjectUse: true,
+      });
+      expect(worldSpriteAssetIds.has(assetId)).toBe(true);
+    }
+
+    expect(
+      theme.worldSprites.find(
+        (sprite) => sprite.id === 'quais-batch2-promenade-bench',
+      )?.target,
+    ).toEqual({
+      kind: 'zone',
+      id: 'zone_quais_fanfare_bouquinistes',
+    });
+    expect(
+      theme.worldSprites.find(
+        (sprite) => sprite.id === 'republique-batch2-envelope-signal',
+      )?.target,
+    ).toEqual({
+      kind: 'zone',
+      id: 'place_republique_strike',
+    });
+
+    for (const assetId of heldCraftPixBatch2RuntimeAssetIds) {
       expect(sprites.has(assetId)).toBe(false);
       expect(worldSpriteAssetIds.has(assetId)).toBe(false);
     }
