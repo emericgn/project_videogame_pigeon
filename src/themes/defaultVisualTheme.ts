@@ -3,6 +3,12 @@ import {
   loadVisualTheme,
   type VisualThemeManifest,
 } from './visualTheme';
+import craftpixHuntBlackGrouseFlightSheetUrl from '../../assets/processed/characters/craftpix-hunt-black-grouse-flight-32x32-sheet.png';
+import craftpixHuntHareWalkSheetUrl from '../../assets/processed/characters/craftpix-hunt-hare-walk-32x32-sheet.png';
+import craftpixStalingradStationRegular1IdleSheetUrl from '../../assets/processed/characters/craftpix-stalingrad-station-regular-1-idle-128x128-sheet.png';
+import craftpixStreetCat1WalkSheetUrl from '../../assets/processed/characters/craftpix-street-cat-1-walk-48x48-sheet.png';
+import craftpixStreetDog1WalkSheetUrl from '../../assets/processed/characters/craftpix-street-dog-1-walk-48x48-sheet.png';
+import craftpixStreetRatWalkSheetUrl from '../../assets/processed/characters/craftpix-street-rat-walk-32x32-sheet.png';
 import forestLeaves32x32SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png';
 import forestRocks124x124SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-rocks-124x124-sheet.png';
 import forestTree1Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-1.png';
@@ -394,6 +400,108 @@ export const defaultVisualThemeManifest = {
         height: 32,
       },
       approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-hunt-hare-walk-32x32-sheet',
+      source: {
+        path: 'characters/craftpix-hunt-hare-walk-32x32-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixHuntHareWalkSheetUrl,
+      },
+      size: {
+        width: 160,
+        height: 128,
+      },
+      frameSize: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-hunt-black-grouse-flight-32x32-sheet',
+      source: {
+        path: 'characters/craftpix-hunt-black-grouse-flight-32x32-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixHuntBlackGrouseFlightSheetUrl,
+      },
+      size: {
+        width: 192,
+        height: 128,
+      },
+      frameSize: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-street-rat-walk-32x32-sheet',
+      source: {
+        path: 'characters/craftpix-street-rat-walk-32x32-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixStreetRatWalkSheetUrl,
+      },
+      size: {
+        width: 128,
+        height: 32,
+      },
+      frameSize: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-street-cat-1-walk-48x48-sheet',
+      source: {
+        path: 'characters/craftpix-street-cat-1-walk-48x48-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixStreetCat1WalkSheetUrl,
+      },
+      size: {
+        width: 288,
+        height: 48,
+      },
+      frameSize: {
+        width: 48,
+        height: 48,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-street-dog-1-walk-48x48-sheet',
+      source: {
+        path: 'characters/craftpix-street-dog-1-walk-48x48-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixStreetDog1WalkSheetUrl,
+      },
+      size: {
+        width: 288,
+        height: 48,
+      },
+      frameSize: {
+        width: 48,
+        height: 48,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-stalingrad-station-regular-1-idle-128x128-sheet',
+      source: {
+        path: 'characters/craftpix-stalingrad-station-regular-1-idle-128x128-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixStalingradStationRegular1IdleSheetUrl,
+      },
+      size: {
+        width: 768,
+        height: 128,
+      },
+      frameSize: {
+        width: 128,
+        height: 128,
+      },
+      approval: projectApprovedOnly,
     },
     {
       id: 'craftpix-green-zone-bush-17-50x25',
@@ -1099,6 +1207,231 @@ export const defaultVisualThemeManifest = {
       },
       scale: 1.1,
       depthOffset: 3,
+    },
+    {
+      id: 'ambient-crumb-cafe-cat-visual',
+      assetId: 'craftpix-street-cat-1-walk-48x48-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_crumb_cafe_cat',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 0.82,
+      alpha: 0.9,
+      depthOffset: -2,
+      animation: {
+        frames: [0, 1, 2, 3, 4, 5],
+        frameRate: 7,
+        reducedMotionFrame: 0,
+        phaseOffsetMs: 120,
+      },
+    },
+    {
+      id: 'ambient-terrace-table-dog-visual',
+      assetId: 'craftpix-street-dog-1-walk-48x48-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_terrace_table_dog',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 0.8,
+      alpha: 0.88,
+      depthOffset: -2,
+      animation: {
+        frames: [0, 1, 2, 3, 4, 5],
+        frameRate: 6,
+        reducedMotionFrame: 1,
+        phaseOffsetMs: 260,
+      },
+    },
+    {
+      id: 'ambient-bois-night-hare-visual',
+      assetId: 'craftpix-hunt-hare-walk-32x32-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_bois_night_hare',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 1.12,
+      alpha: 0.86,
+      depthOffset: -3,
+      animation: {
+        frames: [0, 1, 2, 3, 4],
+        frameRate: 6,
+        reducedMotionFrame: 0,
+        phaseOffsetMs: 80,
+      },
+    },
+    {
+      id: 'ambient-catacombes-tunnel-rat-visual',
+      assetId: 'craftpix-street-rat-walk-32x32-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_catacombes_tunnel_rat',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 0.9,
+      alpha: 0.78,
+      depthOffset: -2,
+      animation: {
+        frames: [0, 1, 2, 3],
+        frameRate: 5,
+        reducedMotionFrame: 0,
+        phaseOffsetMs: 180,
+      },
+    },
+    {
+      id: 'ambient-marais-terrasse-cat-visual',
+      assetId: 'craftpix-street-cat-1-walk-48x48-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_marais_terrasse_cat',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 0.84,
+      alpha: 0.9,
+      depthOffset: -2,
+      animation: {
+        frames: [0, 1, 2, 3, 4, 5],
+        frameRate: 7,
+        reducedMotionFrame: 0,
+        phaseOffsetMs: 360,
+      },
+    },
+    {
+      id: 'ambient-quais-grouse-auditor-visual',
+      assetId: 'craftpix-hunt-black-grouse-flight-32x32-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_quais_grouse_auditor',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 1.08,
+      alpha: 0.82,
+      depthOffset: -4,
+      animation: {
+        frames: [0, 1, 2, 3, 4, 5],
+        frameRate: 8,
+        reducedMotionFrame: 0,
+        phaseOffsetMs: 40,
+      },
+    },
+    {
+      id: 'ambient-stalingrad-station-regular-visual',
+      assetId: 'craftpix-stalingrad-station-regular-1-idle-128x128-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_stalingrad_station_regular',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.92,
+      },
+      scale: 0.38,
+      alpha: 0.86,
+      depthOffset: -2,
+      animation: {
+        frames: [0, 1, 2, 3, 4, 5],
+        frameRate: 5,
+        reducedMotionFrame: 0,
+        phaseOffsetMs: 220,
+      },
+    },
+    {
+      id: 'ambient-ratp-checkpoint-rat-visual',
+      assetId: 'craftpix-street-rat-walk-32x32-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_ratp_checkpoint_rat',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 0.86,
+      alpha: 0.8,
+      depthOffset: -2,
+      animation: {
+        frames: [0, 1, 2, 3],
+        frameRate: 5,
+        reducedMotionFrame: 0,
+        phaseOffsetMs: 440,
+      },
+    },
+    {
+      id: 'ambient-republique-route-dog-visual',
+      assetId: 'craftpix-street-dog-1-walk-48x48-sheet',
+      target: {
+        kind: 'ambientActor',
+        id: 'ambient_republique_route_dog',
+      },
+      position: {
+        x: 0,
+        y: 0,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 0.78,
+      alpha: 0.86,
+      depthOffset: -2,
+      animation: {
+        frames: [0, 1, 2, 3, 4, 5],
+        frameRate: 6,
+        reducedMotionFrame: 1,
+        phaseOffsetMs: 520,
+      },
     },
   ],
   scene: {

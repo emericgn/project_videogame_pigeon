@@ -834,6 +834,18 @@ export const republiquePresidentStrikeSlice = {
       },
     },
   ] satisfies readonly StreetInteractable[],
+  ambientActors: [
+    {
+      id: 'ambient_republique_route_dog',
+      zoneId: ZONE_ID,
+      position: {
+        x: 696,
+        y: 404,
+      },
+      animationId: 'walk',
+      depthY: 404,
+    },
+  ],
   dialogue: {
     republique_signal_cart_arrival: [
       {

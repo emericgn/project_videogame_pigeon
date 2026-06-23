@@ -1,4 +1,5 @@
 import type {
+  AmbientActorDefinition,
   ContentPackZone,
   DialogueLine,
   GenericAuthoredQuestDefinition,
@@ -16,6 +17,7 @@ export interface QuestBibleSlice {
   readonly quest: GenericAuthoredQuestDefinition;
   readonly zones: readonly ContentPackZone[];
   readonly interactables: readonly StreetInteractable[];
+  readonly ambientActors?: readonly AmbientActorDefinition[];
   readonly dialogue: Readonly<Record<string, readonly DialogueLine[]>>;
 }
 

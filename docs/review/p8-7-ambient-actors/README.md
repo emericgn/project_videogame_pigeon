@@ -2,29 +2,45 @@
 
 Date: 2026-06-23
 
-Scope: future P8.7 implementation evidence for non-interactive animated
-ambient actors governed by ADR `0015`.
+Scope: P8.7 implementation evidence for non-interactive animated ambient actors
+governed by ADR `0015`.
 
 ## Current Status
 
 - Contract and TODO breakdown are documented.
-- No runtime code, source assets, processed assets, atlas outputs, or gameplay
-    wiring have been changed by this planning pass.
-- Screenshots should be added here only after an implementation PR renders
-    reviewed ambient actors in gameplay.
+- Runtime animation support, content ambient actor metadata, default-theme actor
+    placements, and the Stalingrad station-regular asset import are implemented
+    on `p8-7-animated-ambient-actors`.
+- Desktop and mobile screenshot evidence has been captured for every zone with
+    P8.7 ambient actors. A reduced-motion Stalingrad comparison is included.
 
 ## Required Evidence
 
 - Desktop and narrow/mobile viewport screenshots for every zone touched by the
-    implementation.
-- Reduced-motion comparison notes showing static, slower, or low-amplitude
-    fallbacks.
-- Validation commands run, including contract/unit coverage and browser smoke
-    checks for core play.
-- Asset approval notes proving every wired actor sprite is approved for this
-    project scope.
-- Explicit Stalingrad tone review before any homeless pack actor appears in
-  gameplay.
+    implementation: `desktop-rue-des-miettes.png`,
+    `mobile-rue-des-miettes.png`, `desktop-bois-vincennes.png`,
+    `mobile-bois-vincennes.png`, `desktop-catacombes.png`,
+    `mobile-catacombes.png`, `desktop-marais.png`, `mobile-marais.png`,
+    `desktop-quais.png`, `mobile-quais.png`, `desktop-stalingrad.png`,
+    `mobile-stalingrad.png`, `desktop-ratp.png`, `mobile-ratp.png`,
+    `desktop-republique.png`, and `mobile-republique.png`.
+- Reduced-motion comparison: `desktop-stalingrad-reduced-motion.png`.
+- Validation commands run for this pass:
+    `npm run test -- tests/unit/contentPack.test.ts tests/unit/contentValidation.test.ts tests/unit/visualTheme.test.ts`,
+    `npm run typecheck`, `npm run lint`, `npm run test`,
+    `npm run assets:validate`, `npm run assets:atlas:check`,
+    `npm run build`, `npm run performance:budgets`,
+    `npm run test:e2e -- tests/e2e/player-visual-asset.spec.ts`, and
+    `npm run test:e2e -- --workers=1`.
+- Wired actor sprites are project-approved only and remain non-commercial until
+    commercial rights are reverified.
+- Vite `assetsInlineLimit` is set to 22 KiB so the small first-load actor
+    sheets do not add separate runtime requests; larger art still emits as
+    files and should be split or deferred before use.
+- Stalingrad uses only
+    `craftpix-stalingrad-station-regular-1-idle-128x128-sheet` as
+    non-interactive station texture; attack, hurt, dead, special, jump, and run
+    states remain excluded from runtime.
 
 ## Review Checklist
 

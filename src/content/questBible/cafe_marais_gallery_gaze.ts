@@ -548,6 +548,18 @@ export const cafeMaraisGalleryGazeSlice = {
       },
     },
   ] satisfies readonly StreetInteractable[],
+  ambientActors: [
+    {
+      id: 'ambient_marais_terrasse_cat',
+      zoneId: CAFE_MARAIS_ZONE_ID,
+      position: {
+        x: 336,
+        y: 476,
+      },
+      animationId: 'walk',
+      depthY: 476,
+    },
+  ],
   dialogue: {
     maraisGalleryLocked: [
       {

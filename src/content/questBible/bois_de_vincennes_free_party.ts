@@ -560,6 +560,18 @@ export const boisDeVincennesFreePartySlice = {
       },
     },
   ] satisfies readonly StreetInteractable[],
+  ambientActors: [
+    {
+      id: 'ambient_bois_night_hare',
+      zoneId: BOIS_ZONE_ID,
+      position: {
+        x: 536,
+        y: 706,
+      },
+      animationId: 'walk',
+      depthY: 706,
+    },
+  ],
   dialogue: {
     boisMcLocked: [
       {

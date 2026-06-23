@@ -1,4 +1,5 @@
 import type {
+  AmbientActorDefinition,
   ContentPackZone,
   DialogueLine,
   GenericAuthoredQuestDefinition,
@@ -23,6 +24,7 @@ export const ratpControllerCheckpointSlice: {
   readonly quest: GenericAuthoredQuestDefinition;
   readonly zones: readonly ContentPackZone[];
   readonly interactables: readonly StreetInteractable[];
+  readonly ambientActors?: readonly AmbientActorDefinition[];
   readonly dialogue: Record<string, readonly DialogueLine[]>;
 } = {
   quest: {
@@ -731,6 +733,18 @@ export const ratpControllerCheckpointSlice: {
       },
     },
   ] satisfies readonly StreetInteractable[],
+  ambientActors: [
+    {
+      id: 'ambient_ratp_checkpoint_rat',
+      zoneId: CHECKPOINT_ZONE_ID,
+      position: {
+        x: 970,
+        y: 250,
+      },
+      animationId: 'walk',
+      depthY: 250,
+    },
+  ],
   dialogue: {
     ratpCheckpointArrival: [
       {

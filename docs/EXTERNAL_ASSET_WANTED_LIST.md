@@ -20,7 +20,7 @@ before gameplay or visual-theme wiring.
 | Small props, icons, rubble, crystals, trees, bones, and plinth glow | CraftPix curated batch1, partially runtime-wired. |
 | Small animals, NPC crops, and item crops | 32rogues crops, project-approved but not broadly runtime-wired. |
 | Trap sheets and movement dust | Foozle/CraftPix sheets, approved but only use when they fit the quest. |
-| Stalingrad station regular ambience | CraftPix station-regular idle/walk sheets, project-approved but not runtime-wired. |
+| Stalingrad station regular ambience | CraftPix station-regular idle/walk sheets, project-approved; one idle sheet is runtime-wired for respectful Stalingrad ambience. |
 
 ## Global P0 Needs
 

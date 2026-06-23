@@ -4,38 +4,34 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## Active TODO
 
-- [ ] P8.7 Animated ambient actor pass. Current status: contract and review
-    plan are documented in ADR `0015` and
-    `docs/review/p8-7-ambient-actors/README.md`; no runtime code or assets have
-    been changed yet. Remaining work should stay split into small PRs on
-    dedicated branches. Relevant future files are expected to include
-    `src/themes/visualTheme.ts`, `src/themes/defaultVisualTheme.ts`,
-    `src/scenes/BootScene.ts`, `tests/unit/visualTheme.test.ts`, and focused
-    browser smoke or screenshot evidence.
+- [ ] P8.7 Animated ambient actor pass. Current status: contract, asset import,
+    runtime animation support, content actor metadata, and the first per-quest
+    ambient actor roster are implemented on `p8-7-animated-ambient-actors`.
+    Remaining work is PR review, merge, and cleanup notes.
     - [x] P8.7.0 Document the ambient actor visual-theme contract,
         reduced-motion expectations, save-state boundary, Stalingrad homeless
         pack tone constraint, and review evidence checklist.
-    - [ ] P8.7.1 Extend the typed visual-theme and content-facing contracts for
+    - [x] P8.7.1 Extend the typed visual-theme and content-facing contracts for
         non-interactive ambient actor placements. Keep IDs stable, validate
         target zones and approved sprite references, and document authoring
         rules before multiple agents depend on them.
-    - [ ] P8.7.2 Add runtime rendering for derived ambient actor instances.
+    - [x] P8.7.2 Add runtime rendering for derived ambient actor instances.
         Actors must be depth-sorted, non-colliding, non-interactive, and
         excluded from quest progression, dialogue, inventory, and save/load
         state.
-    - [ ] P8.7.3 Wire a first small set of approved ambient actors through
+    - [x] P8.7.3 Wire a first small set of approved ambient actors through
         content and the default visual theme. Prefer existing approved project
         assets, keep frame counts mobile-safe, and avoid loading held or
         rejected art.
-    - [ ] P8.7.4 Run explicit tone review before any Stalingrad homeless pack
+    - [x] P8.7.4 Run explicit tone review before any Stalingrad homeless pack
         actor appears in gameplay. Use those assets only as non-interactive
         ambient station texture, keep comedy aimed at systems and pigeon
         misunderstanding, and do not present people as combat enemies, loot
         sources, hazards, or cheap punchlines.
-    - [ ] P8.7.5 Respect the reduced-motion setting by replacing motion-heavy
+    - [x] P8.7.5 Respect the reduced-motion setting by replacing motion-heavy
         loops with static, slower, or low-amplitude variants without removing
         the readable scene composition.
-    - [ ] P8.7.6 Validate the pass with unit coverage for contract validation,
+    - [x] P8.7.6 Validate the pass with unit coverage for contract validation,
         browser checks for reduced motion and core quest play,
         `git diff --check`, and desktop/mobile screenshots saved under
         `docs/review/p8-7-ambient-actors/`.

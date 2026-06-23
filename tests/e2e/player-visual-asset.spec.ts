@@ -10,10 +10,13 @@ const EXPECTED_UI_ATLAS_IMAGE_PATH =
   'assets/atlases/paris_paper_cutout/ui-atlas.png';
 const EXPECTED_UI_ATLAS_METADATA_PATH =
   'assets/atlases/paris_paper_cutout/ui-atlas.json';
+const FIRST_PLAYABLE_ZONE_ID = 'rue_des_miettes';
 const BOIS_ZONE_ID = 'bois_vincennes_night_clearing';
 const CATACOMBES_ZONE_ID = 'catacombes_service_tunnels';
 const MARAIS_ZONE_ID = 'zone_marais_gallery_terrasse';
 const RIVER_QUAIS_ZONE_ID = 'zone_quais_fanfare_bouquinistes';
+const STALINGRAD_ZONE_ID = 'stalingrad_ticket_court';
+const RATP_ZONE_ID = 'ratp_controller_corridor';
 const REPUBLIQUE_ZONE_ID = 'place_republique_strike';
 const GENERATED_BOIS_FALLBACK_ASSET_ID =
   'bois-de-vincennes-free-party-tileset-32x32';
@@ -24,6 +27,7 @@ const HELD_CRAFTPIX_BATCH2_ANIMAL_ASSET_ID =
   'craftpix-hunt-boar-walk-32x32-sheet';
 const HELD_CRAFTPIX_BATCH2_ICON_ASSET_ID = 'craftpix-mine-lantern-32x32';
 const SAVE_STORAGE_KEY = 'paris-pigeon-adventure:save';
+const SETTINGS_STORAGE_KEY = 'paris-pigeon-adventure:settings';
 const EXPECTED_BOIS_FOREST_ASSETS = [
   {
     id: 'bois-de-vincennes-forest-tileset-32x32',
@@ -174,6 +178,71 @@ const EXPECTED_UI_ATLAS_ASSETS = [
     path: 'assets/processed/ui/craftpix-mineral-icon-10-32x32.png',
   },
 ] as const;
+const EXPECTED_AMBIENT_ACTOR_WORLD_VISUALS = [
+  {
+    id: 'ambient-crumb-cafe-cat-visual',
+    assetId: 'craftpix-street-cat-1-walk-48x48-sheet',
+    path: 'assets/processed/characters/craftpix-street-cat-1-walk-48x48-sheet.png',
+    targetId: 'ambient_crumb_cafe_cat',
+    zoneId: FIRST_PLAYABLE_ZONE_ID,
+  },
+  {
+    id: 'ambient-terrace-table-dog-visual',
+    assetId: 'craftpix-street-dog-1-walk-48x48-sheet',
+    path: 'assets/processed/characters/craftpix-street-dog-1-walk-48x48-sheet.png',
+    targetId: 'ambient_terrace_table_dog',
+    zoneId: FIRST_PLAYABLE_ZONE_ID,
+  },
+  {
+    id: 'ambient-bois-night-hare-visual',
+    assetId: 'craftpix-hunt-hare-walk-32x32-sheet',
+    path: 'assets/processed/characters/craftpix-hunt-hare-walk-32x32-sheet.png',
+    targetId: 'ambient_bois_night_hare',
+    zoneId: BOIS_ZONE_ID,
+  },
+  {
+    id: 'ambient-catacombes-tunnel-rat-visual',
+    assetId: 'craftpix-street-rat-walk-32x32-sheet',
+    path: 'assets/processed/characters/craftpix-street-rat-walk-32x32-sheet.png',
+    targetId: 'ambient_catacombes_tunnel_rat',
+    zoneId: CATACOMBES_ZONE_ID,
+  },
+  {
+    id: 'ambient-marais-terrasse-cat-visual',
+    assetId: 'craftpix-street-cat-1-walk-48x48-sheet',
+    path: 'assets/processed/characters/craftpix-street-cat-1-walk-48x48-sheet.png',
+    targetId: 'ambient_marais_terrasse_cat',
+    zoneId: MARAIS_ZONE_ID,
+  },
+  {
+    id: 'ambient-quais-grouse-auditor-visual',
+    assetId: 'craftpix-hunt-black-grouse-flight-32x32-sheet',
+    path: 'assets/processed/characters/craftpix-hunt-black-grouse-flight-32x32-sheet.png',
+    targetId: 'ambient_quais_grouse_auditor',
+    zoneId: RIVER_QUAIS_ZONE_ID,
+  },
+  {
+    id: 'ambient-stalingrad-station-regular-visual',
+    assetId: 'craftpix-stalingrad-station-regular-1-idle-128x128-sheet',
+    path: 'assets/processed/characters/craftpix-stalingrad-station-regular-1-idle-128x128-sheet.png',
+    targetId: 'ambient_stalingrad_station_regular',
+    zoneId: STALINGRAD_ZONE_ID,
+  },
+  {
+    id: 'ambient-ratp-checkpoint-rat-visual',
+    assetId: 'craftpix-street-rat-walk-32x32-sheet',
+    path: 'assets/processed/characters/craftpix-street-rat-walk-32x32-sheet.png',
+    targetId: 'ambient_ratp_checkpoint_rat',
+    zoneId: RATP_ZONE_ID,
+  },
+  {
+    id: 'ambient-republique-route-dog-visual',
+    assetId: 'craftpix-street-dog-1-walk-48x48-sheet',
+    path: 'assets/processed/characters/craftpix-street-dog-1-walk-48x48-sheet.png',
+    targetId: 'ambient_republique_route_dog',
+    zoneId: REPUBLIQUE_ZONE_ID,
+  },
+] as const;
 interface E2ePlayerVisualState {
   renderer: 'primitive' | 'sprite';
   assetId?: string;
@@ -210,13 +279,22 @@ interface E2eWorldVisualState {
   id: string;
   assetId: string;
   targetId: string;
-  targetKind: 'zone' | 'interactable';
+  targetKind: 'zone' | 'interactable' | 'ambientActor';
   sourcePath: string;
   textureKey: string;
   atlasId?: string;
   atlasFrameKey?: string;
   loadSource?: 'atlas' | 'direct-png';
   frame?: string;
+  animation?: {
+    frames: readonly string[];
+    frameRate: number;
+    reducedMotionFrame?: string;
+    phaseOffsetMs: number;
+    currentFrame: string;
+    currentFrameIndex: number;
+    reducedMotionActive: boolean;
+  };
   approvedForProjectUse?: boolean;
   approvedForCommercialUse?: boolean;
 }
@@ -229,6 +307,9 @@ interface E2eState {
   visualAssets?: E2eVisualAssetState[];
   visualAtlases?: E2eVisualAtlasState[];
   worldVisuals?: E2eWorldVisualState[];
+  settings?: {
+    reducedMotion: boolean;
+  };
 }
 
 test.describe('external-only runtime visual asset wiring', () => {
@@ -533,6 +614,116 @@ test.describe('CraftPix batch2 decorative runtime slice', () => {
   });
 });
 
+test.describe('Animated ambient actor visual-theme slice', () => {
+  test('loads one approved animated ambient actor for every playable quest zone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      height: 540,
+      width: 960,
+    });
+    const browserErrors = collectBrowserErrors(page);
+    const zoneIds = Array.from(
+      new Set(EXPECTED_AMBIENT_ACTOR_WORLD_VISUALS.map((visual) => visual.zoneId)),
+    );
+
+    for (const zoneId of zoneIds) {
+      await gotoSavedZoneE2ePage(page, zoneId, {
+        x: 420,
+        y: 440,
+      });
+
+      const expectedVisuals = EXPECTED_AMBIENT_ACTOR_WORLD_VISUALS.filter(
+        (visual) => visual.zoneId === zoneId,
+      );
+      const ambientWorldVisuals = await waitForAmbientWorldVisuals(
+        page,
+        expectedVisuals,
+      );
+
+      for (const expectedVisual of expectedVisuals) {
+        const visualAsset = await waitForVisualAsset(
+          page,
+          expectedVisual.assetId,
+        );
+
+        expect(visualAsset.sourcePath).toBe(expectedVisual.path);
+        expect(visualAsset.loadSource).toBe('direct-png');
+        expect(visualAsset.approvedForProjectUse).toBe(true);
+        expect(visualAsset.approvedForCommercialUse).toBe(false);
+      }
+
+      expect(
+        ambientWorldVisuals.every(
+          (visual) =>
+            visual.targetKind === 'ambientActor' &&
+            visual.loadSource === 'direct-png' &&
+            visual.approvedForProjectUse === true &&
+            visual.approvedForCommercialUse === false &&
+            Boolean(visual.animation) &&
+            visual.animation!.frames.length > 1 &&
+            visual.animation!.reducedMotionActive === false,
+        ),
+      ).toBe(true);
+    }
+
+    expect(browserErrors).toEqual([]);
+  });
+
+  test('freezes ambient actor animation frames when reduced motion is enabled', async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      height: 540,
+      width: 960,
+    });
+    const browserErrors = collectBrowserErrors(page);
+
+    await page.addInitScript((settingsKey) => {
+      window.localStorage.setItem(
+        settingsKey,
+        JSON.stringify({
+          schemaVersion: '0.1.0',
+          kind: 'settings',
+          controls: {
+            keyboard: {},
+          },
+          volume: {
+            master: 1,
+            music: 1,
+            ambience: 1,
+            sfx: 1,
+            ui: 1,
+            voice: 1,
+            muted: false,
+          },
+          subtitles: true,
+          language: 'en',
+          reducedMotion: true,
+        }),
+      );
+    }, SETTINGS_STORAGE_KEY);
+    await gotoSavedZoneE2ePage(page, STALINGRAD_ZONE_ID, {
+      x: 604,
+      y: 430,
+    });
+
+    const [stationRegular] = await waitForAmbientWorldVisuals(page, [
+      EXPECTED_AMBIENT_ACTOR_WORLD_VISUALS.find(
+        (visual) => visual.targetId === 'ambient_stalingrad_station_regular',
+      )!,
+    ]);
+
+    expect((await readE2eState(page))?.settings?.reducedMotion).toBe(true);
+    expect(stationRegular.animation?.reducedMotionActive).toBe(true);
+    expect(stationRegular.animation?.currentFrame).toBe(
+      stationRegular.animation?.reducedMotionFrame,
+    );
+    expect(stationRegular.frame).toBe(stationRegular.animation?.reducedMotionFrame);
+    expect(browserErrors).toEqual([]);
+  });
+});
+
 function collectBrowserErrors(page: Page): string[] {
   const browserErrors: string[] = [];
 
@@ -750,6 +941,41 @@ async function waitForWorldVisuals(
 
   return ((await readE2eState(page))?.worldVisuals ?? []).filter((visual) =>
     expectedAssets.some((asset) => asset.id === visual.assetId),
+  );
+}
+
+async function waitForAmbientWorldVisuals(
+  page: Page,
+  expectedVisuals: readonly {
+    readonly assetId: string;
+    readonly id: string;
+    readonly path: string;
+    readonly targetId: string;
+  }[],
+): Promise<E2eWorldVisualState[]> {
+  await expect
+    .poll(async () => {
+      const worldVisuals = (await readE2eState(page))?.worldVisuals ?? [];
+
+      return expectedVisuals.every((expectedVisual) =>
+        worldVisuals.some(
+          (visual) =>
+            visual.id === expectedVisual.id &&
+            visual.assetId === expectedVisual.assetId &&
+            visual.sourcePath === expectedVisual.path &&
+            visual.targetKind === 'ambientActor' &&
+            visual.targetId === expectedVisual.targetId &&
+            Boolean(visual.animation),
+        ),
+      );
+    }, {
+      message: 'expected ambient actor world visuals to be created',
+      timeout: 5_000,
+    })
+    .toBe(true);
+
+  return ((await readE2eState(page))?.worldVisuals ?? []).filter((visual) =>
+    expectedVisuals.some((expectedVisual) => expectedVisual.id === visual.id),
   );
 }
 

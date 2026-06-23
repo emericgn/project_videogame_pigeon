@@ -595,6 +595,18 @@ export const riverQuaisFanfareSignalSlice = {
       },
     },
   ] satisfies readonly StreetInteractable[],
+  ambientActors: [
+    {
+      id: 'ambient_quais_grouse_auditor',
+      zoneId: RIVER_QUAIS_ZONE_ID,
+      position: {
+        x: 620,
+        y: 444,
+      },
+      animationId: 'flutter',
+      depthY: 444,
+    },
+  ],
   dialogue: {
     quaisDrummerLocked: [
       {

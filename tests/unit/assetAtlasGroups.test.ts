@@ -60,6 +60,7 @@ interface AssetSelections {
     readonly selectedCells?: readonly {
       readonly rect: readonly number[];
     }[];
+    readonly selectedAssetIds?: readonly string[];
     readonly selectedFrames?: readonly number[];
     readonly sourceAssetId: string;
   }[];
@@ -238,12 +239,17 @@ describe('P6 atlas grouping metadata', () => {
           selection.sourceAssetId === 'craftpix-batch2-runtime-decor',
       )?.decision,
     ).toBe('promote-runtime-direct-slice');
-    expect(
-      selections.selections.find(
-        (selection) =>
-          selection.sourceAssetId === 'craftpix-batch2-hunt-animal-sheets',
-      )?.decision,
-    ).toBe('hold');
+    const huntAnimalSelection = selections.selections.find(
+      (selection) =>
+        selection.sourceAssetId === 'craftpix-batch2-hunt-animal-sheets',
+    );
+    expect(huntAnimalSelection?.decision).toBe(
+      'promote-selected-ambient-runtime',
+    );
+    expect(huntAnimalSelection?.selectedAssetIds).toEqual([
+      'craftpix-hunt-hare-walk-32x32-sheet',
+      'craftpix-hunt-black-grouse-flight-32x32-sheet',
+    ]);
 
     for (const selection of selections.selections) {
       if (selection.decision.startsWith('promote')) {

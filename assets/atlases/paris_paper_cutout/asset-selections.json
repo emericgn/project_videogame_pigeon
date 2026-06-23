@@ -554,18 +554,44 @@
     },
     {
       "sourceAssetId": "craftpix-batch2-hunt-animal-sheets",
-      "file": "assets/processed/enemies/craftpix-hunt-boar-walk-32x32-sheet.png",
+      "file": "assets/processed/characters/craftpix-hunt-hare-walk-32x32-sheet.png",
       "approvedForProjectUse": true,
       "approvedForCommercialUse": false,
-      "decision": "hold",
-      "holdNote": "Top-down animal sheets are good future ambient actor and Bois obstacle candidates, but runtime use waits for a safe actor animation placement contract. Side-view street animals stay flavor candidates only."
+      "decision": "promote-selected-ambient-runtime",
+      "targetUses": ["bois_de_vincennes_free_party", "river_quais_fanfare_signal"],
+      "selectedAssetIds": [
+        "craftpix-hunt-hare-walk-32x32-sheet",
+        "craftpix-hunt-black-grouse-flight-32x32-sheet"
+      ],
+      "reviewNote": "Selected hare and grouse sheets are wired only as non-interactive ambient actors with reduced-motion static frames. Boar, fox, attack, and other animal candidates remain held until a future obstacle or tone review."
+    },
+    {
+      "sourceAssetId": "craftpix-batch2-street-animal-sheets",
+      "file": "assets/processed/characters/craftpix-street-cat-1-walk-48x48-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-selected-ambient-runtime",
+      "targetUses": [
+        "crumb_courier",
+        "street_terrasses_table_republic",
+        "catacombes_bass_below",
+        "cafe_marais_gallery_gaze",
+        "ratp_controller_checkpoint",
+        "republique_president_strike"
+      ],
+      "selectedAssetIds": [
+        "craftpix-street-cat-1-walk-48x48-sheet",
+        "craftpix-street-dog-1-walk-48x48-sheet",
+        "craftpix-street-rat-walk-32x32-sheet"
+      ],
+      "reviewNote": "Selected street animal sheets are used sparingly as decorative ambient actors. They do not affect collisions, objectives, dialogue, or save state; side-view perspective remains a known visual compromise for this first pass."
     },
     {
       "sourceAssetId": "craftpix-stalingrad-station-regular-sheets",
       "file": "assets/processed/characters/craftpix-stalingrad-station-regular-1-idle-128x128-sheet.png",
       "approvedForProjectUse": true,
       "approvedForCommercialUse": false,
-      "decision": "promote-ambient-candidates-no-runtime",
+      "decision": "promote-selected-ambient-runtime",
       "frameSize": [128, 128],
       "targetUses": ["stalingrad_crumb_constitution"],
       "selectedAssetIds": [
@@ -579,7 +605,7 @@
         "craftpix-stalingrad-station-regular-3-idle-alt-128x128-sheet",
         "craftpix-stalingrad-station-regular-3-walk-128x128-sheet"
       ],
-      "reviewNote": "Imported only as future Stalingrad station regular/public-court participant ambience candidates. Keep comedy aimed at systems and pigeon misunderstanding, not caricature. No runtime/theme code or atlas group uses these yet.",
+      "reviewNote": "Only `craftpix-stalingrad-station-regular-1-idle-128x128-sheet` is wired at runtime for respectful Stalingrad station regular/public-court ambience. Keep comedy aimed at systems and pigeon misunderstanding, not caricature. Other imported idle/walk sheets remain candidates.",
       "rejectedArchiveStates": ["Attack_1", "Attack_2", "Attack_3", "Dead", "Hurt", "Jump", "Run", "Special"]
     },
     {

@@ -394,11 +394,24 @@ async function waitForDebugQuestStep(
 }
 
 async function readE2eState(page: Page): Promise<E2eState | undefined> {
-  return page.evaluate((stateKey) => {
-    return (window as unknown as Record<string, E2eState | undefined>)[
-      stateKey
-    ];
-  }, DEBUG_STATE_KEY);
+  try {
+    return await page.evaluate((stateKey) => {
+      return (window as unknown as Record<string, E2eState | undefined>)[
+        stateKey
+      ];
+    }, DEBUG_STATE_KEY);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    if (
+      message.includes('Execution context was destroyed') ||
+      message.includes('most likely because of a navigation')
+    ) {
+      return undefined;
+    }
+
+    throw error;
+  }
 }
 
 async function waitForSavedQuestState(

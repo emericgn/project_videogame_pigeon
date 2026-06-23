@@ -25,6 +25,14 @@ import {
 export type FacingDirection = 'north' | 'east' | 'south' | 'west';
 export type InteractionKind = 'npc' | 'pickup' | 'flavor';
 export type QuestStatusStringMap = Readonly<Record<string, string>>;
+export const ambientActorAnimationIds = [
+    'idle',
+    'walk',
+    'peck',
+    'flutter',
+] as const;
+export type AmbientActorAnimationId =
+    (typeof ambientActorAnimationIds)[number];
 export type ZoneKind =
   | 'city'
   | 'metro'
@@ -67,6 +75,14 @@ export interface StreetInteractable {
   readonly questEventByStatus?: QuestStatusStringMap;
   readonly promptByStatus?: QuestStatusStringMap;
   readonly dialogueByStatus?: QuestStatusStringMap;
+}
+
+export interface AmbientActorDefinition {
+    readonly id: string;
+    readonly zoneId: string;
+    readonly position: WorldPoint;
+    readonly animationId: AmbientActorAnimationId;
+    readonly depthY?: number;
 }
 
 export interface DialogueLine {
@@ -258,6 +274,7 @@ export interface ContentPackData {
   };
   readonly zones: readonly ContentPackZone[];
   readonly interactables: readonly StreetInteractable[];
+  readonly ambientActors?: readonly AmbientActorDefinition[];
   readonly quests: readonly AuthoredQuestDefinition[];
   readonly dialogue: Readonly<Record<string, readonly DialogueLine[]>>;
   readonly storyArcs?: readonly StoryArcDefinition[];
@@ -286,6 +303,7 @@ export interface FirstPlayableContent {
   readonly objectives: Readonly<Record<CrumbCourierQuestStatus, string>>;
   readonly blockers: readonly RectSpec[];
   readonly decorativeRects: readonly RectSpec[];
+  readonly ambientActors: readonly AmbientActorDefinition[];
   readonly interactables: readonly StreetInteractable[];
   readonly dialogue: Readonly<Record<string, readonly DialogueLine[]>>;
   readonly storyArcs: readonly StoryArcDefinition[];
@@ -346,10 +364,12 @@ export function validateContentPack(
 ): ContentPackValidationResult {
   const errors: string[] = [];
   const zoneIds = new Set(pack.zones.map((zone) => zone.id));
+  const zoneById = new Map(pack.zones.map((zone) => [zone.id, zone]));
   const questIds = new Set<string>(pack.quests.map((quest) => quest.id));
   const interactableIds = new Set(
     pack.interactables.map((interactable) => interactable.id),
   );
+  const ambientActors = pack.ambientActors ?? [];
   const questObjectiveIds = new Map(
     pack.quests.map((quest) => [
       quest.id,
@@ -382,6 +402,11 @@ export function validateContentPack(
     errors,
     'interactable',
     pack.interactables.map((interactable) => interactable.id),
+  );
+  addDuplicateErrors(
+    errors,
+    'ambient actor',
+    ambientActors.map((actor) => actor.id),
   );
 
   for (const zone of pack.zones) {
@@ -472,6 +497,8 @@ export function validateContentPack(
     }
   }
 
+  validateAmbientActors(ambientActors, zoneById, interactableIds, errors);
+
   for (const storyArc of storyArcs) {
     validateStoryArc(storyArc, questIds, interactableIds, dialogueIds, errors);
   }
@@ -560,6 +587,7 @@ export function loadFirstPlayableContent(
     ) as Record<CrumbCourierQuestStatus, string>,
     blockers: zone.blockers,
     decorativeRects: zone.decorativeRects,
+    ambientActors: pack.ambientActors ?? [],
     interactables: pack.interactables,
     dialogue: pack.dialogue,
     storyArcs: pack.storyArcs ?? [],
@@ -698,6 +726,76 @@ function validateZone(
 
   validateRects(zone.id, 'blocker', zone.blockers, errors);
   validateRects(zone.id, 'decorative rect', zone.decorativeRects, errors);
+}
+
+const ambientActorAnimationIdSet = new Set<string>(ambientActorAnimationIds);
+const contentIdPattern = /^[a-z][a-z0-9_]*$/;
+
+function validateAmbientActors(
+    ambientActors: readonly AmbientActorDefinition[],
+    zoneById: ReadonlyMap<string, ContentPackZone>,
+    interactableIds: ReadonlySet<string>,
+    errors: string[],
+): void {
+    for (const actor of ambientActors) {
+        if (!contentIdPattern.test(actor.id)) {
+            errors.push(
+                `Ambient actor id '${actor.id}' must use lower snake case.`,
+            );
+        }
+
+        if (interactableIds.has(actor.id)) {
+            errors.push(
+                `Ambient actor '${actor.id}' conflicts with an interactable id.`,
+            );
+        }
+
+        const zone = zoneById.get(actor.zoneId);
+        if (!zone) {
+            errors.push(
+                `Ambient actor '${actor.id}' references missing zone '${actor.zoneId}'.`,
+            );
+        }
+
+        if (!ambientActorAnimationIdSet.has(actor.animationId)) {
+            errors.push(
+                `Ambient actor '${actor.id}' uses unknown animation '${actor.animationId}'.`,
+            );
+        }
+
+        const x = actor.position?.x;
+        const y = actor.position?.y;
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+            errors.push(
+                `Ambient actor '${actor.id}' must have a finite position.`,
+            );
+        } else if (zone && !isPointInsideZone(actor.position, zone)) {
+            errors.push(
+                `Ambient actor '${actor.id}' position (${x}, ${y}) must be inside zone '${zone.id}'.`,
+            );
+        }
+
+        if (
+            actor.depthY !== undefined &&
+            !Number.isFinite(actor.depthY)
+        ) {
+            errors.push(
+                `Ambient actor '${actor.id}' must have a finite depthY.`,
+            );
+        }
+    }
+}
+
+function isPointInsideZone(
+    point: WorldPoint,
+    zone: ContentPackZone,
+): boolean {
+    return (
+        point.x >= 0 &&
+        point.x <= zone.size.width &&
+        point.y >= 0 &&
+        point.y <= zone.size.height
+    );
 }
 
 function validateCrumbCourierQuest(

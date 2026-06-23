@@ -1,4 +1,5 @@
 import type {
+  AmbientActorDefinition,
   ContentPackZone,
   DialogueLine,
   GenericAuthoredQuestDefinition,
@@ -21,6 +22,7 @@ export const stalingradCrumbConstitutionSlice: {
   readonly quest: GenericAuthoredQuestDefinition;
   readonly zones: readonly ContentPackZone[];
   readonly interactables: readonly StreetInteractable[];
+  readonly ambientActors?: readonly AmbientActorDefinition[];
   readonly dialogue: Record<string, readonly DialogueLine[]>;
 } = {
   quest: {
@@ -656,6 +658,18 @@ export const stalingradCrumbConstitutionSlice: {
       },
     },
   ] satisfies readonly StreetInteractable[],
+  ambientActors: [
+    {
+      id: 'ambient_stalingrad_station_regular',
+      zoneId: STATION_ZONE_ID,
+      position: {
+        x: 604,
+        y: 430,
+      },
+      animationId: 'idle',
+      depthY: 430,
+    },
+  ],
   dialogue: {
     stalingradDebateCourt: [
       {

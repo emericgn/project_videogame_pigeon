@@ -650,6 +650,18 @@ export const catacombesBassBelowSlice = {
       },
     },
   ] satisfies readonly StreetInteractable[],
+  ambientActors: [
+    {
+      id: 'ambient_catacombes_tunnel_rat',
+      zoneId: CATACOMBES_ZONE_ID,
+      position: {
+        x: 584,
+        y: 688,
+      },
+      animationId: 'walk',
+      depthY: 688,
+    },
+  ],
   dialogue: {
     catacombesWorkerLocked: [
       {
