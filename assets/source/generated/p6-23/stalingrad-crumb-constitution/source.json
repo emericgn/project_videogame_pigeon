@@ -1,0 +1,190 @@
+{
+  "asset_family": "p6-per-setting-quest-pack",
+  "atlas_groups": [
+    {
+      "id": "stalingrad-crumb-constitution-environment-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/stalingrad-crumb-constitution/stalingrad-crumb-constitution-environment-atlas.png",
+        "assets/atlases/quest-bible/stalingrad-crumb-constitution/stalingrad-crumb-constitution-environment-atlas.json"
+      ]
+    },
+    {
+      "id": "stalingrad-crumb-constitution-social-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/stalingrad-crumb-constitution/stalingrad-crumb-constitution-social-atlas.png",
+        "assets/atlases/quest-bible/stalingrad-crumb-constitution/stalingrad-crumb-constitution-social-atlas.json"
+      ]
+    },
+    {
+      "id": "stalingrad-crumb-constitution-feedback-ui-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/stalingrad-crumb-constitution/stalingrad-crumb-constitution-feedback-ui-atlas.png",
+        "assets/atlases/quest-bible/stalingrad-crumb-constitution/stalingrad-crumb-constitution-feedback-ui-atlas.json"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "tilesets",
+      "file": "assets/processed/tilesets/stalingrad-crumb-constitution-tileset-32x32.png",
+      "height": 64,
+      "id": "stalingrad-crumb-constitution-tileset-32x32",
+      "kind": "tiles",
+      "notes": "Stalingrad crumb constitution draft tile materials for walkable, trim, hazard, and route language.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "a48b49bd18e2f66651af4f99d3d507ab3ab7474d31e983538e544b624aaa4bf8",
+      "size_bytes": 529,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/stalingrad-crumb-constitution-props-64x64-sheet.png",
+      "height": 64,
+      "id": "stalingrad-crumb-constitution-props-64x64-sheet",
+      "kind": "props",
+      "notes": "Stalingrad crumb constitution draft local prop sheet for landmark and dressing objects.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "3a1f0fb2c4f9ace9553f1574145866d68114ed3f876b97d5a24c73fb2ed1884c",
+      "size_bytes": 801,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/stalingrad-crumb-constitution-background-far-960x270.png",
+      "height": 270,
+      "id": "stalingrad-crumb-constitution-background-far-960x270",
+      "kind": "background-far",
+      "notes": "Stalingrad crumb constitution draft far background concept layer.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "d0bf4fb0e3628fd2662ffae70dbcd023d3d461e4b05d67ed8169710d52d4f543",
+      "size_bytes": 2590,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/stalingrad-crumb-constitution-background-mid-960x270.png",
+      "height": 270,
+      "id": "stalingrad-crumb-constitution-background-mid-960x270",
+      "kind": "background-mid",
+      "notes": "Stalingrad crumb constitution draft mid background concept layer.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "23b3db3873449fd607c02820a7f95642d97f81a0f421a6fd867a0ba289940b17",
+      "size_bytes": 1948,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/stalingrad-crumb-constitution-foreground-layer-960x270.png",
+      "height": 270,
+      "id": "stalingrad-crumb-constitution-foreground-layer-960x270",
+      "kind": "foreground",
+      "notes": "Stalingrad crumb constitution draft sparse foreground framing layer with gameplay visibility gaps.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "b36ad2e00004435e343cf14bc13b291be00849a063f9eac4f1a53d700d6f5b71",
+      "size_bytes": 2762,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/stalingrad-crumb-constitution-blockers-64x64-sheet.png",
+      "height": 64,
+      "id": "stalingrad-crumb-constitution-blockers-64x64-sheet",
+      "kind": "blockers",
+      "notes": "Stalingrad crumb constitution draft blocker silhouettes and collision-authoring references.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "699cb2ed09c808235774de2aa5943d29a7fa4466341cebd754e6fccc78d2c90d",
+      "size_bytes": 596,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "enemies",
+      "file": "assets/processed/enemies/stalingrad-crumb-constitution-social-obstacles-32x48-sheet.png",
+      "height": 48,
+      "id": "stalingrad-crumb-constitution-social-obstacles-32x48-sheet",
+      "kind": "social-obstacles",
+      "notes": "Stalingrad crumb constitution draft NPC/social pressure silhouettes for obstacle planning.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "b2b8fccbaad2e09f9880e1eaddc632f15e620cc7b0099bb9b2fef1ac3bab8f7f",
+      "size_bytes": 526,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "puzzles",
+      "file": "assets/processed/puzzles/stalingrad-crumb-constitution-quest-objects-64x64-sheet.png",
+      "height": 64,
+      "id": "stalingrad-crumb-constitution-quest-objects-64x64-sheet",
+      "kind": "quest-objects",
+      "notes": "Stalingrad crumb constitution draft quest-object states and pickup silhouettes.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "c82428cde22011c62698cceb8c3c4d61518d65490ef5e11ffd2c129890736db1",
+      "size_bytes": 922,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "vfx",
+      "file": "assets/processed/vfx/stalingrad-crumb-constitution-quest-vfx-32x32-sheet.png",
+      "height": 32,
+      "id": "stalingrad-crumb-constitution-quest-vfx-32x32-sheet",
+      "kind": "vfx",
+      "notes": "Stalingrad crumb constitution draft compact feedback VFX sheet.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "a70fec4949a7df69bd235641522291a911a2ce1e98f9170c5c6aa159025af2e0",
+      "size_bytes": 408,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "stalingrad-crumb-constitution-draft-pack",
+      "category": "ui",
+      "file": "assets/processed/ui/stalingrad-crumb-constitution-quest-icons-32x32-sheet.png",
+      "height": 32,
+      "id": "stalingrad-crumb-constitution-quest-icons-32x32-sheet",
+      "kind": "ui-icons",
+      "notes": "Stalingrad crumb constitution draft map, marker, inventory, and route-state icons.",
+      "quest_id": "stalingrad_crumb_constitution",
+      "sha256": "6d4af883b54587a017ef3261de501dfa45a5a60674b7657e6ebbba7fd2a5de63",
+      "size_bytes": 578,
+      "status": "draft-unapproved",
+      "width": 256
+    }
+  ],
+  "label": "Stalingrad crumb constitution",
+  "motifs": [
+    "route scraps",
+    "broken screens",
+    "benches",
+    "cleaner spray"
+  ],
+  "performance_budget": {
+    "draft_pack_bytes": 11660,
+    "lazy_load_target": true,
+    "runtime_budget_bytes_before_audio": 256000,
+    "runtime_note": "Draft pack is not runtime-loaded. If approved later, load per setting and keep atlas pages at or below 2048x2048."
+  },
+  "preview": "assets/source/generated/p6-23/stalingrad-crumb-constitution/source-preview.png",
+  "purpose": "P6.23 generated-original draft asset pack for Stalingrad crumb constitution.",
+  "quest_id": "stalingrad_crumb_constitution",
+  "authoring_method": "Deterministic pixel-shape export by Codex using only project-owned briefs and repository documentation.",
+  "created_on": "2026-06-23",
+  "external_references_used": false,
+  "generator": "scripts/assets/generate_p6_draft_assets.js",
+  "license": "project-owned-generated-original",
+  "status": "draft-unapproved"
+}

@@ -1,0 +1,190 @@
+{
+  "asset_family": "p6-per-setting-quest-pack",
+  "atlas_groups": [
+    {
+      "id": "catacombes-bass-below-environment-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/catacombes-bass-below/catacombes-bass-below-environment-atlas.png",
+        "assets/atlases/quest-bible/catacombes-bass-below/catacombes-bass-below-environment-atlas.json"
+      ]
+    },
+    {
+      "id": "catacombes-bass-below-social-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/catacombes-bass-below/catacombes-bass-below-social-atlas.png",
+        "assets/atlases/quest-bible/catacombes-bass-below/catacombes-bass-below-social-atlas.json"
+      ]
+    },
+    {
+      "id": "catacombes-bass-below-feedback-ui-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/catacombes-bass-below/catacombes-bass-below-feedback-ui-atlas.png",
+        "assets/atlases/quest-bible/catacombes-bass-below/catacombes-bass-below-feedback-ui-atlas.json"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "tilesets",
+      "file": "assets/processed/tilesets/catacombes-bass-below-tileset-32x32.png",
+      "height": 64,
+      "id": "catacombes-bass-below-tileset-32x32",
+      "kind": "tiles",
+      "notes": "Catacombes bass below draft tile materials for walkable, trim, hazard, and route language.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "dc3453381371eec7c3d6bff045cb6dae3df0f69061219463106c25db284614cb",
+      "size_bytes": 526,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/catacombes-bass-below-props-64x64-sheet.png",
+      "height": 64,
+      "id": "catacombes-bass-below-props-64x64-sheet",
+      "kind": "props",
+      "notes": "Catacombes bass below draft local prop sheet for landmark and dressing objects.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "5e099627c57de27515cab67042024046e339893bb52aa1cd11dfa4df41d8e425",
+      "size_bytes": 800,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/catacombes-bass-below-background-far-960x270.png",
+      "height": 270,
+      "id": "catacombes-bass-below-background-far-960x270",
+      "kind": "background-far",
+      "notes": "Catacombes bass below draft far background concept layer.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "f74def57d93cdc593cee1dedc1940a07febc9ad4e128cbe365ab05b649930b65",
+      "size_bytes": 2589,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/catacombes-bass-below-background-mid-960x270.png",
+      "height": 270,
+      "id": "catacombes-bass-below-background-mid-960x270",
+      "kind": "background-mid",
+      "notes": "Catacombes bass below draft mid background concept layer.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "0d357c3b05a04cd9fd1cbecffac45064329f0319a5b8a65232349215bc0d7afb",
+      "size_bytes": 1945,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/catacombes-bass-below-foreground-layer-960x270.png",
+      "height": 270,
+      "id": "catacombes-bass-below-foreground-layer-960x270",
+      "kind": "foreground",
+      "notes": "Catacombes bass below draft sparse foreground framing layer with gameplay visibility gaps.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "b380176411c4d961ebdca5ddd98c233024607d41d7a9dd8aa16369c3d5ce2782",
+      "size_bytes": 2762,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/catacombes-bass-below-blockers-64x64-sheet.png",
+      "height": 64,
+      "id": "catacombes-bass-below-blockers-64x64-sheet",
+      "kind": "blockers",
+      "notes": "Catacombes bass below draft blocker silhouettes and collision-authoring references.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "b2e1f82fc3a62ad25c4237cf9f4890a44a13068b744c223d3507e5b5004c737b",
+      "size_bytes": 596,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "enemies",
+      "file": "assets/processed/enemies/catacombes-bass-below-social-obstacles-32x48-sheet.png",
+      "height": 48,
+      "id": "catacombes-bass-below-social-obstacles-32x48-sheet",
+      "kind": "social-obstacles",
+      "notes": "Catacombes bass below draft NPC/social pressure silhouettes for obstacle planning.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "813b96bd781335ade459b654eb5a2c47a30d48fefcfdcab6de8a47e21469d6d3",
+      "size_bytes": 525,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "puzzles",
+      "file": "assets/processed/puzzles/catacombes-bass-below-quest-objects-64x64-sheet.png",
+      "height": 64,
+      "id": "catacombes-bass-below-quest-objects-64x64-sheet",
+      "kind": "quest-objects",
+      "notes": "Catacombes bass below draft quest-object states and pickup silhouettes.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "a1aef3598e841b3c1f55e21e588b474f9fa34fc68d0623803b96164da5d73974",
+      "size_bytes": 921,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "vfx",
+      "file": "assets/processed/vfx/catacombes-bass-below-quest-vfx-32x32-sheet.png",
+      "height": 32,
+      "id": "catacombes-bass-below-quest-vfx-32x32-sheet",
+      "kind": "vfx",
+      "notes": "Catacombes bass below draft compact feedback VFX sheet.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "477fd1e7044f8084f58bbf9fc4cc8cda18588052ceb4fec59faa28bc78895b4b",
+      "size_bytes": 409,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "catacombes-bass-below-draft-pack",
+      "category": "ui",
+      "file": "assets/processed/ui/catacombes-bass-below-quest-icons-32x32-sheet.png",
+      "height": 32,
+      "id": "catacombes-bass-below-quest-icons-32x32-sheet",
+      "kind": "ui-icons",
+      "notes": "Catacombes bass below draft map, marker, inventory, and route-state icons.",
+      "quest_id": "catacombes_bass_below",
+      "sha256": "70b7d2a4dac73b471e6442505cf5673d4c5f9abe54a63c058dbc84cfe9c076b7",
+      "size_bytes": 575,
+      "status": "draft-unapproved",
+      "width": 256
+    }
+  ],
+  "label": "Catacombes bass below",
+  "motifs": [
+    "bone fragment",
+    "candles",
+    "damp stone",
+    "signboards"
+  ],
+  "performance_budget": {
+    "draft_pack_bytes": 11648,
+    "lazy_load_target": true,
+    "runtime_budget_bytes_before_audio": 256000,
+    "runtime_note": "Draft pack is not runtime-loaded. If approved later, load per setting and keep atlas pages at or below 2048x2048."
+  },
+  "preview": "assets/source/generated/p6-23/catacombes-bass-below/source-preview.png",
+  "purpose": "P6.23 generated-original draft asset pack for Catacombes bass below.",
+  "quest_id": "catacombes_bass_below",
+  "authoring_method": "Deterministic pixel-shape export by Codex using only project-owned briefs and repository documentation.",
+  "created_on": "2026-06-23",
+  "external_references_used": false,
+  "generator": "scripts/assets/generate_p6_draft_assets.js",
+  "license": "project-owned-generated-original",
+  "status": "draft-unapproved"
+}

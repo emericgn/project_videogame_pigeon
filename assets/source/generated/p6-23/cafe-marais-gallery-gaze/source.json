@@ -1,0 +1,190 @@
+{
+  "asset_family": "p6-per-setting-quest-pack",
+  "atlas_groups": [
+    {
+      "id": "cafe-marais-gallery-gaze-environment-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/cafe-marais-gallery-gaze/cafe-marais-gallery-gaze-environment-atlas.png",
+        "assets/atlases/quest-bible/cafe-marais-gallery-gaze/cafe-marais-gallery-gaze-environment-atlas.json"
+      ]
+    },
+    {
+      "id": "cafe-marais-gallery-gaze-social-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/cafe-marais-gallery-gaze/cafe-marais-gallery-gaze-social-atlas.png",
+        "assets/atlases/quest-bible/cafe-marais-gallery-gaze/cafe-marais-gallery-gaze-social-atlas.json"
+      ]
+    },
+    {
+      "id": "cafe-marais-gallery-gaze-feedback-ui-atlas",
+      "planned_files": [
+        "assets/atlases/quest-bible/cafe-marais-gallery-gaze/cafe-marais-gallery-gaze-feedback-ui-atlas.png",
+        "assets/atlases/quest-bible/cafe-marais-gallery-gaze/cafe-marais-gallery-gaze-feedback-ui-atlas.json"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "tilesets",
+      "file": "assets/processed/tilesets/cafe-marais-gallery-gaze-tileset-32x32.png",
+      "height": 64,
+      "id": "cafe-marais-gallery-gaze-tileset-32x32",
+      "kind": "tiles",
+      "notes": "Le Marais cafe/gallery draft tile materials for walkable, trim, hazard, and route language.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "2c5049970d622e2b240d4a20b855c22b3e687f8724c58185ff9d84b416661231",
+      "size_bytes": 527,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/cafe-marais-gallery-gaze-props-64x64-sheet.png",
+      "height": 64,
+      "id": "cafe-marais-gallery-gaze-props-64x64-sheet",
+      "kind": "props",
+      "notes": "Le Marais cafe/gallery draft local prop sheet for landmark and dressing objects.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "cab80496d027ffcc44697fc705b7aafd645c37807514525ad2904d82ab6921a3",
+      "size_bytes": 801,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/cafe-marais-gallery-gaze-background-far-960x270.png",
+      "height": 270,
+      "id": "cafe-marais-gallery-gaze-background-far-960x270",
+      "kind": "background-far",
+      "notes": "Le Marais cafe/gallery draft far background concept layer.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "ca15d45d8912b4fa6289e7787ae695664c39e592bf03203ce535e433ec8f5686",
+      "size_bytes": 2591,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/cafe-marais-gallery-gaze-background-mid-960x270.png",
+      "height": 270,
+      "id": "cafe-marais-gallery-gaze-background-mid-960x270",
+      "kind": "background-mid",
+      "notes": "Le Marais cafe/gallery draft mid background concept layer.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "72231530c468a79295dc6beb61c92040e5cce9dd87a5ee6aab2133edfbd1bb2a",
+      "size_bytes": 1946,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "backgrounds",
+      "file": "assets/processed/backgrounds/cafe-marais-gallery-gaze-foreground-layer-960x270.png",
+      "height": 270,
+      "id": "cafe-marais-gallery-gaze-foreground-layer-960x270",
+      "kind": "foreground",
+      "notes": "Le Marais cafe/gallery draft sparse foreground framing layer with gameplay visibility gaps.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "443992871ddac6d7c9138fa36626ef7c4117f73d7f65a83318ebd5a086eaaaa2",
+      "size_bytes": 2762,
+      "status": "draft-unapproved",
+      "width": 960
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "props",
+      "file": "assets/processed/props/cafe-marais-gallery-gaze-blockers-64x64-sheet.png",
+      "height": 64,
+      "id": "cafe-marais-gallery-gaze-blockers-64x64-sheet",
+      "kind": "blockers",
+      "notes": "Le Marais cafe/gallery draft blocker silhouettes and collision-authoring references.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "404f46ff511e8884226f40c99eb140737b2913e7916c666dab3575cefca082a4",
+      "size_bytes": 597,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "enemies",
+      "file": "assets/processed/enemies/cafe-marais-gallery-gaze-social-obstacles-32x48-sheet.png",
+      "height": 48,
+      "id": "cafe-marais-gallery-gaze-social-obstacles-32x48-sheet",
+      "kind": "social-obstacles",
+      "notes": "Le Marais cafe/gallery draft NPC/social pressure silhouettes for obstacle planning.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "75f269df4ad1180bf7ccc51defb468dc895ce01ee92fd56ebd14da94116f36a8",
+      "size_bytes": 527,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "puzzles",
+      "file": "assets/processed/puzzles/cafe-marais-gallery-gaze-quest-objects-64x64-sheet.png",
+      "height": 64,
+      "id": "cafe-marais-gallery-gaze-quest-objects-64x64-sheet",
+      "kind": "quest-objects",
+      "notes": "Le Marais cafe/gallery draft quest-object states and pickup silhouettes.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "5642887f1ae0e7e936b9342ecd3bc4df3175dba3291f3a131bb26866107a7a26",
+      "size_bytes": 923,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "vfx",
+      "file": "assets/processed/vfx/cafe-marais-gallery-gaze-quest-vfx-32x32-sheet.png",
+      "height": 32,
+      "id": "cafe-marais-gallery-gaze-quest-vfx-32x32-sheet",
+      "kind": "vfx",
+      "notes": "Le Marais cafe/gallery draft compact feedback VFX sheet.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "30540c4589da2094597018f1ae7c5555a24c067bea5206cabcc214eaf6fa0ac7",
+      "size_bytes": 408,
+      "status": "draft-unapproved",
+      "width": 256
+    },
+    {
+      "atlas_group": "cafe-marais-gallery-gaze-draft-pack",
+      "category": "ui",
+      "file": "assets/processed/ui/cafe-marais-gallery-gaze-quest-icons-32x32-sheet.png",
+      "height": 32,
+      "id": "cafe-marais-gallery-gaze-quest-icons-32x32-sheet",
+      "kind": "ui-icons",
+      "notes": "Le Marais cafe/gallery draft map, marker, inventory, and route-state icons.",
+      "quest_id": "cafe_marais_gallery_gaze",
+      "sha256": "763f5466270e5c9cb6ff36a1d10d3c1512f8f65fbc35c73c1596192c086b8654",
+      "size_bytes": 578,
+      "status": "draft-unapproved",
+      "width": 256
+    }
+  ],
+  "label": "Le Marais cafe/gallery",
+  "motifs": [
+    "red ribbon",
+    "espresso",
+    "plinths",
+    "gallery lights"
+  ],
+  "performance_budget": {
+    "draft_pack_bytes": 11660,
+    "lazy_load_target": true,
+    "runtime_budget_bytes_before_audio": 256000,
+    "runtime_note": "Draft pack is not runtime-loaded. If approved later, load per setting and keep atlas pages at or below 2048x2048."
+  },
+  "preview": "assets/source/generated/p6-23/cafe-marais-gallery-gaze/source-preview.png",
+  "purpose": "P6.23 generated-original draft asset pack for Le Marais cafe/gallery.",
+  "quest_id": "cafe_marais_gallery_gaze",
+  "authoring_method": "Deterministic pixel-shape export by Codex using only project-owned briefs and repository documentation.",
+  "created_on": "2026-06-23",
+  "external_references_used": false,
+  "generator": "scripts/assets/generate_p6_draft_assets.js",
+  "license": "project-owned-generated-original",
+  "status": "draft-unapproved"
+}
