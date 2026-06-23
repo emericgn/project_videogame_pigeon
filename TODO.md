@@ -50,21 +50,21 @@ Expanded details for these planned/blocked items live in
 
 - [x] P8.9 Post-budget asset experience enhancement. Use P8.8 budget headroom
     to make every screen read as asset-rich, not rectangle-first.
-    Completed on `codex/p8-9-ui-helper-icons`: every target gameplay and UI
-    screen now reaches the 5-visible-asset floor. Processed approved assets
+    Completed on `codex/p8-9-eight-asset-floor`: every target gameplay and UI
+    screen now reaches the 8-visible-asset floor. Processed approved assets
     covered the scope, so no source/external fallback asset needed a
     `to update later` runtime tag. Evidence lives in
     `docs/review/p8-9-asset-density/`.
     - [x] P8.9.0 Define the visible-asset floor and audit current coverage.
         Every gameplay, panel, overlay, and quest-zone screen must show at
-        least 5 visible art asset instances in default desktop and mobile
+        least 8 visible art asset instances in default desktop and mobile
         screenshots. Count sprites, atlas frames, image backgrounds, props,
         character sprites, item icons, and VFX. Do not count text, primitive
         rectangles, interaction rings, or the player body primitives. Prefer
         `assets/processed/**`; when no exact processed asset exists, choose
         the closest `assets/source/external/**` candidate, process/license it
         before runtime wiring, and tag the asset plan entry `to update later`.
-    - [x] P8.9.1 Raise base gameplay screens to the 5-visible-asset floor.
+    - [x] P8.9.1 Raise base gameplay screens to the 8-visible-asset floor.
         Cover `rue_des_miettes`, `cite_station_platform`,
         `bistro_crumbs_interior`, and `square_plume_park`. Initial candidate
         pools: processed street backdrops, green-zone props, street animals,
@@ -73,7 +73,7 @@ Expanded details for these planned/blocked items live in
         backgrounds, glassblower/interior packs, homeless/station character
         sheets, green-zone tileset, and icon packs under
         `assets/source/external/**`.
-    - [x] P8.9.2 Raise quest-zone gameplay screens to the 5-visible-asset
+    - [x] P8.9.2 Raise quest-zone gameplay screens to the 8-visible-asset
         floor. Cover `bois_vincennes_night_clearing`,
         `catacombes_service_tunnels`, `zone_marais_gallery_terrasse`,
         `zone_quais_fanfare_bouquinistes`, `stalingrad_ticket_court`,
@@ -84,7 +84,7 @@ Expanded details for these planned/blocked items live in
         `to update later`: cave/forest/isometric packs, bridges, paint icons,
         street backgrounds, station character sheets, and loot/icon packs under
         `assets/source/external/**`.
-    - [x] P8.9.3 Raise UI screens to the 5-visible-asset floor. Cover HUD,
+    - [x] P8.9.3 Raise UI screens to the 8-visible-asset floor. Cover HUD,
         dialogue panel, quest log, inventory, map, pause overlay, and
         completion overlay. Use the existing `ui-startup` atlas plus processed
         item icons where available; add panel-specific icon slots/stamps
@@ -105,7 +105,7 @@ Expanded details for these planned/blocked items live in
         `to update later` assets, budget risks, visual overlap, or unreadable
         screen state.
 - [ ] P8.10 Zone composition and readability pass. Blocked until P8.9 has
-    upgraded richer assets in first target zones. Confirm the added 5+ visible
+    upgraded richer assets in first target zones. Confirm the added 8+ visible
     assets per screen improve readability instead of hiding exits, quest
     targets, dialogue, player pathing, or accessibility-critical text.
 - [ ] P8.11 Asset streaming and quality-tier pass. Blocked until P8.8 accepts

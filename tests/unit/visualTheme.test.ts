@@ -103,6 +103,7 @@ const p89AssetDensityUiAssetSetIds = [
   'pause',
   'completion',
 ] as const;
+const p89AssetDensityFloor = 8;
 const expectedP89AssetDensityRuntimeAssetIds = [
   'craftpix-street-city4-pale-houses-midground-1920x1080',
   'craftpix-street-city4-pale-fountain-bush-midground-1920x1080',
@@ -489,13 +490,15 @@ describe('visual theme manifests', () => {
     }
 
     for (const zoneId of p89AssetDensityZoneIds) {
-      expect(zoneCounts.get(zoneId) ?? 0).toBeGreaterThanOrEqual(5);
+      expect(zoneCounts.get(zoneId) ?? 0).toBeGreaterThanOrEqual(
+        p89AssetDensityFloor,
+      );
     }
 
     for (const assetSetId of p89AssetDensityUiAssetSetIds) {
       const assetIds = uiAssetSets.get(assetSetId) ?? [];
 
-      expect(assetIds.length).toBeGreaterThanOrEqual(5);
+      expect(assetIds.length).toBeGreaterThanOrEqual(p89AssetDensityFloor);
       for (const assetId of assetIds) {
         expect(sprites.has(assetId)).toBe(true);
         expect(getPackForSprite(theme, assetId)).toBeDefined();
