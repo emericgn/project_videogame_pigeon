@@ -1,48 +1,44 @@
 # Performance Budgets
 
-These budgets keep the first playable browser build small enough to load
-quickly and leave room for future zones, theme packs, audio, and UI polish.
+Budgets keep first playable browser load small while leaving room for zones,
+theme packs, audio, and UI polish.
 
-Run the full production budget check with:
+Run:
 
 ```sh
 npm run performance:budgets
 ```
 
-The command builds `dist/` and then runs
-`scripts/check-performance-budgets.mjs`. To inspect an existing build without
-building again, run:
+This builds `dist/` and runs `scripts/check-performance-budgets.mjs`. To check
+an existing build:
 
 ```sh
 node scripts/check-performance-budgets.mjs --dist dist
 ```
 
-## Production Output Budgets
+## Production Output
 
-The Node checker uses the generated `dist/` directory as the source of truth.
-Source maps are tracked separately because they are production artifacts but not
-runtime download payload.
+The Node checker treats generated `dist/` as source of truth. Source maps are
+tracked separately because they are production artifacts, not runtime payload.
 
 | Budget | Limit | Notes |
 | --- | ---: | --- |
-| Runtime payload | 2 MiB | All `dist/` files except `.map` files. |
-| Runtime assets | 2 MiB | Runtime files under `dist/assets/`, except `.map` files. |
-| Largest runtime file | 1.6 MiB | Guards the initial Phaser entry chunk and future large assets. |
-| Source maps | 12 MiB | Keeps diagnostic output bounded while Vite sourcemaps are enabled. |
-| Total `dist/` output | 14 MiB | Includes runtime files and source maps. |
-| Runtime requests | 12 files | Counts runtime files in `dist/`, excluding source maps. |
-| Estimated initial load | 3.5 seconds | Uses gzip for text assets, 200 KiB/s throughput, 150 ms RTT per runtime file, and 500 ms browser boot allowance. |
+| Runtime payload | 2 MiB | All `dist/` files except `.map`. |
+| Runtime assets | 2 MiB | `dist/assets/` except `.map`. |
+| Largest runtime file | 1.6 MiB | Guards Phaser entry chunk and future large assets. |
+| Source maps | 12 MiB | Bounds diagnostics while Vite sourcemaps are enabled. |
+| Total `dist/` output | 14 MiB | Runtime plus source maps. |
+| Runtime requests | 12 files | Runtime files excluding source maps. |
+| Estimated initial load | 3.5 seconds | gzip text assets, 200 KiB/s, 150 ms RTT/file, 500 ms browser boot. |
 
-If a budget fails, prefer reducing the added asset or splitting optional content
-out of the first load. Raise a budget only when the change is intentional and
-the ADR is updated with the reason.
+If a budget fails, prefer reducing/splitting optional content out of first load.
+Raise a budget only intentionally and with ADR/docs updates.
 
 ## Current Main Baseline
 
-Measured on 2026-06-23 from `main` commit `076cec93ac5f` with
-`npm run performance:budgets`, which runs `npm run build` before checking
-`dist/`. All enforced checks passed, but the startup chunk and estimated load
-time are close to their current limits.
+Measured 2026-06-23 from `main` commit `076cec93ac5f` with
+`npm run performance:budgets`. All checks passed, but startup chunk and
+estimated load time are close to limits.
 
 | Metric | Current | Limit | Headroom |
 | --- | ---: | ---: | ---: |
@@ -54,14 +50,12 @@ time are close to their current limits.
 | Runtime requests | 4 files | 12 files | 8 files |
 | Estimated initial load | 3,455 ms (3.46 s) | 3.50 s | 45 ms |
 
-The largest runtime file is `assets/index-CqUWwpBU.js`. The measured runtime
-files are `index.html`, one CSS asset, one JavaScript chunk, and one direct PNG
-asset. The compressed transfer estimate is 482,123 bytes (470.82 KiB).
+Largest runtime file: `assets/index-CqUWwpBU.js`. Runtime files: `index.html`,
+one CSS asset, one JS chunk, one direct PNG. Compressed transfer estimate:
+482,123 bytes (470.82 KiB).
 
-Current committed `paris_paper_cutout` atlas inventory is separate from the
-generated `dist/` output. The build above does not emit atlas page files yet;
-some generated atlas groups remain inventory for future runtime wiring while
-the current build still imports selected processed PNGs directly.
+Committed `paris_paper_cutout` atlas inventory is separate from `dist/`; the
+build above does not emit atlas pages yet.
 
 | Atlas group | Page PNG | Metadata JSON | Pair total | Page | Frames |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -74,24 +68,19 @@ the current build still imports selected processed PNGs directly.
 | `batch1-path-candidates` | 489.96 KiB | 1.71 KiB | 491.67 KiB | 1002 x 500 | 4 |
 | `batch2-runtime-decor` | 26.65 KiB | 3.79 KiB | 30.45 KiB | 228 x 117 | 10 |
 
-Atlas totals are 1,379.84 KiB of PNG pages, 112.06 KiB of metadata, and
-1,491.90 KiB across all page/metadata pairs. The largest atlas page and largest
-atlas pair are both `batch1-path-candidates`. The existing atlas grouping
-metadata already records `maxPageSize` as 2048 x 2048, `padding` as 2, and
-`packingStatus` as `packed`; later P8.8 work can build on those groups instead
-of inventing path-based exceptions.
+Atlas totals: 1,379.84 KiB PNG, 112.06 KiB metadata, 1,491.90 KiB combined.
+Largest page/pair: `batch1-path-candidates`. Existing metadata already records
+`maxPageSize` 2048 x 2048, `padding` 2, and `packingStatus: packed`.
 
-## Frame-Rate Budget
+## Frame Rate
 
-When `?debug=1` or `?e2e=1` is present, the game publishes a rolling frame-rate
-sample on `window.__PARIS_PIGEON_DEBUG__.performance.frameRate`.
+With `?debug=1` or `?e2e=1`, the game publishes
+`window.__PARIS_PIGEON_DEBUG__.performance.frameRate`.
 
-The current acceptance target for browser smoke or manual validation is:
+Acceptance target after scene settle:
 
-- average FPS: at least 50 over the latest 120 frames
-- minimum rolling FPS: at least 30 over the latest 120 frames
-- viewport: 960 x 540 game canvas, after the scene has settled
+- average FPS >= 50 over latest 120 frames
+- minimum rolling FPS >= 30 over latest 120 frames
+- viewport: 960 x 540 game canvas
 
-The debug object reports `averageFps`, `minimumFps`, `sampledFrames`, and
-`windowMs` so future Playwright smoke tests can assert the same criteria without
-reaching into Phaser internals.
+Debug fields: `averageFps`, `minimumFps`, `sampledFrames`, `windowMs`.

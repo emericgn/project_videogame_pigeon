@@ -5,66 +5,52 @@ Date: 2026-06-23
 
 ## Context
 
-The browser game renders its primary HUD, prompts, dialogue, quest log,
-inventory, map, pause menu, and settings text inside the Phaser canvas. That
-keeps the visual presentation cohesive, but it does not expose critical game
-text to screen readers or other assistive technologies.
-
-ADR 0001 allows browser UI outside the canvas when it communicates with the
-Phaser runtime through typed services instead of direct scene mutation. P8.2
-needs a durable accessibility contract that can support the existing canvas UI
-and future DOM overlays without tying accessibility behavior to debug or e2e
-flags.
+The game renders HUD, prompts, dialogue, quest log, inventory, map, pause menu,
+and settings text inside the Phaser canvas. That keeps visuals cohesive but
+hides critical text from screen readers. ADR 0001 allows DOM UI outside the
+canvas through typed services, not direct scene mutation. P8.2 needs an
+accessibility contract that works in normal play, not only debug/e2e sessions.
 
 ## Decision
 
-Add a typed runtime UI text state service under `src/runtime/uiTextState.ts`.
-Scenes and future UI adapters publish critical game text through this service.
-Consumers subscribe to a read-only state snapshot. The safe default state is
-valid before Phaser has started and describes the game as loading.
+Add `src/runtime/uiTextState.ts`. Scenes/future UI adapters publish critical
+game text; consumers subscribe to read-only snapshots. Safe default state is
+valid before Phaser starts and describes loading.
 
-The UI text state contract includes:
+The UI text state includes:
 
-- current zone id, kind, and display name
-- active quest title, status, and objective text
-- active interaction prompt, when one is visible
-- active dialogue speaker and text, when dialogue is active
-- inventory and equipment summaries
-- active panel id and text
-- map, pause, and settings text
-- quest summaries for the quest log
-- optional recent audio caption or event text when runtime audio needs a
-  semantic caption surface
+- current zone id, kind, display name
+- active quest title, status, objective text
+- active interaction prompt
+- active dialogue speaker/text
+- inventory/equipment summaries
+- active panel id/text
+- map, pause, settings text
+- quest-log summaries
+- optional recent audio caption/event text
 
-Add a DOM mirror installer under `src/runtime/accessibilityMirror.ts`. The
-installer creates one visually hidden semantic region outside the Phaser canvas,
-subscribes to the UI text state, and updates stable DOM nodes with
-`data-testid` selectors. The mirror is installed on normal page load and must
-not depend on `?debug`, `?e2e`, or any development-only flag.
+Add `src/runtime/accessibilityMirror.ts`. It creates one visually hidden
+semantic region outside the Phaser canvas, subscribes to UI text state, and
+updates stable `data-testid` DOM nodes. It is installed on normal page load and
+must not depend on `?debug`, `?e2e`, or development-only flags.
 
-Live behavior is split by text purpose: the active objective, prompt, dialogue,
-panel, and optional audio caption use polite live regions with atomic updates.
-The region remains visually hidden but available to assistive technology.
+Active objective, prompt, dialogue, panel, and optional audio caption use polite
+atomic live regions. The region remains visually hidden but assistive-tech
+available.
 
 ## Consequences
 
-- Screen readers receive a semantic, testable representation of critical game
-  text while the canvas UI remains visually unchanged.
-- Runtime scenes publish text through a typed boundary instead of allowing DOM
-  code to inspect Phaser objects directly.
-- E2E tests can assert accessibility text from DOM state without relying on
-  debug state.
-- Future DOM UI work can reuse the same state service rather than inventing a
-  second UI contract.
-- Scene code still needs narrow publishing hooks until more UI moves out of the
-  Phaser scene.
+- Screen readers receive semantic, testable critical game text while canvas UI
+  remains visually unchanged.
+- Scenes publish through a typed boundary; DOM code does not inspect Phaser.
+- E2E tests can assert accessibility text from DOM state without debug state.
+- Future DOM UI can reuse the same state service.
+- Scene code needs narrow publishing hooks until more UI moves to DOM.
 
 ## Alternatives
 
-- Move all HUD and panels to DOM immediately. This would improve semantics, but
-  it is too broad for P8.2 and risks layout regressions.
-- Read Phaser text objects directly from the mirror. This was rejected because
-  it couples DOM accessibility to scene internals and makes future UI changes
-  harder.
-- Expose accessibility text only through debug or e2e state. This was rejected
-  because assistive technology support must exist in normal play sessions.
+- Move all HUD/panels to DOM now: too broad for P8.2 and layout-risky.
+- Read Phaser text objects directly: rejected; couples DOM accessibility to
+  scene internals.
+- Expose text only through debug/e2e state: rejected; accessibility must exist
+  in normal play.

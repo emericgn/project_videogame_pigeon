@@ -1,43 +1,40 @@
 # Contributing
 
-Use small, focused branches. One branch should cover one feature, fix, spec, or
-decision.
+Use small focused branches: one feature, fix, spec, or decision.
 
 ## Workflow
 
-1. Sync from latest `main` and `origin/main`.
+1. Sync latest `main`/`origin/main`.
 2. Read `AGENTS.md`, `TODO.md`, and accepted ADRs.
-3. Work from a TODO item, issue, spec, or explicit user instruction.
-4. Create a descriptive branch, for example `agent/p0-base-docs`.
-5. Keep edits inside the ownership scope for the task.
-6. Update docs, specs, or ADRs with the code or decision they explain.
-7. Validate the change and record the commands or inspection performed.
-8. Commit with a concise message.
+3. Work from a TODO item, issue, spec, or explicit instruction.
+4. Create a descriptive branch, e.g. `agent/p0-base-docs`.
+5. Keep edits within task ownership.
+6. Update docs/specs/ADRs with the code or decision they explain.
+7. Validate and record commands/inspection.
+8. Commit concisely.
 9. Re-sync with `main`; resolve conflicts without reverting unrelated work.
-10. Open a PR or merge only when validation passes and conflicts are resolved.
+10. Open/merge a PR only after validation passes and conflicts are resolved.
 
 Do not force-push shared branches. Do not clean unrelated untracked files or
-revert edits made by other contributors.
+revert edits from other contributors.
 
 ## Specs And ADRs
 
-- Use specs for gameplay scope, authoring rules, and data contracts.
-- Use ADRs for durable technical decisions.
-- ADR `0001` should choose the browser game engine and architecture before
-  stack, tooling, or runtime implementation work proceeds.
+- Specs: gameplay scope, authoring rules, data contracts.
+- ADRs: durable technical decisions.
+- ADR `0001` chooses engine/architecture before stack, tooling, or runtime work.
 
 ## Coding Style
 
-- Use 4 spaces for indentation in new and edited source code, scripts, config,
-  and structured documentation where indentation is needed.
-- Keep style-only changes scoped. Do not reformat unrelated existing files
-  solely to convert indentation.
+- Use 4-space indentation in new/edited source, scripts, config, and structured
+  docs where indentation is needed.
+- Keep style-only changes scoped.
 
 ## Validation
 
-Run project tooling once it exists: format, lint, typecheck, tests, build, and
-browser smoke tests for playable changes. Until tooling exists, inspect changed
-files directly and review `git diff`.
+Run available tooling: format, lint, typecheck, tests, build, and browser smoke
+tests for playable changes. Until tooling exists, inspect changed files and
+review `git diff`.
 
-For UI or gameplay changes, include screenshots or smoke-test notes in the PR
-when a playable build exists.
+For UI/gameplay changes, include screenshots or smoke notes in the PR once a
+playable build exists.

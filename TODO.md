@@ -4,6 +4,23 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## Active TODO
 
+- [ ] Agent communication skill merge follow-up. Current status: personal
+    `$caveman` skill installed at `~/.codex/skills/caveman`; branch
+    `codex/add-caveman-skill` pushed; PR #81
+    `https://github.com/JeanMichelChien/project_videogame_pigeon/pull/81`
+    opened with CI `Verify` passing. Remaining work: refresh/fix the
+    repo-local `JeanMichelChien` `gh` token, rerun
+    `GH_CONFIG_DIR="$(git rev-parse --path-format=absolute --git-dir)/gh-auth" gh auth status`,
+    merge PR #81, then switch to `main`, fetch `origin/main`, and fast-forward
+    local `main`. Validation already run: `npm run lint`, `npm run typecheck`,
+    Ruby YAML parse for `~/.codex/skills/caveman/SKILL.md` and
+    `agents/openai.yaml`; GitHub CI `Verify` passed. Blocker: immediately
+    before merge on 2026-06-23, repo-local `gh auth status` reported the
+    `JeanMichelChien` keyring token invalid. Next step: run
+    `GH_CONFIG_DIR="$(git rev-parse --path-format=absolute --git-dir)/gh-auth" gh auth refresh -h github.com`
+    or reauthenticate the repo-local profile, verify it is still
+    `JeanMichelChien`, then merge PR #81.
+
 - [ ] P8.8 Scalable visual performance budget model. Current status: P8.8.0
     baseline documented; ADR/budget model work starts at P8.8.1.
     Goal is to support richer zone art, denser environment detail, and future
@@ -244,38 +261,6 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
         e2e tests, dense-scene FPS samples, screenshots confirming no visual
         regression, and PR notes listing remaining known hot spots.
 
-- [ ] P8.16 Agent documentation context compression. Current status: planned.
-    Goal is to reduce context-window cost when agents load the codebase by
-    shortening ADRs and agent-heavy Markdown while preserving the same
-    decisions, requirements, safety posture, and project meaning.
-    - [ ] P8.16.0 Inventory Markdown that agents commonly load, including
-        `AGENTS.md`, `TODO.md`, `docs/adr/`, asset workflow docs, testing
-        checklists, and handoff/review guides. Classify each file as
-        agent-only, mixed human/agent, or user-facing; compress only ADRs and
-        mostly agent-facing docs unless the owner approves broader edits.
-    - [ ] P8.16.1 Define meaning-preservation rules before rewriting text:
-        retain ADR status/date/decision intent, MUST-level workflow and
-        security requirements, GitHub identity isolation, dependency and asset
-        approval gates, modular engine/content/theme/audio boundaries, quest
-        tone constraints, file paths, commands, IDs, and links.
-    - [ ] P8.16.2 Compress accepted ADRs and agent-heavy Markdown in small
-        batches. Prefer tighter sentences, deduplicated repeated context,
-        tables or bullets where clearer, and references to canonical docs;
-        avoid replacing local requirements with vague summaries.
-    - [ ] P8.16.3 Keep key-change rules intact. Any proposed semantic change to
-        architecture, security, workflow, dependencies, tooling defaults,
-        public exposure, or agent autonomy needs normal confirmation and an ADR
-        update where required; pure wording compression should not change
-        behavior.
-    - [ ] P8.16.4 Validate each batch with `git diff --check`, Markdown link or
-        reference checks where available, and a before/after word-count report
-        for every touched file. Include a reviewer checklist mapping preserved
-        ADR decisions and agent instructions to the compressed text.
-    - [ ] P8.16.5 Update PR notes with files compressed, word-count reduction,
-        validation run, known residual verbosity, and any docs intentionally
-        left uncompressed because they are content, player-facing, or still
-        actively changing.
-
 When new work is incomplete or blocked beyond these planned items, add an
 unchecked item here with the current status, remaining work, relevant files or
 branches, validation already run, known blockers, and the next concrete step.
@@ -337,3 +322,8 @@ items under `Active TODO` instead of expanding old completed subtasks.
   import, runtime animation support, content actor metadata, reduced-motion
   behavior, Stalingrad tone review, and first per-quest ambient actor roster.
   Evidence: ADR `0015` and `docs/review/p8-7-ambient-actors/`.
+- [x] P8.16 Agent documentation context compression. Compressed `AGENTS.md`,
+  accepted ADRs, and mostly agent-facing authoring, asset, performance, testing,
+  contract, and contribution docs while preserving workflow, security, GitHub
+  identity, modularity, quest tone, asset approval, and validation gates.
+  Evidence: `docs/review/p8-16-agent-doc-compression/`.
