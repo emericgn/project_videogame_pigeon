@@ -24,6 +24,9 @@ assets, layouts, names, or trademarked presentation.
 - User approval is not required to create, update, or merge pull requests for
   completed task work once the task requirements are clear, validation has run,
   and required checks pass.
+- After a pull request is merged, switch the worktree back to `main`, fetch
+  `origin/main`, and fast-forward local `main` before starting another task or
+  deleting local task branches.
 - This PR-and-merge requirement applies to new chats and subagents. Subagents
   may make scoped edits, but the coordinating agent must integrate the work,
   create or update the PR, and merge it to `main`.
