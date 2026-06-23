@@ -26,6 +26,10 @@ requests without separate user approval once task requirements are clear,
 validation has run, required checks pass, and the repository-local
 `JeanMichelChien` GitHub identity has been verified.
 
+After merging a pull request, agents must switch the worktree back to `main`,
+fetch `origin/main`, and fast-forward local `main` before starting another task
+or deleting local task branches.
+
 This autonomy applies only to the pull request lifecycle. It does not remove
 requirements to ask for confirmation on unclear requirements, key changes, risky
 external actions, public exposure, dependency trust decisions, secrets,
@@ -40,6 +44,8 @@ pull request clearly identified.
 
 - Small task branches and pull requests remain mandatory.
 - Completed, validated work can land without waiting for routine PR approval.
+- Post-merge local cleanup starts from the current default branch instead of a
+  stale task checkout.
 - The owner still controls requirements, safety-sensitive actions, and explicit
   confirmation points outside the routine PR lifecycle.
 - Agents must keep PR notes useful because the PR remains the audit trail for
