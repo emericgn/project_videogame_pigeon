@@ -4371,6 +4371,118 @@
           ]
         }
       ]
+    },
+    {
+      "id": "paris_paper_cutout-batch1-runtime-decor-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "batch1-runtime-decor",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/batch1-runtime-decor-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/batch1-runtime-decor-atlas.json",
+      "image_sha256": "4a44f0596e18e6b647ca86467fe62146c1669e9debfa2e0d4622c954adf6ecab",
+      "metadata_sha256": "29fa25bdcac26b4fe67fd3dccc1e88aaa1df92bdf553e3f34416793d021c75e0",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": false,
+      "project_use_only_asset_ids": [
+        "craftpix-crystal-yellow-3",
+        "craftpix-glassblower-light-animation-sheet",
+        "craftpix-ruins-brown-gray-2",
+        "craftpix-topdown-tree-broken-4",
+        "craftpix-topdown-tree-plain-2",
+        "craftpix-undead-bones-6"
+      ],
+      "members": [
+        {
+          "asset_id": "craftpix-topdown-tree-plain-2",
+          "file": "assets/processed/props/craftpix-topdown-tree-plain-2.png",
+          "frame_keys": [
+            "craftpix-topdown-tree-plain-2"
+          ]
+        },
+        {
+          "asset_id": "craftpix-topdown-tree-broken-4",
+          "file": "assets/processed/props/craftpix-topdown-tree-broken-4.png",
+          "frame_keys": [
+            "craftpix-topdown-tree-broken-4"
+          ]
+        },
+        {
+          "asset_id": "craftpix-undead-bones-6",
+          "file": "assets/processed/props/craftpix-undead-bones-6.png",
+          "frame_keys": [
+            "craftpix-undead-bones-6"
+          ]
+        },
+        {
+          "asset_id": "craftpix-crystal-yellow-3",
+          "file": "assets/processed/props/craftpix-crystal-yellow-3.png",
+          "frame_keys": [
+            "craftpix-crystal-yellow-3"
+          ]
+        },
+        {
+          "asset_id": "craftpix-ruins-brown-gray-2",
+          "file": "assets/processed/props/craftpix-ruins-brown-gray-2.png",
+          "frame_keys": [
+            "craftpix-ruins-brown-gray-2"
+          ]
+        },
+        {
+          "asset_id": "craftpix-glassblower-light-animation-sheet",
+          "file": "assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png",
+          "frame_keys": [
+            "craftpix-glassblower-light-animation-sheet/frame-0000"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_paper_cutout-batch1-path-candidates-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "batch1-path-candidates",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/batch1-path-candidates-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/batch1-path-candidates-atlas.json",
+      "image_sha256": "c137faf6d4239beb28acb656510b24252ad5b0659820c87eff549b9ab3d8f7eb",
+      "metadata_sha256": "35b708190a9b876c821d519ee7200b0fc6fd86f553483e9cb85b32c29e8dd3de",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": false,
+      "project_use_only_asset_ids": [
+        "craftpix-path-ground-grass-tileset",
+        "craftpix-path-road1-grass-tileset",
+        "craftpix-path-road1-tileset",
+        "craftpix-path-road2-tileset"
+      ],
+      "members": [
+        {
+          "asset_id": "craftpix-path-road1-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-road1-tileset.png",
+          "frame_keys": [
+            "craftpix-path-road1-tileset"
+          ]
+        },
+        {
+          "asset_id": "craftpix-path-road2-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-road2-tileset.png",
+          "frame_keys": [
+            "craftpix-path-road2-tileset"
+          ]
+        },
+        {
+          "asset_id": "craftpix-path-road1-grass-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-road1-grass-tileset.png",
+          "frame_keys": [
+            "craftpix-path-road1-grass-tileset"
+          ]
+        },
+        {
+          "asset_id": "craftpix-path-ground-grass-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-ground-grass-tileset.png",
+          "frame_keys": [
+            "craftpix-path-ground-grass-tileset"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -51,6 +51,8 @@ describe('asset atlas builder public API', () => {
             'metro',
             'ui',
             'vfx',
+            'batch1-runtime-decor',
+            'batch1-path-candidates',
         ]);
         expect(report.groups.map(stableGroupSummary)).toEqual(
             repeatedReport.groups.map(stableGroupSummary),

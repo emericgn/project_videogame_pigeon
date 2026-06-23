@@ -1,0 +1,136 @@
+{
+  "frames": {
+    "craftpix-topdown-tree-plain-2": {
+      "frame": {
+        "h": 64,
+        "w": 64,
+        "x": 2,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 64,
+        "w": 64,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 64,
+        "w": 64
+      }
+    },
+    "craftpix-topdown-tree-broken-4": {
+      "frame": {
+        "h": 64,
+        "w": 64,
+        "x": 68,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 64,
+        "w": 64,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 64,
+        "w": 64
+      }
+    },
+    "craftpix-undead-bones-6": {
+      "frame": {
+        "h": 64,
+        "w": 64,
+        "x": 134,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 64,
+        "w": 64,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 64,
+        "w": 64
+      }
+    },
+    "craftpix-crystal-yellow-3": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 200,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-ruins-brown-gray-2": {
+      "frame": {
+        "h": 80,
+        "w": 80,
+        "x": 2,
+        "y": 68
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 80,
+        "w": 80,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 80,
+        "w": 80
+      }
+    },
+    "craftpix-glassblower-light-animation-sheet/frame-0000": {
+      "frame": {
+        "h": 48,
+        "w": 128,
+        "x": 84,
+        "y": 68
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 48,
+        "w": 128,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 48,
+        "w": 128
+      }
+    }
+  },
+  "meta": {
+    "app": "paris-pigeon-adventure deterministic atlas packer",
+    "format": "RGBA8888",
+    "group": "batch1-runtime-decor",
+    "image": "batch1-runtime-decor-atlas.png",
+    "scale": "1",
+    "size": {
+      "h": 150,
+      "w": 234
+    },
+    "theme": "paris_paper_cutout"
+  }
+}
