@@ -1067,6 +1067,7 @@ export class BootScene extends Phaser.Scene {
       this.add.rectangle(0, 0, 24, 6, creamColor, 0.26),
       this.add.rectangle(8, 9, 34, 5, creamColor, 0.18),
     ]);
+    this.decorateInteractableWithVisualThemeSprite(interactable, prop);
   }
 
   private createPickupMarker(

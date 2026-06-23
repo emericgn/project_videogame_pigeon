@@ -60,3 +60,13 @@ Only add assets here when attribution is required or useful for traceability.
 - License: Custom itch.io asset license.
 - Changes made: Selected PNG tile export copied unchanged and renamed into project folders.
 - Used in: Project-approved isometric tile reference candidate.
+
+## CraftPix Batch1 Free Pixel Art Packs
+
+- Author: CraftPix.
+- Source: Owner-provided local archives; general freebie source https://craftpix.net/freebies/.
+- License: CraftPix Freebie Product License, referenced by embedded license files at https://craftpix.net/file-licenses/.
+- Approval: owner-approved for this personal non-commercial project on 2026-06-23; commercial release requires renewed verification before these entries can be marked commercial-approved.
+- Changes made: selected PNG files copied unchanged and renamed into project folders.
+- Used in: project-approved road/path, bridge/water, tree, UI-icon, cafe/workshop, crystal, ruin, cursed-land, and undead/Catacombes candidates.
+- Duplicate note: the second path-and-road archive named `craftpix-net-574220-free-path-and-road-top-down-pixel-tileset (1).zip` duplicates the imported path-and-road archive and was not imported separately.

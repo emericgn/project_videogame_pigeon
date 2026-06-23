@@ -245,6 +245,97 @@
           }
         }
       ]
+    },
+    {
+      "id": "batch1-runtime-decor",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/batch1-runtime-decor-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/batch1-runtime-decor-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "craftpix-topdown-tree-plain-2",
+          "file": "assets/processed/props/craftpix-topdown-tree-plain-2.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-topdown-tree-broken-4",
+          "file": "assets/processed/props/craftpix-topdown-tree-broken-4.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-undead-bones-6",
+          "file": "assets/processed/props/craftpix-undead-bones-6.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-crystal-yellow-3",
+          "file": "assets/processed/props/craftpix-crystal-yellow-3.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-ruins-brown-gray-2",
+          "file": "assets/processed/props/craftpix-ruins-brown-gray-2.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-glassblower-light-animation-sheet",
+          "file": "assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 128,
+            "frameHeight": 48,
+            "frames": [0]
+          }
+        }
+      ]
+    },
+    {
+      "id": "batch1-path-candidates",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/batch1-path-candidates-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/batch1-path-candidates-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "craftpix-path-road1-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-road1-tileset.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-path-road2-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-road2-tileset.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-path-road1-grass-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-road1-grass-tileset.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-path-ground-grass-tileset",
+          "file": "assets/processed/tilesets/craftpix-path-ground-grass-tileset.png",
+          "frame": {
+            "mode": "image"
+          }
+        }
+      ]
     }
   ]
 }

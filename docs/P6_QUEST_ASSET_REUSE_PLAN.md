@@ -23,6 +23,12 @@ Implementation status:
 - P6.8.1 completed the first Bois forest runtime replacement pass from the
   `forest` atlas group, with review screenshots under
   `docs/review/p6-8-1-bois-forest/`.
+- P6.10 imported the owner-approved CraftPix batch1 packs and wired a narrow
+  decorative runtime slice through visual-theme data only: two Bois tree
+  accents, Catacombes bone/crystal accents, a Marais plinth glow, and a
+  Republique rubble accent. Roads, bridges, UI icons, glassblower interiors,
+  cursed-land, and heavier undead assets remain imported candidates until
+  exact crop, tone, or atlas review promotes them.
 
 ## Owner Visual Review
 
@@ -107,6 +113,68 @@ P6.7 groups selected approved assets into metadata-only atlas groups:
 Actual packed atlas PNG/JSON output is still blocked on choosing a reviewed
 packer. Until then, Phaser loads the selected PNGs directly through Vite.
 
+## CraftPix Batch1 Review
+
+Review inputs: three read-only subagents inspected the owner-provided CraftPix
+batch1 archives in parallel. The road archive with suffix `(1)` is an exact
+duplicate of the imported path-and-road archive, so only one road archive was
+imported. Embedded license files point to the CraftPix file-license page, and
+the manifest records project-owner non-commercial approval while keeping the
+new batch blocked from future commercial release until rights are reverified.
+
+Promoted for the current runtime slice:
+
+- `craftpix-topdown-tree-plain-2` and `craftpix-topdown-tree-broken-4` as
+  decorative-only Bois de Vincennes accents.
+- `craftpix-undead-bones-6` and `craftpix-crystal-yellow-3` as small
+  Catacombes clue/decor accents.
+- `craftpix-glassblower-light-animation-sheet` frame 0 as a warm Marais
+  gallery plinth glow.
+- `craftpix-ruins-brown-gray-2` as a neutral Republique/Catacombes rubble
+  accent.
+
+Promoted as atlas or crop candidates, but not runtime-wired in this pass:
+
+- `craftpix-path-road1-tileset`, `craftpix-path-road2-tileset`,
+  `craftpix-path-road1-grass-tileset`, and
+  `craftpix-path-ground-grass-tileset` for future Paris pavement, terrace
+  lanes, quays, and park service paths. These sheets contain connected chunks,
+  so future runtime use should crop exact pieces rather than treating every
+  16x16 cell as a standalone readable prop.
+
+Held:
+
+- `craftpix-bridges-topdown-tileset` and
+  `craftpix-bridges-water-animation-sheet` until exact bridge/water pieces and
+  frame sizes are selected.
+- `craftpix-fantasy-ui-icons-16x16-sheet` until exact UI cells are selected;
+  fantasy weapons, armor, spells, skulls, and unrelated RPG icons should stay
+  out of the Paris UI skin.
+- `craftpix-glassblower-interior-objects-sheet`,
+  `craftpix-glassblower-doors-windows-sheet`,
+  `craftpix-glassblower-walls-interior-tileset`, and
+  `craftpix-glassblower-forge-prop` until exact cafe/gallery crops are chosen.
+  The forge and rustic exterior pieces are weak Paris fits.
+- Large top-down tree variants, baked-shadow tree variants, black/white
+  crystals, blue-gray ruin/statue pieces, undead skull piles, undead rocky
+  ground, cursed-land rocks/ruins/water/ground, and all horror-heavy cursed
+  plants or body-horror props until stricter tone review.
+
+New atlas metadata:
+
+- `batch1-runtime-decor` groups only the six promoted runtime IDs listed above.
+- `batch1-path-candidates` groups the four reviewed path/road sheets as
+  metadata-only candidates.
+
+Runtime validation expectations:
+
+- Debug/e2e state should show the six promoted runtime IDs as project-approved
+  and not commercial-approved.
+- Held batch assets such as `craftpix-fantasy-ui-icons-16x16-sheet`,
+  `craftpix-bridges-topdown-tileset`, `craftpix-cursed-land-ground-tileset`,
+  and `craftpix-undead-skull-pile` must remain absent from the default visual
+  theme runtime sprites.
+
 ## Quest Subtasks
 
 ### `bois_de_vincennes_free_party`
@@ -115,7 +183,10 @@ Approved candidates: `bois-de-vincennes-forest-tileset-32x32`,
 `bois-de-vincennes-forest-rocks-124x124-sheet`,
 `bois-de-vincennes-forest-leaves-32x32-sheet`,
 `bois-de-vincennes-forest-tree-1`, `bois-de-vincennes-forest-tree-2`, and
-`bois-de-vincennes-forest-tree-3`.
+`bois-de-vincennes-forest-tree-3`. CraftPix batch1 adds
+`craftpix-topdown-tree-plain-2` and `craftpix-topdown-tree-broken-4` as
+decorative-only runtime accents, plus `craftpix-path-road1-grass-tileset` and
+`craftpix-path-ground-grass-tileset` as future path/ground crop candidates.
 
 Conditional or held candidates:
 
@@ -161,6 +232,12 @@ Approved candidates: `catacombes-cave-tileset-32x32`,
 `catacombes-cave-minerals-32x32-sheet` for the cave base, plus
 `craftpix-undead-loot-icon-07-32x32`, `craftpix-mineral-icon-01-32x32`, and
 `craftpix-mineral-icon-10-32x32` for Catacombes clues or route markers.
+CraftPix batch1 adds `craftpix-undead-bones-6` and
+`craftpix-crystal-yellow-3` as decorative runtime accents, and holds
+`craftpix-undead-skull-pile`, `craftpix-undead-ground-rocks-tileset`,
+`craftpix-crystal-black-1`, `craftpix-crystal-white-1`,
+`craftpix-ruins-brown-gray-2`, and cursed-land rocks/ruins/water as future
+underground candidates pending stricter tone and crop review.
 
 Conditional or held candidates:
 
@@ -200,7 +277,10 @@ Approved candidates: `interior-isometric-floor-atlas-96x96`,
 `seth-boyles-32rogues-rogue-baker-32x32`,
 `seth-boyles-32rogues-rogue-scholar-32x32`,
 `seth-boyles-32rogues-rogue-elderly-woman-32x32`, and
-`seth-boyles-32rogues-item-book-32x32`.
+`seth-boyles-32rogues-item-book-32x32`. CraftPix batch1 adds
+`craftpix-glassblower-light-animation-sheet` frame 0 as a decorative plinth
+glow and holds glassblower interior objects, walls, doors/windows, forge, and
+characters until exact cafe/gallery crops are selected.
 
 Conditional or held candidates:
 
@@ -237,7 +317,10 @@ Approved candidates: `generic-isometric-jumpstart-tileset`,
 `seth-boyles-32rogues-animal-swan-32x32`,
 `seth-boyles-32rogues-item-scroll-2-32x32`,
 `seth-boyles-32rogues-item-page-32x32`, and
-`seth-boyles-32rogues-rogue-shopkeep-32x32`.
+`seth-boyles-32rogues-rogue-shopkeep-32x32`. CraftPix batch1 adds
+`craftpix-path-road1-tileset` and `craftpix-bridges-topdown-tileset` as strong
+future quay/crossing candidates, but both need exact crop/placement review
+before runtime use.
 
 Conditional or held candidates:
 
@@ -273,7 +356,9 @@ Approved candidates: `interior-isometric-floor-atlas-96x96`,
 `seth-boyles-32rogues-rogue-baker-32x32`,
 `seth-boyles-32rogues-item-bread-32x32`,
 `seth-boyles-32rogues-item-bottle-32x32`, and
-`seth-boyles-32rogues-item-coin-32x32`.
+`seth-boyles-32rogues-item-coin-32x32`. CraftPix batch1 adds
+`craftpix-path-road2-tileset` as a future terrace-lane pavement candidate,
+pending crop review.
 
 Conditional or held candidates:
 
@@ -387,7 +472,9 @@ Approved candidates: `generic-isometric-jumpstart-tileset`,
 `craftpix-cyberpunk-icon-33-32x32`,
 `seth-boyles-32rogues-rogue-shopkeep-32x32`,
 `seth-boyles-32rogues-rogue-elderly-woman-32x32`, and
-`seth-boyles-32rogues-item-page-32x32`.
+`seth-boyles-32rogues-item-page-32x32`. CraftPix batch1 adds
+`craftpix-ruins-brown-gray-2` as a decorative runtime rubble accent and holds
+blue-gray ruin/statue pieces for future exact placement review.
 
 Conditional or held candidates:
 

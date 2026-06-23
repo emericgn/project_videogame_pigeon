@@ -19,6 +19,22 @@ const expectedBoisForestAssetIds = [
   'bois-de-vincennes-forest-tree-3',
 ] as const;
 
+const expectedCraftPixBatch1RuntimeAssetIds = [
+  'craftpix-topdown-tree-plain-2',
+  'craftpix-topdown-tree-broken-4',
+  'craftpix-undead-bones-6',
+  'craftpix-crystal-yellow-3',
+  'craftpix-ruins-brown-gray-2',
+  'craftpix-glassblower-light-animation-sheet',
+] as const;
+
+const heldCraftPixBatch1RuntimeAssetIds = [
+  'craftpix-fantasy-ui-icons-16x16-sheet',
+  'craftpix-bridges-topdown-tileset',
+  'craftpix-cursed-land-ground-tileset',
+  'craftpix-undead-skull-pile',
+] as const;
+
 describe('visual theme manifests', () => {
   it('loads the default visual theme manifest into Phaser-friendly colors', () => {
     const theme = loadVisualTheme(defaultVisualThemeManifest);
@@ -92,8 +108,29 @@ describe('visual theme manifests', () => {
       height: 32,
     });
 
-    expect(new Set(boisWorldSprites.map((sprite) => sprite.assetId))).toEqual(
-      new Set(expectedBoisForestAssetIds),
+    const expectedBoisForestAssetIdSet = new Set(expectedBoisForestAssetIds);
+    const boisForestReplacementSprites = boisWorldSprites.filter((sprite) =>
+      expectedBoisForestAssetIdSet.has(
+        sprite.assetId as (typeof expectedBoisForestAssetIds)[number],
+      ),
+    );
+
+    expect(
+      new Set(boisForestReplacementSprites.map((sprite) => sprite.assetId)),
+    ).toEqual(new Set(expectedBoisForestAssetIds));
+    expect(
+      boisForestReplacementSprites.every(
+        (sprite) => sprite.target.kind === 'zone',
+      ),
+    ).toBe(true);
+    expect(
+      boisWorldSprites.map((sprite) => sprite.assetId),
+    ).toEqual(
+      expect.arrayContaining([
+        ...expectedBoisForestAssetIds,
+        'craftpix-topdown-tree-plain-2',
+        'craftpix-topdown-tree-broken-4',
+      ]),
     );
     expect(
       boisWorldSprites.every((sprite) => sprite.target.kind === 'zone'),
@@ -108,6 +145,51 @@ describe('visual theme manifests', () => {
         (sprite) => sprite.id === 'craftpix-cyberpunk-icon-19-32x32',
       ),
     ).toBe(false);
+  });
+
+  it('wires the reviewed CraftPix batch1 decorative runtime slice through theme data', () => {
+    const theme = loadVisualTheme(defaultVisualThemeManifest);
+    const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
+    const worldSpriteAssetIds = new Set(
+      theme.worldSprites.map((sprite) => sprite.assetId),
+    );
+
+    for (const assetId of expectedCraftPixBatch1RuntimeAssetIds) {
+      expect(sprites.get(assetId)?.approval).toEqual({
+        approvedForCommercialUse: false,
+        approvedForProjectUse: true,
+      });
+      expect(worldSpriteAssetIds.has(assetId)).toBe(true);
+    }
+
+    expect(
+      sprites.get('craftpix-glassblower-light-animation-sheet')?.frameSize,
+    ).toEqual({
+      width: 128,
+      height: 48,
+    });
+    expect(
+      theme.worldSprites.find(
+        (sprite) =>
+          sprite.id === 'marais-craftpix-plinth-warm-light',
+      )?.target,
+    ).toEqual({
+      kind: 'interactable',
+      id: 'prop_gallery_living_art_plinth',
+    });
+    expect(
+      theme.worldSprites.find(
+        (sprite) => sprite.id === 'republique-craftpix-rubble-corner',
+      )?.target,
+    ).toEqual({
+      kind: 'zone',
+      id: 'place_republique_strike',
+    });
+
+    for (const assetId of heldCraftPixBatch1RuntimeAssetIds) {
+      expect(sprites.has(assetId)).toBe(false);
+      expect(worldSpriteAssetIds.has(assetId)).toBe(false);
+    }
   });
 
   it('validates the committed default visual theme manifest', () => {

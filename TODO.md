@@ -274,6 +274,30 @@ and performance checks.
     members. Any future commercial release must either reverify rights, replace
     those assets, or exclude the affected atlas group from the commercial build;
     record the list in the atlas docs or release docs, not only in PR notes.
+- [x] P6.10 Import and wire the owner-approved CraftPix batch1 packs for this
+  personal non-commercial project without changing quest logic, collision, or
+  packed-atlas status.
+  - [x] P6.10.1 Use subagents to inventory the trees/bridges/roads packs,
+    UI/glassblower/crystal packs, and ruins/cursed/undead packs in parallel.
+    Record duplicate road archive handling, embedded license/readme evidence,
+    source-page/source-folder recommendations, and tone-risk holds.
+  - [x] P6.10.2 Add deterministic import coverage in
+    `scripts/assets/import_craftpix_batch1_assets.js`, copy only selected PNGs
+    into `assets/source/external` and `assets/processed`, and update manifest
+    provenance with project-use approval, source archive members, SHA-256 notes,
+    and non-commercial/commercial-review separation.
+  - [x] P6.10.3 Update review metadata in
+    `assets/atlases/paris_paper_cutout/asset-selections.json` and
+    `assets/atlases/paris_paper_cutout/atlas-groups.json` so promoted runtime
+    assets, atlas-only path candidates, and held/rejected horror, fantasy UI,
+    bridge, shadow, and body-horror candidates are explicit.
+  - [x] P6.10.4 Wire a small decorative runtime slice through visual-theme data:
+    two Bois tree accents, Catacombes bone/crystal accents, a Marais plinth glow,
+    and a Republique rubble accent. Keep broad road/bridge/UI/cursed-land sheets
+    imported as reviewed candidates only.
+  - [x] P6.10.5 Update docs and focused tests for the batch. Validation includes
+    asset manifest checks, visual-theme unit coverage, browser debug-state
+    coverage for placed assets, build, and performance budgets.
 
 ### P6 Quest Asset Reuse Subtasks
 

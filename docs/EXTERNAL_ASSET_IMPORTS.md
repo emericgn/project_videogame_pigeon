@@ -137,3 +137,113 @@ The per-quest reuse plan is tracked in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`.
 Exact cell/frame choices are tracked in
 `assets/atlases/paris_paper_cutout/asset-selections.json`, and reviewed atlas
 groups are tracked in `assets/atlases/paris_paper_cutout/atlas-groups.json`.
+
+## CraftPix Batch1 Imported Packs
+
+The import command is:
+
+```sh
+node scripts/assets/import_craftpix_batch1_assets.js
+```
+
+This batch uses owner-provided CraftPix archives from `/Users/emegon/Downloads/batch1`.
+The project owner confirmed non-commercial artist approval for this personal
+project on 2026-06-23. The embedded license files point to
+`https://craftpix.net/file-licenses/`, and the manifest keeps these new entries
+`approved_for_project_use: true` and `approved_for_commercial_use: false` until
+commercial rights are explicitly reverified.
+
+Subagents performed read-only archive inventory in parallel:
+
+- Trees, bridges, and roads: confirmed the second path-and-road zip is a
+  byte-identical duplicate and should not be imported separately.
+- UI icons, glassblower workshop, and crystals: identified exact-cell review
+  needs for UI and cafe/gallery props.
+- Ruins, cursed land, and undead tilesets: separated neutral Catacombes/rubble
+  candidates from horror/body-heavy material that should stay held or rejected.
+
+Imported pack coverage:
+
+| Pack | Imported use | Project use | Commercial release |
+| --- | --- | --- | --- |
+| Free Top-Down Trees Pixel Art | Selected plain, moss, and broken tree candidates | approved | not marked approved |
+| Free Bridges Top-Down Pixel Art Asset Pack | Bridge and water-animation source sheets | approved | not marked approved |
+| Free Path and Road Top-Down Pixel Tileset | Road, grass path, and ground-grass candidate sheets | approved | not marked approved |
+| Free Basic Pixel Art Fantasy Icons 16x16 | Whole UI icon sheet for future exact-cell review | approved | not marked approved |
+| Free Glassblowers Workshop Top-Down Pixel Art Asset | Interior objects, walls, doors/windows, forge, and light sheet candidates | approved | not marked approved |
+| Top-Down Crystals Pixel Art | Black, white, and small yellow crystal props | approved | not marked approved |
+| Free Top-Down Ruins Pixel Art | Neutral blue-gray and brown-gray ruin/rubble candidates | approved | not marked approved |
+| Free Cursed Land Top-Down Pixel Art Tileset | Dark ground, bridge, water-coast, rock, and ruin candidates | approved | not marked approved |
+| Free Undead Tileset Top Down Pixel Art | Rocky ground, bones, skull pile, ruin, and crystal candidates | approved | not marked approved |
+
+Runtime wiring in this batch is intentionally narrow. The default visual theme
+preloads only these new reviewed IDs:
+
+- `craftpix-topdown-tree-plain-2`
+- `craftpix-topdown-tree-broken-4`
+- `craftpix-undead-bones-6`
+- `craftpix-crystal-yellow-3`
+- `craftpix-ruins-brown-gray-2`
+- `craftpix-glassblower-light-animation-sheet`
+
+They are placed as decorative-only overlays in Bois de Vincennes, Catacombes,
+Le Marais, and Republique. They do not affect collision, quest progression,
+hit areas, or authored content-pack data.
+
+## CraftPix Batch1 Processed Assets Added
+
+Trees and nature props:
+
+- `assets/processed/props/craftpix-topdown-tree-plain-1.png`
+- `assets/processed/props/craftpix-topdown-tree-plain-2.png`
+- `assets/processed/props/craftpix-topdown-tree-moss-1.png`
+- `assets/processed/props/craftpix-topdown-tree-broken-4.png`
+
+Roads, bridges, water, and terrain:
+
+- `assets/processed/tilesets/craftpix-bridges-topdown-tileset.png`
+- `assets/processed/vfx/craftpix-bridges-water-animation-sheet.png`
+- `assets/processed/tilesets/craftpix-path-road1-tileset.png`
+- `assets/processed/tilesets/craftpix-path-road2-tileset.png`
+- `assets/processed/tilesets/craftpix-path-road1-grass-tileset.png`
+- `assets/processed/tilesets/craftpix-path-ground-grass-tileset.png`
+- `assets/processed/tilesets/craftpix-cursed-land-ground-tileset.png`
+- `assets/processed/tilesets/craftpix-cursed-land-bridges-tileset.png`
+- `assets/processed/tilesets/craftpix-cursed-land-water-coasts-tileset.png`
+- `assets/processed/tilesets/craftpix-undead-ground-rocks-tileset.png`
+
+Cafe, gallery, UI, VFX, and underground props:
+
+- `assets/processed/ui/craftpix-fantasy-ui-icons-16x16-sheet.png`
+- `assets/processed/props/craftpix-glassblower-interior-objects-sheet.png`
+- `assets/processed/props/craftpix-glassblower-doors-windows-sheet.png`
+- `assets/processed/tilesets/craftpix-glassblower-walls-interior-tileset.png`
+- `assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png`
+- `assets/processed/props/craftpix-glassblower-forge-prop.png`
+- `assets/processed/props/craftpix-crystal-black-1.png`
+- `assets/processed/props/craftpix-crystal-white-1.png`
+- `assets/processed/props/craftpix-crystal-yellow-3.png`
+- `assets/processed/props/craftpix-ruins-blue-gray-1.png`
+- `assets/processed/props/craftpix-ruins-blue-gray-3.png`
+- `assets/processed/props/craftpix-ruins-brown-gray-2.png`
+- `assets/processed/props/craftpix-cursed-land-rock-1.png`
+- `assets/processed/props/craftpix-cursed-land-ruins-2-1.png`
+- `assets/processed/props/craftpix-undead-bones-6.png`
+- `assets/processed/props/craftpix-undead-skull-pile.png`
+- `assets/processed/props/craftpix-undead-ruin-1.png`
+- `assets/processed/props/craftpix-undead-crystal-1.png`
+
+## CraftPix Batch1 Hold For Later
+
+Keep these assets out of runtime until a future exact-cell or crop review:
+
+- Bridge sheet pieces and water animation frames.
+- Whole fantasy UI icon sheet, especially fantasy weapons, armor, spell, skull,
+  and unrelated RPG icons.
+- Glassblower interior object, doors/windows, forge, exterior, and character
+  sheets except the promoted warm-light frame.
+- Large top-down tree variants and all baked-shadow tree variants.
+- Cursed-land body-horror plants, veins, eye plants, fetuses, meat flowers,
+  tentacles, and heavy horror props.
+- Skull-heavy undead props outside Catacombes, and any undead/cursed material
+  in Stalingrad or RATP contexts without explicit tone review.

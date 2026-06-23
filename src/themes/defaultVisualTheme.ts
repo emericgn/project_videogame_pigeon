@@ -12,6 +12,12 @@ import forestTree1Url from '../../assets/processed/props/bois-de-vincennes-fores
 import forestTree2Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-2.png';
 import forestTree3Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-3.png';
 import forestTileset32x32Url from '../../assets/processed/tilesets/bois-de-vincennes-forest-tileset-32x32.png';
+import craftpixCrystalYellow3Url from '../../assets/processed/props/craftpix-crystal-yellow-3.png';
+import craftpixRuinsBrownGray2Url from '../../assets/processed/props/craftpix-ruins-brown-gray-2.png';
+import craftpixTopdownTreeBroken4Url from '../../assets/processed/props/craftpix-topdown-tree-broken-4.png';
+import craftpixTopdownTreePlain2Url from '../../assets/processed/props/craftpix-topdown-tree-plain-2.png';
+import craftpixUndeadBones6Url from '../../assets/processed/props/craftpix-undead-bones-6.png';
+import craftpixGlassblowerLightAnimationSheetUrl from '../../assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png';
 import cyberpunkIcon01Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png';
 import cyberpunkIcon08Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png';
 import cyberpunkIcon33Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png';
@@ -215,6 +221,88 @@ export const defaultVisualThemeManifest = {
       size: {
         width: 48,
         height: 64,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-topdown-tree-plain-2',
+      source: {
+        path: 'props/craftpix-topdown-tree-plain-2.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixTopdownTreePlain2Url,
+      },
+      size: {
+        width: 64,
+        height: 64,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-topdown-tree-broken-4',
+      source: {
+        path: 'props/craftpix-topdown-tree-broken-4.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixTopdownTreeBroken4Url,
+      },
+      size: {
+        width: 64,
+        height: 64,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-undead-bones-6',
+      source: {
+        path: 'props/craftpix-undead-bones-6.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixUndeadBones6Url,
+      },
+      size: {
+        width: 64,
+        height: 64,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-crystal-yellow-3',
+      source: {
+        path: 'props/craftpix-crystal-yellow-3.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixCrystalYellow3Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-ruins-brown-gray-2',
+      source: {
+        path: 'props/craftpix-ruins-brown-gray-2.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixRuinsBrownGray2Url,
+      },
+      size: {
+        width: 80,
+        height: 80,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-glassblower-light-animation-sheet',
+      source: {
+        path: 'vfx/craftpix-glassblower-light-animation-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixGlassblowerLightAnimationSheetUrl,
+      },
+      size: {
+        width: 128,
+        height: 288,
+      },
+      frameSize: {
+        width: 128,
+        height: 48,
       },
       approval: projectApprovedOnly,
     },
@@ -507,6 +595,121 @@ export const defaultVisualThemeManifest = {
       alpha: 0.68,
       depthOffset: -6,
       frame: 1,
+    },
+    {
+      id: 'bois-night-craftpix-plain-tree',
+      assetId: 'craftpix-topdown-tree-plain-2',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 548,
+        y: 318,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.86,
+      },
+      scale: 1.2,
+      alpha: 0.9,
+      depthOffset: -18,
+    },
+    {
+      id: 'bois-night-craftpix-broken-tree',
+      assetId: 'craftpix-topdown-tree-broken-4',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 448,
+        y: 812,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.86,
+      },
+      scale: 1.15,
+      alpha: 0.78,
+      depthOffset: -14,
+    },
+    {
+      id: 'catacombes-craftpix-bone-alcove',
+      assetId: 'craftpix-undead-bones-6',
+      target: {
+        kind: 'interactable',
+        id: 'prop_catacombes_echo_skull_alcove',
+      },
+      position: {
+        x: -22,
+        y: -8,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.8,
+      alpha: 0.9,
+      depthOffset: 2,
+    },
+    {
+      id: 'catacombes-craftpix-candle-glow',
+      assetId: 'craftpix-crystal-yellow-3',
+      target: {
+        kind: 'interactable',
+        id: 'prop_catacombes_loose_candles',
+      },
+      position: {
+        x: 18,
+        y: -10,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.15,
+      alpha: 0.88,
+      depthOffset: 2,
+    },
+    {
+      id: 'marais-craftpix-plinth-warm-light',
+      assetId: 'craftpix-glassblower-light-animation-sheet',
+      target: {
+        kind: 'interactable',
+        id: 'prop_gallery_living_art_plinth',
+      },
+      position: {
+        x: 0,
+        y: -58,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.46,
+      alpha: 0.82,
+      depthOffset: -2,
+      frame: 0,
+    },
+    {
+      id: 'republique-craftpix-rubble-corner',
+      assetId: 'craftpix-ruins-brown-gray-2',
+      target: {
+        kind: 'zone',
+        id: 'place_republique_strike',
+      },
+      position: {
+        x: 872,
+        y: 662,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.74,
+      },
+      scale: 0.78,
+      alpha: 0.82,
+      depthOffset: -8,
     },
     {
       id: 'catacombes-bone-permit-icon',
