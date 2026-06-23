@@ -524,3 +524,17 @@ deployment posture, create or update an ADR before implementation.
   quest-bible route spec, and `docs/testing/player-behavior/`. Validation:
   Playwright or dated manual report evidence, no debug shortcuts unless clearly
   justified in the report, and `npm run test:e2e` passing.
+- [ ] P8.6 Remove legacy or obsolete comments and code. Current status: no
+  dedicated cleanup audit has been recorded after the P5-P8 runtime, UI,
+  accessibility, audio, and quest-bible changes. Remaining work: search for
+  stale comments, obsolete TODO/FIXME notes, unused helpers, unreachable
+  branches, redundant compatibility shims, and dead test fixtures; remove or
+  rewrite only entries that no longer describe current behavior. Preserve
+  documented save compatibility, content-pack contracts, debug/e2e surfaces, and
+  ADR-backed boundaries unless the cleanup PR includes the replacement docs and
+  tests. Relevant files: start with `src/`, `tests/`, `docs/`, `TODO.md`, and
+  accepted ADRs; use TypeScript, ESLint, and targeted `rg` searches to identify
+  candidates before editing. Validation: commit the audit notes or PR summary,
+  keep behavior changes out of scope unless proven dead by tests, and run
+  `npm run typecheck`, `npm run lint`, `npm run test`, plus `npm run test:e2e`
+  when runtime, UI, save/load, quest, or browser-facing code changes.
