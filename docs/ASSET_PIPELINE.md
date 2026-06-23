@@ -292,6 +292,28 @@ Atlas rules:
 Atlases are runtime outputs, but they do not replace raw or processed source
 records. The manifest must preserve the source-to-processed-to-atlas chain.
 
+ADR `0013` accepts a dependency-free local atlas packer for P6.9. The builder
+uses `assets/atlases/paris_paper_cutout/atlas-groups.json` as its input,
+including the top-level `padding` value, and emits one packed PNG plus one
+Phaser TexturePacker JSON Hash metadata file per atlas group under
+`assets/atlases/paris_paper_cutout/`. Frames are unrotated, untrimmed, and
+separated by transparent RGBA padding.
+
+Generated atlas frame keys must remain stable:
+
+- image assets use `<assetId>`
+- sheet and tileset frames use `<assetId>/frame-0000`,
+  `<assetId>/frame-0001`, and so on
+
+Generated atlas metadata belongs in a top-level `atlases[]` manifest array, not
+in the processed-asset `assets[]` list. Each entry records the atlas image and
+metadata paths, sha256 hashes, approval scope, project-only member IDs, and the
+source processed files plus frame keys contributed by each member. For P6.9,
+atlas `scope` is `project`; `approved_for_project_use` is true only when every
+member is project-approved; `approved_for_commercial_use` is true only when
+every member is commercially approved; and `project_use_only_asset_ids` lists
+member IDs that are project-approved but not commercial-approved.
+
 ## License Validation Gate
 
 An asset is ready for gameplay wiring only when all of these are true:

@@ -9,7 +9,22 @@ is not implemented or the runtime target is not fully known.
 - Build tool: Vite (devDependencies vite@^8.0.16)
 - Atlas pipeline: not implemented; placeholder TODO artifact required
 - Manifest: assets/licenses/asset_manifest.json
-- Approved PNG atlas candidates: 47
+- Approved PNG atlas candidates: 69
+
+## Accepted P6.9.1 Decision
+
+ADR `0013` accepts a deterministic local atlas packer. P6.9 will not add a
+package dependency for atlas generation. The builder will reuse repository-local
+PNG RGBA helpers and emit deterministic Phaser-compatible atlas metadata.
+
+Generated atlas outputs stay under `assets/atlases/paris_paper_cutout/` using
+the output paths reserved by `atlas-groups.json`. JSON uses Phaser
+TexturePacker JSON Hash format with deterministic `frames` and `meta`,
+unrotated and untrimmed frames, stable frame keys, and transparent padding from
+the top-level `atlas-groups.json` `padding` value. The asset manifest keeps
+processed assets in `assets[]` and records generated atlas outputs in a
+top-level `atlases[]` array with hashes, approval scope, project-only member
+IDs, source members, and stable frame keys.
 
 ## Reviewed Metadata Now Present
 
@@ -30,7 +45,7 @@ pages are generated yet.
 
 ## Implementation Tasks
 
-- Choose and review a deterministic atlas-packing implementation.
+- Implement the accepted deterministic local atlas-packing implementation.
 - Keep `assets/atlases/paris_paper_cutout/atlas-groups.json` in sync with
   selected project-approved runtime art.
 - Preserve source-to-processed-to-atlas manifest traceability.
