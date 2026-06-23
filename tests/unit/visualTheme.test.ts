@@ -7,6 +7,7 @@ import {
 import {
   hexColorToNumber,
   loadVisualTheme,
+  resolveVisualWorldSpriteAnimationFrame,
   validateVisualThemeManifest,
   type VisualThemeManifest,
 } from '../../src/themes/visualTheme';
@@ -291,6 +292,72 @@ describe('visual theme manifests', () => {
     }
   });
 
+  it('validates and resolves visual theme world sprite animation timing', () => {
+    const animatedManifest = {
+      ...defaultVisualThemeManifest,
+      worldSprites: [
+        {
+          id: 'marais-plinth-light-animated-test',
+          assetId: 'craftpix-glassblower-light-animation-sheet',
+          target: {
+            kind: 'interactable',
+            id: 'prop_gallery_living_art_plinth',
+          },
+          position: {
+            x: 0,
+            y: -58,
+          },
+          animation: {
+            frames: [0, 1, 2],
+            frameRate: 4,
+            reducedMotionFrame: 1,
+            phaseOffsetMs: 125,
+          },
+        },
+      ],
+    } satisfies VisualThemeManifest;
+
+    const theme = loadVisualTheme(animatedManifest);
+    const animation = theme.worldSprites[0]?.animation;
+
+    expect(validateVisualThemeManifest(animatedManifest)).toEqual({
+      ok: true,
+      errors: [],
+    });
+    expect(animation).toEqual({
+      frames: [0, 1, 2],
+      frameRate: 4,
+      reducedMotionFrame: 1,
+      phaseOffsetMs: 125,
+    });
+
+    if (!animation) {
+      throw new Error('Expected animated world sprite test animation.');
+    }
+
+    expect(
+      resolveVisualWorldSpriteAnimationFrame(animation, 0, false),
+    ).toEqual({
+      frame: 0,
+      frameIndex: 0,
+      reducedMotion: false,
+    });
+    expect(
+      resolveVisualWorldSpriteAnimationFrame(animation, 125, false),
+    ).toEqual({
+      frame: 1,
+      frameIndex: 1,
+      reducedMotion: false,
+    });
+    expect(
+      resolveVisualWorldSpriteAnimationFrame(animation, 0, true),
+    ).toEqual({
+      frame: 1,
+      frameIndex: 1,
+      reducedMotion: true,
+    });
+  });
+
   it('wires the CraftPix batch2 decorative runtime slice as direct small PNGs', () => {
     const theme = loadVisualTheme(defaultVisualThemeManifest);
     const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
@@ -504,6 +571,44 @@ describe('visual theme manifests', () => {
         'worldSprites.bad world sprite.position.x must be finite.',
         'worldSprites.bad world sprite.scale must be greater than 0.',
         'worldSprites.bad world sprite.alpha must be between 0 and 1.',
+      ]),
+    );
+  });
+
+  it('rejects invalid visual theme world sprite animation wiring', () => {
+    const malformed = {
+      ...defaultVisualThemeManifest,
+      worldSprites: [
+        {
+          id: 'bad-animation',
+          assetId: 'craftpix-glassblower-light-animation-sheet',
+          target: {
+            kind: 'interactable',
+            id: 'prop_gallery_living_art_plinth',
+          },
+          position: {
+            x: 0,
+            y: -58,
+          },
+          frame: -1,
+          animation: {
+            frames: [0, 6, 'bad frame key'],
+            frameRate: 0,
+            reducedMotionFrame: 3,
+            phaseOffsetMs: -25,
+          },
+        },
+      ],
+    } satisfies VisualThemeManifest;
+
+    expect(validateVisualThemeManifest(malformed).errors).toEqual(
+      expect.arrayContaining([
+        'worldSprites.bad-animation.frame must be a non-negative integer.',
+        "worldSprites.bad-animation.animation.frames.1 must be less than sprite 'craftpix-glassblower-light-animation-sheet' frame count 6.",
+        'worldSprites.bad-animation.animation.frames.2 must be a valid frame id.',
+        'worldSprites.bad-animation.animation.frameRate must be greater than 0.',
+        'worldSprites.bad-animation.animation.phaseOffsetMs must be 0 or greater.',
+        'worldSprites.bad-animation.animation.reducedMotionFrame must be one of frames.',
       ]),
     );
   });

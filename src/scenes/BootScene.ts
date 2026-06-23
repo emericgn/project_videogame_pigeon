@@ -134,10 +134,13 @@ import type {
   Vector3State,
 } from '../runtime/saveState';
 import { defaultVisualTheme } from '../themes/defaultVisualTheme';
-import type {
-  VisualThemeAtlasManifest,
-  VisualSpriteManifest,
-  VisualWorldSpriteManifest,
+import {
+  resolveVisualWorldSpriteAnimationFrame,
+  type VisualWorldSpriteAnimationManifest,
+  type VisualWorldSpriteFrame,
+  type VisualThemeAtlasManifest,
+  type VisualSpriteManifest,
+  type VisualWorldSpriteManifest,
 } from '../themes/visualTheme';
 
 type ActionKeys = Record<PlayerInputAction, Phaser.Input.Keyboard.Key[]>;
@@ -202,6 +205,13 @@ interface VisualThemeAtlasDebugState {
   readonly metadataPath: string;
   readonly loaded: boolean;
   readonly textureKey?: string;
+}
+interface VisualThemeWorldSpriteAnimationRuntime {
+  readonly animation: VisualWorldSpriteAnimationManifest;
+  readonly debugVisual: DebugWorldVisual;
+  readonly sprite: Phaser.GameObjects.Image;
+  readonly visualSprite: VisualSpriteManifest;
+  currentFrame?: VisualWorldSpriteFrame;
 }
 
 const HOP_FLAP_DURATION_MS = 260;
@@ -294,6 +304,7 @@ export class BootScene extends Phaser.Scene {
   private activeInteraction: ActiveInteraction | undefined;
   private currentZone: FirstPlayableZone = firstPlayableContent.zone;
   private themedWorldVisuals: DebugWorldVisual[] = [];
+  private animatedWorldSprites: VisualThemeWorldSpriteAnimationRuntime[] = [];
   private appearance!: AppearanceState;
   private inventory!: InventoryState;
   private equipment!: EquipmentLoadoutState;
@@ -423,6 +434,7 @@ export class BootScene extends Phaser.Scene {
     this.updateMapPanel();
     this.updatePlayerDepth();
     this.updatePlayerVisuals();
+    this.updateVisualThemeWorldSpriteAnimations();
     this.persistPositionPeriodically();
     this.publishSceneDebugState();
   }
@@ -432,6 +444,7 @@ export class BootScene extends Phaser.Scene {
     this.activeInteraction = undefined;
     this.clearWorldObjects();
     this.themedWorldVisuals = [];
+    this.animatedWorldSprites = [];
     this.blockers = zone.blockers.map(
       (blocker) =>
         new Phaser.Geom.Rectangle(
@@ -1271,10 +1284,9 @@ export class BootScene extends Phaser.Scene {
       return undefined;
     }
 
-    const texture = this.resolveVisualThemeTexture(
-      visualSprite,
-      placement.frame,
-    );
+    const initialFrame =
+      this.resolveInitialVisualThemeWorldSpriteFrame(placement);
+    const texture = this.resolveVisualThemeTexture(visualSprite, initialFrame);
 
     if (!texture) {
       return undefined;
@@ -1296,7 +1308,7 @@ export class BootScene extends Phaser.Scene {
       sprite.setDepth(targetY + (placement.depthOffset ?? 0));
     }
 
-    this.themedWorldVisuals.push({
+    const debugVisual: DebugWorldVisual = {
       id: placement.id,
       assetId: placement.assetId,
       approvedForCommercialUse:
@@ -1304,16 +1316,122 @@ export class BootScene extends Phaser.Scene {
       approvedForProjectUse: visualSprite.approval?.approvedForProjectUse,
       atlasFrameKey: texture.atlasFrameKey,
       atlasId: texture.atlas?.id,
-      frame:
-        placement.frame === undefined ? undefined : String(placement.frame),
+      frame: initialFrame === undefined ? undefined : String(initialFrame),
       loadSource: texture.loadSource,
       sourcePath: `${this.visualTheme.assetRoot}/${visualSprite.source.path}`,
       targetId: placement.target.id,
       targetKind: placement.target.kind,
       textureKey: sprite.texture.key,
+    };
+
+    this.themedWorldVisuals.push(debugVisual);
+    this.registerVisualThemeWorldSpriteAnimation({
+      animation: placement.animation,
+      debugVisual,
+      sprite,
+      visualSprite,
     });
 
     return sprite;
+  }
+
+  private resolveInitialVisualThemeWorldSpriteFrame(
+    placement: VisualWorldSpriteManifest,
+  ): VisualWorldSpriteFrame | undefined {
+    if (!placement.animation) {
+      return placement.frame;
+    }
+
+    return resolveVisualWorldSpriteAnimationFrame(
+      placement.animation,
+      this.time.now,
+      this.settings.reducedMotion,
+    ).frame;
+  }
+
+  private registerVisualThemeWorldSpriteAnimation({
+    animation,
+    debugVisual,
+    sprite,
+    visualSprite,
+  }: {
+    animation: VisualWorldSpriteAnimationManifest | undefined;
+    debugVisual: DebugWorldVisual;
+    sprite: Phaser.GameObjects.Image;
+    visualSprite: VisualSpriteManifest;
+  }): void {
+    if (!animation) {
+      return;
+    }
+
+    const frameState = resolveVisualWorldSpriteAnimationFrame(
+      animation,
+      this.time.now,
+      this.settings.reducedMotion,
+    );
+
+    debugVisual.animation = this.getWorldSpriteAnimationDebugState(
+      animation,
+      frameState,
+    );
+
+    this.animatedWorldSprites.push({
+      animation,
+      currentFrame: frameState.frame,
+      debugVisual,
+      sprite,
+      visualSprite,
+    });
+  }
+
+  private updateVisualThemeWorldSpriteAnimations(): void {
+    for (const runtime of this.animatedWorldSprites) {
+      const frameState = resolveVisualWorldSpriteAnimationFrame(
+        runtime.animation,
+        this.time.now,
+        this.settings.reducedMotion,
+      );
+
+      if (runtime.currentFrame !== frameState.frame) {
+        const texture = this.resolveVisualThemeTexture(
+          runtime.visualSprite,
+          frameState.frame,
+        );
+
+        if (texture) {
+          runtime.sprite.setTexture(texture.textureKey, texture.frame);
+          runtime.currentFrame = frameState.frame;
+          runtime.debugVisual.atlasFrameKey = texture.atlasFrameKey;
+          runtime.debugVisual.atlasId = texture.atlas?.id;
+          runtime.debugVisual.loadSource = texture.loadSource;
+          runtime.debugVisual.textureKey = runtime.sprite.texture.key;
+        }
+      }
+
+      runtime.debugVisual.frame = String(frameState.frame);
+      runtime.debugVisual.animation = this.getWorldSpriteAnimationDebugState(
+        runtime.animation,
+        frameState,
+      );
+    }
+  }
+
+  private getWorldSpriteAnimationDebugState(
+    animation: VisualWorldSpriteAnimationManifest,
+    frameState: ReturnType<typeof resolveVisualWorldSpriteAnimationFrame>,
+  ): DebugWorldVisual['animation'] {
+    return {
+      currentFrame: String(frameState.frame),
+      currentFrameIndex: frameState.frameIndex,
+      frameRate: animation.frameRate,
+      frames: animation.frames.map((frame) => String(frame)),
+      phaseOffsetMs: animation.phaseOffsetMs ?? 0,
+      reducedMotionActive: frameState.reducedMotion,
+      reducedMotionFrame:
+        animation.reducedMotionFrame === undefined
+          ? undefined
+          : String(animation.reducedMotionFrame),
+    };
   }
 
   private loadVisualThemeSprites(): void {

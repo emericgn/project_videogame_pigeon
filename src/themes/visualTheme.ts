@@ -143,6 +143,15 @@ export interface VisualAssetApprovalManifest {
   readonly approvedForCommercialUse: boolean;
 }
 
+export type VisualWorldSpriteFrame = number | string;
+
+export interface VisualWorldSpriteAnimationManifest {
+  readonly frames: readonly VisualWorldSpriteFrame[];
+  readonly frameRate: number;
+  readonly reducedMotionFrame?: VisualWorldSpriteFrame;
+  readonly phaseOffsetMs?: number;
+}
+
 export interface VisualWorldSpriteManifest {
   readonly id: string;
   readonly assetId: string;
@@ -155,7 +164,14 @@ export interface VisualWorldSpriteManifest {
   readonly scale?: number;
   readonly alpha?: number;
   readonly depthOffset?: number;
-  readonly frame?: number | string;
+  readonly frame?: VisualWorldSpriteFrame;
+  readonly animation?: VisualWorldSpriteAnimationManifest;
+}
+
+export interface VisualWorldSpriteAnimationFrameState {
+  readonly frame: VisualWorldSpriteFrame;
+  readonly frameIndex: number;
+  readonly reducedMotion: boolean;
 }
 
 export interface VisualTheme {
@@ -464,11 +480,13 @@ export function validateVisualThemeManifest(
   }
 
   const spriteIds = new Set<string>();
+  const spritesById = new Map<string, VisualSpriteManifest>();
   for (const sprite of manifest.sprites) {
     if (spriteIds.has(sprite.id)) {
       errors.push(`Duplicate visual sprite id '${sprite.id}'.`);
     }
     spriteIds.add(sprite.id);
+    spritesById.set(sprite.id, sprite);
 
     if (!assetPathPattern.test(sprite.source.path)) {
       errors.push(`Visual sprite '${sprite.id}' has an unsafe source path.`);
@@ -535,6 +553,7 @@ export function validateVisualThemeManifest(
         `Visual world sprite '${worldSprite.id}' references missing sprite '${worldSprite.assetId}'.`,
       );
     }
+    const worldSpriteAsset = spritesById.get(worldSprite.assetId);
 
     if (!contentIdPattern.test(worldSprite.target.id)) {
       errors.push(
@@ -587,6 +606,24 @@ export function validateVisualThemeManifest(
         errors,
         `worldSprites.${worldSprite.id}.depthOffset`,
         worldSprite.depthOffset,
+      );
+    }
+
+    if (worldSprite.frame !== undefined) {
+      validateVisualWorldSpriteFrame(
+        errors,
+        `worldSprites.${worldSprite.id}.frame`,
+        worldSprite.frame,
+        worldSpriteAsset,
+      );
+    }
+
+    if (worldSprite.animation) {
+      validateVisualWorldSpriteAnimation(
+        errors,
+        `worldSprites.${worldSprite.id}.animation`,
+        worldSprite.animation,
+        worldSpriteAsset,
       );
     }
   }
@@ -644,6 +681,40 @@ export function loadVisualTheme(manifest: VisualThemeManifest): VisualTheme {
 
 export function hexColorToNumber(color: string): number {
   return Number.parseInt(color.replace('#', '').slice(0, 6), 16);
+}
+
+export function resolveVisualWorldSpriteAnimationFrame(
+  animation: VisualWorldSpriteAnimationManifest,
+  elapsedMs: number,
+  reducedMotion: boolean,
+): VisualWorldSpriteAnimationFrameState {
+  if (animation.frames.length === 0) {
+    throw new Error('Visual world sprite animation must include frames.');
+  }
+
+  if (reducedMotion) {
+    const frame = animation.reducedMotionFrame ?? animation.frames[0];
+
+    return {
+      frame,
+      frameIndex: getVisualWorldSpriteFrameIndex(animation.frames, frame),
+      reducedMotion: true,
+    };
+  }
+
+  const frameDurationMs = 1_000 / animation.frameRate;
+  const phaseElapsedMs = Math.max(
+    0,
+    elapsedMs + (animation.phaseOffsetMs ?? 0),
+  );
+  const frameIndex =
+    Math.floor(phaseElapsedMs / frameDurationMs) % animation.frames.length;
+
+  return {
+    frame: animation.frames[frameIndex],
+    frameIndex,
+    reducedMotion: false,
+  };
 }
 
 function validateHexColor(
@@ -706,6 +777,131 @@ function validateInteger(errors: string[], label: string, value: number): void {
   if (!Number.isInteger(value)) {
     errors.push(`${label} must be an integer.`);
   }
+}
+
+function validateVisualWorldSpriteAnimation(
+  errors: string[],
+  label: string,
+  animation: VisualWorldSpriteAnimationManifest,
+  sprite: VisualSpriteManifest | undefined,
+): void {
+  if (animation.frames.length === 0) {
+    errors.push(`${label}.frames must include at least one frame.`);
+  }
+
+  animation.frames.forEach((frame, frameIndex) => {
+    validateVisualWorldSpriteFrame(
+      errors,
+      `${label}.frames.${frameIndex}`,
+      frame,
+      sprite,
+    );
+  });
+
+  validatePositiveNumber(errors, `${label}.frameRate`, animation.frameRate);
+
+  if (animation.phaseOffsetMs !== undefined) {
+    validateNonNegativeNumber(
+      errors,
+      `${label}.phaseOffsetMs`,
+      animation.phaseOffsetMs,
+    );
+  }
+
+  if (animation.reducedMotionFrame !== undefined) {
+    validateVisualWorldSpriteFrame(
+      errors,
+      `${label}.reducedMotionFrame`,
+      animation.reducedMotionFrame,
+      sprite,
+    );
+
+    if (
+      !animation.frames.some(
+        (frame) => frame === animation.reducedMotionFrame,
+      )
+    ) {
+      errors.push(`${label}.reducedMotionFrame must be one of frames.`);
+    }
+  }
+}
+
+function validateVisualWorldSpriteFrame(
+  errors: string[],
+  label: string,
+  frame: VisualWorldSpriteFrame,
+  sprite: VisualSpriteManifest | undefined,
+): void {
+  if (typeof frame === 'number') {
+    if (!Number.isInteger(frame) || frame < 0) {
+      errors.push(`${label} must be a non-negative integer.`);
+      return;
+    }
+
+    validateVisualWorldSpriteNumericFrame(errors, label, frame, sprite);
+    return;
+  }
+
+  if (typeof frame === 'string') {
+    if (!resourceIdPattern.test(frame)) {
+      errors.push(`${label} must be a valid frame id.`);
+    }
+    return;
+  }
+
+  errors.push(`${label} must be a number or string frame id.`);
+}
+
+function validateVisualWorldSpriteNumericFrame(
+  errors: string[],
+  label: string,
+  frame: number,
+  sprite: VisualSpriteManifest | undefined,
+): void {
+  if (!sprite || sprite.atlas) {
+    return;
+  }
+
+  if (!sprite.frameSize) {
+    errors.push(
+      `${label} uses a numeric frame but sprite '${sprite.id}' is not a sprite sheet.`,
+    );
+    return;
+  }
+
+  const frameCount = getVisualSpriteFrameCount(sprite);
+
+  if (frameCount !== undefined && frame >= frameCount) {
+    errors.push(
+      `${label} must be less than sprite '${sprite.id}' frame count ${frameCount}.`,
+    );
+  }
+}
+
+function getVisualSpriteFrameCount(
+  sprite: VisualSpriteManifest,
+): number | undefined {
+  if (!sprite.frameSize) {
+    return undefined;
+  }
+
+  const columns = sprite.size.width / sprite.frameSize.width;
+  const rows = sprite.size.height / sprite.frameSize.height;
+
+  if (!Number.isInteger(columns) || !Number.isInteger(rows)) {
+    return undefined;
+  }
+
+  return columns * rows;
+}
+
+function getVisualWorldSpriteFrameIndex(
+  frames: readonly VisualWorldSpriteFrame[],
+  frame: VisualWorldSpriteFrame,
+): number {
+  const frameIndex = frames.findIndex((candidate) => candidate === frame);
+
+  return frameIndex >= 0 ? frameIndex : 0;
 }
 
 function loadPixelArtDirection(
