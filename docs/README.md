@@ -16,6 +16,8 @@ other workstreams.
 - `asset-policy.md` - asset sourcing, licensing, attribution, and review rules.
 - `EXTERNAL_ASSET_IMPORTS.md` - curated external asset imports, source packs,
   approval scope, processed files, and next owner-review groups.
+- `EXTERNAL_ASSET_WANTED_LIST.md` - missing external art packs/assets to source
+  before replacing removed generated drafts.
 - `P6_ASSET_PACKS.md` - implemented P6.22/P6.23 draft asset pack contracts,
   source records, approval boundaries, and per-setting atlas plans.
 - `P6_QUEST_ASSET_REUSE_PLAN.md` - owner visual review and one imported-asset

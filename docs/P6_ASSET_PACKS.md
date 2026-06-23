@@ -1,21 +1,18 @@
 # P6 Asset Packs
 
-This document explains the implemented P6.22 and P6.23 draft asset tasks. These
-packs are generated-original repository drafts. They are safe to review and
-iterate on, but they are now fallback material behind the curated external
-artist packs documented in `docs/EXTERNAL_ASSET_IMPORTS.md`. They are not
-approved for gameplay unless owner review sets `approved_for_project_use` to
-`true` for selected processed files. A future commercial release also requires
-`approved_for_commercial_use`.
+This document explains the historical P6.22 and P6.23 generated draft asset
+tasks. These generated drafts were removed from the asset tree: their processed
+PNGs, raw generated source records, and manifest entries were removed. Source
+external replacements from `docs/EXTERNAL_ASSET_WANTED_LIST.md` instead of
+restoring these generated drafts.
 
 ## P6.22 Player Pose Coverage
 
-P6.22 fills the remaining required player pose coverage after the approved idle,
-run, and sword-attack assets. The task creates reusable pigeon action sheets
-with the same visual language, stable pivots, transparent PNG output, and
-manifest provenance.
+P6.22 attempted to fill the remaining player pose coverage with reusable pigeon
+action sheets. Those generated processed sheets were removed and should not be
+restored for gameplay.
 
-Created processed files:
+Removed processed files:
 
 | Asset | Frames | Frame size | Processed file |
 | --- | ---: | --- | --- |
@@ -26,10 +23,7 @@ Created processed files:
 | Hurt/fail | 4 | 48 x 64 px | `assets/processed/characters/player-hurt-fail-48x64-sheet.png` |
 | Death/faint | 5 | 48 x 64 px | `assets/processed/characters/player-death-48x64-sheet.png` |
 
-Source records:
-
-- `assets/source/generated/player-pose-coverage-p6-22-source.png`
-- `assets/source/generated/player-pose-coverage-p6-22-source.json`
+Source records were removed with the generated processed files.
 
 Frame contract:
 
@@ -69,7 +63,7 @@ Settings covered:
 - `ratp-controller-checkpoint`
 - `republique-president-strike`
 
-Each setting contains these processed files:
+Each setting previously contained these removed processed file patterns:
 
 | Category | File pattern |
 | --- | --- |
@@ -84,11 +78,7 @@ Each setting contains these processed files:
 | Quest VFX | `assets/processed/vfx/<setting-id>-quest-vfx-32x32-sheet.png` |
 | Quest UI icons | `assets/processed/ui/<setting-id>-quest-icons-32x32-sheet.png` |
 
-Source records:
-
-- `assets/source/generated/p6-23/source-index.json`
-- `assets/source/generated/p6-23/<setting-id>/source.json`
-- `assets/source/generated/p6-23/<setting-id>/source-preview.png`
+Source records were removed with the generated processed files.
 
 Planned atlas groups per setting:
 
@@ -118,9 +108,9 @@ Approval status:
 
 ## Next Task Boundary
 
-The next approval gate should review curated external assets first, then use
-these generated P6.22 and P6.23 files only for gaps that the external packs do
-not cover. For any selected fallback file, update manifest approval only for the
-target scope, build or update atlas records, wire approved assets into visual
-themes, and add browser smoke coverage. Do not import these draft assets into
-gameplay before that approval step.
+The next approval gate should review and import external assets first. Do not
+restore the removed generated files unless the project owner explicitly reverses
+the external-only direction in a future ADR or TODO item. Any replacement must
+enter through `assets/source/external`,
+`assets/processed`, manifest approval, atlas metadata when needed, visual-theme
+wiring, and browser smoke coverage.
