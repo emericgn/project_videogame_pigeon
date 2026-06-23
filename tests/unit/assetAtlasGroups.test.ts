@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 interface AssetManifestEntry {
+  readonly approved_for_commercial_use?: boolean;
   readonly approved_for_project_use?: boolean;
   readonly file?: string;
   readonly id?: string;
+  readonly project_use_scope?: string;
   readonly source_type?: string;
 }
 
@@ -48,6 +50,15 @@ const rejectedRuntimeAssets = new Set([
   'craftpix-undead-loot-icon-25-32x32',
   'craftpix-mineral-icon-36-32x32',
 ]);
+const forestAtlasMembers = [
+  'bois-de-vincennes-forest-tileset-32x32',
+  'bois-de-vincennes-forest-rocks-124x124-sheet',
+  'bois-de-vincennes-forest-leaves-32x32-sheet',
+  'bois-de-vincennes-forest-tree-1',
+  'bois-de-vincennes-forest-tree-2',
+  'bois-de-vincennes-forest-tree-3',
+] as const;
+const forestAtlasMemberSet = new Set<string>(forestAtlasMembers);
 
 describe('P6 atlas grouping metadata', () => {
   it('groups only project-approved manifest assets', () => {
@@ -74,6 +85,11 @@ describe('P6 atlas grouping metadata', () => {
       'ui',
       'vfx',
     ]);
+    expect(
+      atlasGroups.groups
+        .find((group) => group.id === 'forest')
+        ?.members.map((member) => member.assetId),
+    ).toEqual(forestAtlasMembers);
 
     for (const group of atlasGroups.groups) {
       expect(group.output.image).toMatch(
@@ -91,6 +107,12 @@ describe('P6 atlas grouping metadata', () => {
         expect(manifestEntry?.approved_for_project_use).toBe(true);
         expect(manifestEntry?.source_type).not.toBe('placeholder');
         expect(rejectedRuntimeAssets.has(member.assetId)).toBe(false);
+
+        if (forestAtlasMemberSet.has(member.assetId)) {
+          expect(manifestEntry?.approved_for_commercial_use).toBe(false);
+          expect(manifestEntry?.project_use_scope).toBe('non-commercial');
+          expect(manifestEntry?.source_type).toBe('external');
+        }
       }
     }
   });

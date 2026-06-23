@@ -1441,26 +1441,65 @@ export class BootScene extends Phaser.Scene {
     const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
     const promptPanelColor = this.uiColor('promptPanel', 'overlayPanel', '#fff8e8');
     const promptTextColor = this.uiColor('promptText', 'panel', '#1d2732');
+    const viewportWidth =
+      typeof window === 'undefined'
+        ? this.scale.width
+        : Math.min(this.scale.width, window.innerWidth || this.scale.width);
+    const hudPanelWidth = Math.min(430, Math.max(300, viewportWidth - 40));
+    const hudContentWidth = Math.max(260, hudPanelWidth - 38);
+    const compactHud = hudPanelWidth < 390;
+    const hudPanelHeight = compactHud ? 144 : 128;
+    const hudHeadingFontSize = compactHud ? '16px' : '18px';
+    const hudObjectiveFontSize = compactHud ? '15px' : '17px';
+    const hudInventoryY = compactHud ? 120 : 104;
 
     const hudPanel = this.add
       .container(20, 18)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH);
-    hudPanel.add(this.createPanelBackground(430, 128, 'panel', 'panelBorder', 0.94));
+    hudPanel.add(
+      this.createPanelBackground(
+        hudPanelWidth,
+        hudPanelHeight,
+        'panel',
+        'panelBorder',
+        0.94,
+      ),
+    );
     hudPanel.add([
-      this.createPixelDivider(18, 39, 392, 'accent', 0.34),
-      this.createPixelDivider(18, 98, 392, 'panelHighlight', 0.2),
+      this.createPixelDivider(18, 39, hudContentWidth, 'accent', 0.34),
+      this.createPixelDivider(
+        18,
+        hudInventoryY - 6,
+        hudContentWidth,
+        'panelHighlight',
+        0.2,
+      ),
       this.add
-        .rectangle(398, 16, 8, 8, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.9)
+        .rectangle(
+          hudPanelWidth - 32,
+          16,
+          8,
+          8,
+          this.uiHexColor('accent', 'accent', '#f0cf72'),
+          0.9,
+        )
         .setOrigin(0),
       this.add
-        .rectangle(410, 16, 4, 8, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.48)
+        .rectangle(
+          hudPanelWidth - 20,
+          16,
+          4,
+          8,
+          this.uiHexColor('accent', 'accent', '#f0cf72'),
+          0.48,
+        )
         .setOrigin(0),
     ]);
     this.hudZoneText = this.add.text(18, 14, this.getZoneDisplayName(this.currentZone), {
       color: accentColor,
       fontFamily: headingFont,
-      fontSize: '18px',
+      fontSize: hudHeadingFontSize,
       fontStyle: 'bold',
     });
     hudPanel.add(this.hudZoneText);
@@ -1471,14 +1510,14 @@ export class BootScene extends Phaser.Scene {
     });
     this.objectiveText = this.add.text(18, 66, '', {
       color: panelTextColor,
-      fixedWidth: 392,
+      fixedWidth: hudContentWidth,
       fontFamily: bodyFont,
-      fontSize: '17px',
-      wordWrap: { width: 392 },
+      fontSize: hudObjectiveFontSize,
+      wordWrap: { width: hudContentWidth },
     });
-    this.hudInventoryText = this.add.text(18, 104, '', {
+    this.hudInventoryText = this.add.text(18, hudInventoryY, '', {
       color: panelTextColor,
-      fixedWidth: 392,
+      fixedWidth: hudContentWidth,
       fontFamily: bodyFont,
       fontSize: '13px',
     });

@@ -6,8 +6,12 @@ import {
 import playerAttackSword64x64SheetUrl from '../../assets/processed/characters/player-attack-sword-64x64-sheet.png';
 import playerIdle32x48Url from '../../assets/processed/characters/player-idle-32x48.png';
 import playerRun32x48SheetUrl from '../../assets/processed/characters/player-run-32x48-sheet.png';
+import forestLeaves32x32SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png';
+import forestRocks124x124SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-rocks-124x124-sheet.png';
 import forestTree1Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-1.png';
 import forestTree2Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-2.png';
+import forestTree3Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-3.png';
+import forestTileset32x32Url from '../../assets/processed/tilesets/bois-de-vincennes-forest-tileset-32x32.png';
 import cyberpunkIcon01Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png';
 import cyberpunkIcon08Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png';
 import cyberpunkIcon33Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png';
@@ -125,6 +129,57 @@ export const defaultVisualThemeManifest = {
       approval: commercialApproved,
     },
     {
+      id: 'bois-de-vincennes-forest-tileset-32x32',
+      source: {
+        path: 'tilesets/bois-de-vincennes-forest-tileset-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: forestTileset32x32Url,
+      },
+      size: {
+        width: 320,
+        height: 320,
+      },
+      frameSize: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'bois-de-vincennes-forest-rocks-124x124-sheet',
+      source: {
+        path: 'props/bois-de-vincennes-forest-rocks-124x124-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: forestRocks124x124SheetUrl,
+      },
+      size: {
+        width: 124,
+        height: 124,
+      },
+      frameSize: {
+        width: 124,
+        height: 124,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'bois-de-vincennes-forest-leaves-32x32-sheet',
+      source: {
+        path: 'props/bois-de-vincennes-forest-leaves-32x32-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: forestLeaves32x32SheetUrl,
+      },
+      size: {
+        width: 128,
+        height: 128,
+      },
+      frameSize: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
       id: 'bois-de-vincennes-forest-tree-1',
       source: {
         path: 'props/bois-de-vincennes-forest-tree-1.png',
@@ -147,6 +202,19 @@ export const defaultVisualThemeManifest = {
       size: {
         width: 64,
         height: 70,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'bois-de-vincennes-forest-tree-3',
+      source: {
+        path: 'props/bois-de-vincennes-forest-tree-3.png',
+        mimeType: 'image/png',
+        runtimeUrl: forestTree3Url,
+      },
+      size: {
+        width: 48,
+        height: 64,
       },
       approval: projectApprovedOnly,
     },
@@ -284,6 +352,25 @@ export const defaultVisualThemeManifest = {
       depthOffset: -28,
     },
     {
+      id: 'bois-night-tree-3-west',
+      assetId: 'bois-de-vincennes-forest-tree-3',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 86,
+        y: 706,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 1.65,
+      alpha: 0.92,
+      depthOffset: -34,
+    },
+    {
       id: 'bois-night-tree-2',
       assetId: 'bois-de-vincennes-forest-tree-2',
       target: {
@@ -301,6 +388,125 @@ export const defaultVisualThemeManifest = {
       scale: 1.7,
       alpha: 0.9,
       depthOffset: -30,
+    },
+    {
+      id: 'bois-night-tree-3-east',
+      assetId: 'bois-de-vincennes-forest-tree-3',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1296,
+        y: 812,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 1.5,
+      alpha: 0.86,
+      depthOffset: -32,
+    },
+    {
+      id: 'bois-night-rocks-lake-edge',
+      assetId: 'bois-de-vincennes-forest-rocks-124x124-sheet',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1106,
+        y: 624,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.72,
+      alpha: 0.86,
+      depthOffset: -12,
+      frame: 0,
+    },
+    {
+      id: 'bois-night-leaves-service-path',
+      assetId: 'bois-de-vincennes-forest-leaves-32x32-sheet',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 286,
+        y: 678,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.5,
+      alpha: 0.82,
+      depthOffset: -4,
+      frame: 0,
+    },
+    {
+      id: 'bois-night-leaves-lake-path',
+      assetId: 'bois-de-vincennes-forest-leaves-32x32-sheet',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1172,
+        y: 560,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.35,
+      alpha: 0.8,
+      depthOffset: -4,
+      frame: 1,
+    },
+    {
+      id: 'bois-night-forest-tile-service-path',
+      assetId: 'bois-de-vincennes-forest-tileset-32x32',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 332,
+        y: 724,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.45,
+      alpha: 0.74,
+      depthOffset: -5,
+      frame: 0,
+    },
+    {
+      id: 'bois-night-forest-tile-grate-path',
+      assetId: 'bois-de-vincennes-forest-tileset-32x32',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1226,
+        y: 256,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.35,
+      alpha: 0.68,
+      depthOffset: -6,
+      frame: 1,
     },
     {
       id: 'catacombes-bone-permit-icon',

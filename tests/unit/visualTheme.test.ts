@@ -10,6 +10,15 @@ import {
   type VisualThemeManifest,
 } from '../../src/themes/visualTheme';
 
+const expectedBoisForestAssetIds = [
+  'bois-de-vincennes-forest-tileset-32x32',
+  'bois-de-vincennes-forest-rocks-124x124-sheet',
+  'bois-de-vincennes-forest-leaves-32x32-sheet',
+  'bois-de-vincennes-forest-tree-1',
+  'bois-de-vincennes-forest-tree-2',
+  'bois-de-vincennes-forest-tree-3',
+] as const;
+
 describe('visual theme manifests', () => {
   it('loads the default visual theme manifest into Phaser-friendly colors', () => {
     const theme = loadVisualTheme(defaultVisualThemeManifest);
@@ -46,6 +55,59 @@ describe('visual theme manifests', () => {
     expect(theme.worldSprites.map((sprite) => sprite.id)).toContain(
       'catacombes-bone-permit-icon',
     );
+  });
+
+  it('wires the reviewed Bois forest replacement pass through theme data', () => {
+    const theme = loadVisualTheme(defaultVisualThemeManifest);
+    const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
+    const boisWorldSprites = theme.worldSprites.filter(
+      (sprite) =>
+        sprite.target.kind === 'zone' &&
+        sprite.target.id === 'bois_vincennes_night_clearing',
+    );
+
+    for (const assetId of expectedBoisForestAssetIds) {
+      expect(sprites.get(assetId)?.approval).toEqual({
+        approvedForCommercialUse: false,
+        approvedForProjectUse: true,
+      });
+    }
+
+    expect(
+      sprites.get('bois-de-vincennes-forest-tileset-32x32')?.frameSize,
+    ).toEqual({
+      width: 32,
+      height: 32,
+    });
+    expect(
+      sprites.get('bois-de-vincennes-forest-rocks-124x124-sheet')?.frameSize,
+    ).toEqual({
+      width: 124,
+      height: 124,
+    });
+    expect(
+      sprites.get('bois-de-vincennes-forest-leaves-32x32-sheet')?.frameSize,
+    ).toEqual({
+      width: 32,
+      height: 32,
+    });
+
+    expect(new Set(boisWorldSprites.map((sprite) => sprite.assetId))).toEqual(
+      new Set(expectedBoisForestAssetIds),
+    );
+    expect(
+      boisWorldSprites.every((sprite) => sprite.target.kind === 'zone'),
+    ).toBe(true);
+    expect(
+      theme.worldSprites.some(
+        (sprite) => sprite.assetId === 'owner-approved-critter-boar-idle-sheet',
+      ),
+    ).toBe(false);
+    expect(
+      theme.sprites.some(
+        (sprite) => sprite.id === 'craftpix-cyberpunk-icon-19-32x32',
+      ),
+    ).toBe(false);
   });
 
   it('validates the committed default visual theme manifest', () => {
