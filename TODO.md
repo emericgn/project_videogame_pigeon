@@ -104,10 +104,62 @@ Expanded details for these planned/blocked items live in
         screen above. Save evidence under `docs/review/` and call out any
         `to update later` assets, budget risks, visual overlap, or unreadable
         screen state.
-- [ ] P8.10 Zone composition and readability pass. Blocked until P8.9 has
-    upgraded richer assets in first target zones. Confirm the added 8+ visible
-    assets per screen improve readability instead of hiding exits, quest
-    targets, dialogue, player pathing, or accessibility-critical text.
+- [ ] P8.10 Design-audit follow-up: player continuity, quest clarity, and
+    readability. Based on the 2026-06-23 design audit screenshots and
+    subagent review. Start with the player identity issue: the Crumb Courier
+    pigeon with the red scarf must remain the main player character in every
+    quest and zone. Current code points at `player-polished-pigeon-idle-256x256`
+    and `player-polished-pigeon-run-256x256-sheet` as the player sprite, with a
+    procedural fallback if player art is missing; investigate why any later
+    quest screenshots or runtime paths show a different pigeon, then make the
+    visual contract explicit and covered by e2e screenshots.
+    - [ ] P8.10.0 Player continuity audit and fix. Verify fresh saves,
+        zone-preloaded saves, post-Crumb saves, quest-bible route loads, mobile
+        captures, and fallback paths all render the same red-scarf player.
+        Document whether the mismatch comes from stale review screenshots,
+        missing sprite loads, fallback rendering, save/appearance state, or
+        quest-zone capture setup. Add a focused regression test using
+        `window.__PARIS_PIGEON_DEBUG__.playerVisual` plus screenshots for at
+        least Rue des Miettes, Bois, Catacombes, Stalingrad, RATP, and
+        Republique.
+    - [ ] P8.10.1 Mobile-first layout/readability. Replace the fixed shrunken
+        16:9 portrait experience with a readable mobile layout: smaller or
+        collapsible HUD, larger world area, readable objective text, and
+        screenshot/text-size gates for HUD, quest log, inventory, map, pause,
+        dialogue, and completion.
+    - [ ] P8.10.2 Composition pass for all quest zones. Confirm the 8+ visible
+        assets per screen improve readability instead of hiding exits, quest
+        targets, dialogue, player pathing, or accessibility-critical text.
+        Split oversized foreground bands, lower contrast where needed, and keep
+        player/exit/target silhouettes clear in desktop and mobile captures.
+    - [ ] P8.10.3 Paris identity pass. Replace generic filler where it weakens
+        place identity. Add or wire 3-5 signature props per zone, such as
+        bouquiniste boxes, instruments, cafe chair legs, RATP validator shapes,
+        controller silhouettes, protest placards, banner ropes, speaker stacks,
+        and loose cables.
+    - [ ] P8.10.4 Quest-chain and next-hook cleanup. Decide whether the route is
+        linear or branching. Fix the Quais/Table/Stalingrad hook mismatch so
+        rewards, exits, unlocks, and quest-log objectives do not point backward
+        or stale.
+    - [ ] P8.10.5 Multi-target objective clarity. Split objectives or add
+        explicit quest metadata for secondary targets such as the Quais score
+        pages, Table Republic umbrella, and Stalingrad cleaner/scrap sequence
+        so prompts, map/log entries, saves, and tests expose every required
+        interaction.
+    - [ ] P8.10.6 Interaction and progression feedback. Add no-target feedback,
+        blocked-movement feedback, objective-complete/new-objective feedback,
+        reward reveal, bag ping, and reduced-motion-safe captions or mirror
+        updates. Cover with focused e2e checks.
+    - [ ] P8.10.7 Tone and story-state pass. Rewrite Stalingrad labels/jokes so
+        comedy targets station systems, signs, stamps, and bureaucracy rather
+        than vulnerable identities. Strengthen Republique as a large strike
+        against the president with a concrete decree/banner/object and visible
+        world-state payoff.
+    - [ ] P8.10.8 Accessibility and UI operability. Add DOM-operable controls or
+        scoped native overlays for pause, quest log, inventory, and map; add
+        quest-log paging/filtering for the full quest-bible set; seed reduced
+        motion from `prefers-reduced-motion`; add visible audio captions beyond
+        debug/mirror state.
 - [ ] P8.11 Asset streaming and quality-tier pass. Blocked until P8.8 accepts
     separate first-load, per-zone/theme, and total runtime budgets.
 - [ ] P8.12 Audio and ambience enrichment pass. Blocked until P8.8 includes
