@@ -260,6 +260,15 @@ const uiPanelMessageIds = {
   inventory: firstPlayableMessageIds.ui.panelInventory,
   map: firstPlayableMessageIds.ui.panelMap,
 } as const satisfies Record<UiPanelId, MessageId>;
+const uiStampSetIds = {
+  completion: 'completion',
+  dialogue: 'dialogue',
+  hud: 'hud',
+  inventory: 'inventory',
+  map: 'map',
+  pause: 'pause',
+  questLog: 'quest-log',
+} as const;
 
 export class BootScene extends Phaser.Scene {
   private readonly visualTheme = defaultVisualTheme;
@@ -2056,6 +2065,15 @@ export class BootScene extends Phaser.Scene {
     const hudObjectiveFontSize = portrait ? '27px' : compactHud ? '15px' : '17px';
     const hudInventoryFontSize = portrait ? '21px' : '13px';
     const hudInventoryY = portrait ? 138 : compactHud ? 120 : 104;
+    const hudStampSize = portrait ? 30 : compactHud ? 20 : 22;
+    const hudStampGap = portrait ? 6 : 4;
+    const hudStampAssetIds = this.getThemedUiStampAssetIds(uiStampSetIds.hud);
+    const hudStampStripWidth = this.getThemedUiStampStripWidth(
+      hudStampAssetIds.length,
+      hudStampSize,
+      hudStampGap,
+    );
+    const hudTitleWidth = Math.max(112, hudContentWidth - hudStampStripWidth - 20);
 
     const hudPanel = this.add
       .container(20, 18)
@@ -2079,29 +2097,18 @@ export class BootScene extends Phaser.Scene {
         'panelHighlight',
         0.2,
       ),
-      this.add
-        .rectangle(
-          hudPanelWidth - 32,
-          16,
-          8,
-          8,
-          this.uiHexColor('accent', 'accent', '#f0cf72'),
-          0.9,
-        )
-        .setOrigin(0),
-      this.add
-        .rectangle(
-          hudPanelWidth - 20,
-          16,
-          4,
-          8,
-          this.uiHexColor('accent', 'accent', '#f0cf72'),
-          0.48,
-        )
-        .setOrigin(0),
+      this.createThemedUiStampStrip(
+        hudPanelWidth - hudStampStripWidth - 16,
+        12,
+        hudStampSize,
+        hudStampAssetIds,
+        0.96,
+        hudStampGap,
+      ),
     ]);
     this.hudZoneText = this.add.text(18, 14, this.getZoneDisplayName(this.currentZone), {
       color: accentColor,
+      fixedWidth: hudTitleWidth,
       fontFamily: headingFont,
       fontSize: hudHeadingFontSize,
       fontStyle: 'bold',
@@ -2244,6 +2251,11 @@ export class BootScene extends Phaser.Scene {
     const dialoguePanelTop = -dialoguePanelHeight / 2;
     const dialogueSpeakerX = portrait ? -326 : -292;
     const dialogueTextWidth = portrait ? 760 : 650;
+    const dialogueStampSize = portrait ? 15 : 14;
+    const dialogueStampGap = 2;
+    const dialogueStampAssetIds = this.getThemedUiStampAssetIds(
+      uiStampSetIds.dialogue,
+    );
     this.dialoguePanel.add([
       this.createPanelBackground(dialoguePanelWidth, dialoguePanelHeight, 'panel', 'panelBorder', 0.97).setPosition(dialoguePanelLeft, dialoguePanelTop),
       this.add
@@ -2259,6 +2271,14 @@ export class BootScene extends Phaser.Scene {
       this.add
         .rectangle(dialogueSpeakerX - 8, dialoguePanelTop + 17, 3, dialoguePanelHeight - 42, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.62)
         .setOrigin(0),
+      this.createThemedUiStampStrip(
+        dialoguePanelLeft + 20,
+        dialoguePanelTop + (portrait ? 118 : 96),
+        dialogueStampSize,
+        dialogueStampAssetIds,
+        0.94,
+        dialogueStampGap,
+      ),
       this.add.text(
         dialoguePanelLeft + 60,
         dialoguePanelTop + 33,
@@ -2366,6 +2386,92 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0);
   }
 
+  private createThemedUiStamp(
+    x: number,
+    y: number,
+    size: number,
+    assetId: string,
+    alpha: number,
+  ): Phaser.GameObjects.Container {
+    const stamp = this.add.container(x, y).setAlpha(alpha);
+    const borderColor = this.uiHexColor('accent', 'accent', '#f0cf72');
+    const fillColor = this.uiHexColor('promptPanel', 'overlayPanel', '#fff8e8');
+    const shadowColor = this.uiHexColor('panelShadow', 'overlayBackdrop', '#111820');
+    const inset = Math.max(4, Math.round(size * 0.12));
+    const iconSize = Math.max(12, size - inset * 2);
+
+    stamp.add([
+      this.add.rectangle(3, 3, size, size, shadowColor, 0.26).setOrigin(0),
+      this.add.rectangle(0, 0, size, size, borderColor, 0.9).setOrigin(0),
+      this.add
+        .rectangle(inset, inset, size - inset * 2, size - inset * 2, fillColor, 0.96)
+        .setOrigin(0),
+      this.add
+        .rectangle(size - inset - 3, inset, 3, size - inset * 2, borderColor, 0.32)
+        .setOrigin(0),
+    ]);
+
+    const sprite = this.getVisualThemeSprite(assetId);
+    const texture = sprite
+      ? this.resolveVisualThemeTexture(sprite, undefined, { allowFallback: false })
+      : undefined;
+
+    if (texture) {
+      stamp.add(
+        this.add
+          .image(size / 2, size / 2, texture.textureKey, texture.frame)
+          .setDisplaySize(iconSize, iconSize)
+          .setOrigin(0.5),
+      );
+    } else {
+      stamp.add(
+        this.add
+          .rectangle(size / 2, size / 2, iconSize, iconSize, borderColor, 0.38)
+          .setOrigin(0.5),
+      );
+    }
+
+    return stamp;
+  }
+
+  private createThemedUiStampStrip(
+    x: number,
+    y: number,
+    size: number,
+    assetIds: readonly string[],
+    alpha: number,
+    gap: number,
+  ): Phaser.GameObjects.Container {
+    const strip = this.add.container(x, y);
+
+    assetIds.forEach((assetId, index) => {
+      strip.add(
+        this.createThemedUiStamp(
+          index * (size + gap),
+          0,
+          size,
+          assetId,
+          alpha,
+        ),
+      );
+    });
+
+    return strip;
+  }
+
+  private getThemedUiStampAssetIds(setId: string): readonly string[] {
+    return this.visualTheme.uiAssetSets.find((assetSet) => assetSet.id === setId)
+      ?.spriteIds ?? [];
+  }
+
+  private getThemedUiStampStripWidth(
+    assetCount: number,
+    size: number,
+    gap: number,
+  ): number {
+    return assetCount * size + Math.max(0, assetCount - 1) * gap;
+  }
+
   private createHudNavText(
     x: number,
     y: number,
@@ -2401,6 +2507,17 @@ export class BootScene extends Phaser.Scene {
     const entryY = portrait ? 134 : 124;
     const entryStep = portrait ? 58 : 36;
     const entryHeight = portrait ? 46 : 28;
+    const headerStampSize = portrait ? 28 : 20;
+    const headerStampGap = portrait ? 5 : 4;
+    const questLogStampAssetIds = this.getThemedUiStampAssetIds(
+      uiStampSetIds.questLog,
+    );
+    const headerStampStripWidth = this.getThemedUiStampStripWidth(
+      questLogStampAssetIds.length,
+      headerStampSize,
+      headerStampGap,
+    );
+    const headerTitleWidth = innerWidth - headerStampStripWidth - 20;
     const panel = this.add
       .container(panelX, panelY)
       .setScrollFactor(0)
@@ -2410,6 +2527,14 @@ export class BootScene extends Phaser.Scene {
     panel.add([
       this.createPixelDivider(28, portrait ? 70 : 56, innerWidth, 'accent', 0.38),
       this.createPixelDivider(28, panelHeight - 56, innerWidth, 'panelHighlight', 0.18),
+      this.createThemedUiStampStrip(
+        panelWidth - headerStampStripWidth - 28,
+        18,
+        headerStampSize,
+        questLogStampAssetIds,
+        0.96,
+        headerStampGap,
+      ),
     ]);
     panel.add(
       Array.from({ length: 5 }, (_, index) =>
@@ -2435,6 +2560,7 @@ export class BootScene extends Phaser.Scene {
         }),
         {
           color: accentColor,
+          fixedWidth: headerTitleWidth,
           fontFamily: headingFont,
           fontSize: portrait ? '34px' : '24px',
           fontStyle: 'bold',
@@ -2488,6 +2614,17 @@ export class BootScene extends Phaser.Scene {
     const itemY = portrait ? 124 : 112;
     const itemStep = portrait ? 60 : 42;
     const itemHeight = portrait ? 48 : 34;
+    const headerStampSize = portrait ? 28 : 20;
+    const headerStampGap = portrait ? 5 : 4;
+    const inventoryStampAssetIds = this.getThemedUiStampAssetIds(
+      uiStampSetIds.inventory,
+    );
+    const headerStampStripWidth = this.getThemedUiStampStripWidth(
+      inventoryStampAssetIds.length,
+      headerStampSize,
+      headerStampGap,
+    );
+    const headerTitleWidth = innerWidth - headerStampStripWidth - 20;
     const panel = this.add
       .container(panelX, panelY)
       .setScrollFactor(0)
@@ -2497,6 +2634,14 @@ export class BootScene extends Phaser.Scene {
     panel.add([
       this.createPixelDivider(28, portrait ? 70 : 56, innerWidth, 'accent', 0.38),
       this.createPixelDivider(28, panelHeight - 68, innerWidth, 'panelHighlight', 0.18),
+      this.createThemedUiStampStrip(
+        panelWidth - headerStampStripWidth - 28,
+        18,
+        headerStampSize,
+        inventoryStampAssetIds,
+        0.96,
+        headerStampGap,
+      ),
     ]);
     panel.add(
       Array.from({ length: 5 }, (_, index) =>
@@ -2516,6 +2661,7 @@ export class BootScene extends Phaser.Scene {
     panel.add(
       this.add.text(28, 24, this.t(firstPlayableMessageIds.ui.inventoryTitle, 'Inventory'), {
         color: accentColor,
+        fixedWidth: headerTitleWidth,
         fontFamily: headingFont,
         fontSize: portrait ? '34px' : '24px',
         fontStyle: 'bold',
@@ -2564,6 +2710,15 @@ export class BootScene extends Phaser.Scene {
     const panelHeight = portrait ? 460 : 356;
     const mapWidth = portrait ? 700 : 296;
     const mapHeight = portrait ? 286 : 178;
+    const headerStampSize = portrait ? 24 : 18;
+    const headerStampGap = portrait ? 5 : 4;
+    const mapStampAssetIds = this.getThemedUiStampAssetIds(uiStampSetIds.map);
+    const headerStampStripWidth = this.getThemedUiStampStripWidth(
+      mapStampAssetIds.length,
+      headerStampSize,
+      headerStampGap,
+    );
+    const headerTitleWidth = mapWidth - headerStampStripWidth - 12;
     const panel = this.add
       .container(panelX, panelY)
       .setScrollFactor(0)
@@ -2611,10 +2766,19 @@ export class BootScene extends Phaser.Scene {
           1,
         )
         .setOrigin(0),
+      this.createThemedUiStampStrip(
+        panelWidth - headerStampStripWidth - 26,
+        18,
+        headerStampSize,
+        mapStampAssetIds,
+        0.96,
+        headerStampGap,
+      ),
     ]);
     panel.add(
       this.add.text(26, 24, this.t(firstPlayableMessageIds.ui.mapTitle, 'Map'), {
         color: accentColor,
+        fixedWidth: headerTitleWidth,
         fontFamily: headingFont,
         fontSize: portrait ? '34px' : '24px',
         fontStyle: 'bold',
@@ -2760,6 +2924,11 @@ export class BootScene extends Phaser.Scene {
     const contentWidth = panelWidth - 64;
     const menuY = portrait ? 128 : 140;
     const settingsY = portrait ? 318 : 296;
+    const pauseStampSize = portrait ? 28 : 22;
+    const pauseStampGap = portrait ? 5 : 4;
+    const pauseStampAssetIds = this.getThemedUiStampAssetIds(
+      uiStampSetIds.pause,
+    );
     const overlay = this.add
       .container(0, 0)
       .setScrollFactor(0)
@@ -2797,6 +2966,14 @@ export class BootScene extends Phaser.Scene {
         .rectangle(contentX - 16, settingsY - 10, contentWidth + 32, portrait ? 158 : 184, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
         .setOrigin(0)
         .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.18),
+      this.createThemedUiStampStrip(
+        contentX,
+        panelY + (portrait ? 28 : 30),
+        pauseStampSize,
+        pauseStampAssetIds,
+        0.98,
+        pauseStampGap,
+      ),
       this.add.text(
         480,
         portrait ? 86 : 98,
@@ -2838,6 +3015,16 @@ export class BootScene extends Phaser.Scene {
     const panelWidth = portrait ? 860 : 620;
     const panelHeight = portrait ? 228 : 180;
     const textWidth = portrait ? 760 : 560;
+    const completionStampSize = portrait ? 26 : 22;
+    const completionStampGap = portrait ? 5 : 4;
+    const completionStampAssetIds = this.getThemedUiStampAssetIds(
+      uiStampSetIds.completion,
+    );
+    const completionStampStripWidth = this.getThemedUiStampStripWidth(
+      completionStampAssetIds.length,
+      completionStampSize,
+      completionStampGap,
+    );
     const overlay = this.add
       .container(480, 270)
       .setScrollFactor(0)
@@ -2857,6 +3044,14 @@ export class BootScene extends Phaser.Scene {
         .rectangle(-textWidth / 2, portrait ? 6 : 4, textWidth, portrait ? 96 : 72, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
         .setOrigin(0)
         .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.2),
+      this.createThemedUiStampStrip(
+        -completionStampStripWidth / 2,
+        panelHeight / 2 - (portrait ? 44 : 36),
+        completionStampSize,
+        completionStampAssetIds,
+        0.98,
+        completionStampGap,
+      ),
       this.add.text(0, portrait ? -58 : -44, title, {
         align: 'center',
         color: panelColor,

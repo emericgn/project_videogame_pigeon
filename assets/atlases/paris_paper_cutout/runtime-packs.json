@@ -44,9 +44,16 @@
         "craftpix-street-cat-1-walk-48x48-sheet",
         "craftpix-street-dog-1-walk-48x48-sheet",
         "craftpix-green-zone-stone-6-70x44",
+        "craftpix-green-zone-fountain-1-72x72",
+        "craftpix-topdown-bush-blue-flowers-32x32",
+        "craftpix-topdown-bush-simple-1-32x32",
+        "craftpix-cloud-gray-shape-2-190x46",
         "craftpix-loot-envelope-32x32"
       ],
-      "zoneIds": ["catacombes_service_tunnels"],
+      "zoneIds": [
+        "catacombes_service_tunnels",
+        "future_clean_city_order_route"
+      ],
       "zoneKinds": ["city", "metro", "restaurant", "nature"],
       "fallback": {
         "kind": "placeholder",
@@ -59,9 +66,14 @@
       "loadPhase": "zone-entry",
       "spriteIds": [
         "craftpix-hunt-black-grouse-flight-32x32-sheet",
+        "craftpix-street-city4-pale-houses-midground-1920x1080",
+        "craftpix-street-city4-pale-fountain-bush-midground-1920x1080",
+        "craftpix-sky-clouds-02-layer-1-576x324",
+        "craftpix-bridges-water-animation-sheet",
         "craftpix-green-zone-bench-1-45x22",
         "craftpix-ruins-brown-gray-2"
       ],
+      "zoneIds": ["future_clean_city_order_route"],
       "zoneKinds": ["city"],
       "fallback": {
         "kind": "placeholder",
@@ -73,7 +85,9 @@
       "budgetGroup": "metro",
       "loadPhase": "zone-entry",
       "spriteIds": [
-        "craftpix-stalingrad-station-regular-1-idle-128x128-sheet"
+        "craftpix-stalingrad-station-regular-1-idle-128x128-sheet",
+        "craftpix-stalingrad-station-regular-2-idle-128x128-sheet",
+        "craftpix-stalingrad-station-regular-3-idle-128x128-sheet"
       ],
       "zoneIds": ["stalingrad_ticket_court"],
       "zoneKinds": ["metro"],
@@ -117,10 +131,15 @@
         "craftpix-undead-bones-6",
         "craftpix-crystal-yellow-3",
         "craftpix-glassblower-light-animation-sheet",
+        "craftpix-glassblower-forge-prop",
+        "interior-isometric-floor-atlas-96x96",
         "craftpix-cave-crystal-blue-green-32x32",
-        "craftpix-cave-mushroom-1-light-32x32"
+        "craftpix-cave-crystal-white-32x32",
+        "craftpix-cave-mushroom-1-light-32x32",
+        "craftpix-cave-rock-beige-light-64x64"
       ],
       "zoneIds": [
+        "bistro_crumbs_interior",
         "catacombes_service_tunnels",
         "zone_marais_gallery_terrasse"
       ],

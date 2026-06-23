@@ -30,6 +30,7 @@ export interface VisualThemeManifest {
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
+  readonly uiAssetSets?: readonly VisualThemeUiAssetSetManifest[];
   readonly sprites: readonly VisualSpriteManifest[];
   readonly worldSprites?: readonly VisualWorldSpriteManifest[];
   readonly scene: {
@@ -76,6 +77,11 @@ export interface VisualThemeUiSkinManifest {
   readonly panelPadding: number;
   readonly pixelCornerSize: number;
   readonly shadowOffset: VisualThemeVector2;
+}
+
+export interface VisualThemeUiAssetSetManifest {
+  readonly id: string;
+  readonly spriteIds: readonly string[];
 }
 
 export interface VisualThemeAtlasManifest {
@@ -234,6 +240,7 @@ export interface VisualTheme {
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
+  readonly uiAssetSets: readonly VisualThemeUiAssetSetManifest[];
   readonly sprites: readonly VisualSpriteManifest[];
   readonly worldSprites: readonly VisualWorldSpriteManifest[];
   readonly scene: PhaserSceneTheme;
@@ -679,6 +686,32 @@ export function validateVisualThemeManifest(
     }
   }
 
+  const uiAssetSetIds = new Set<string>();
+  for (const uiAssetSet of manifest.uiAssetSets ?? []) {
+    if (!resourceIdPattern.test(uiAssetSet.id)) {
+      errors.push(
+        `Visual UI asset set id '${uiAssetSet.id}' is not a valid resource id.`,
+      );
+    }
+
+    if (uiAssetSetIds.has(uiAssetSet.id)) {
+      errors.push(`Duplicate visual UI asset set id '${uiAssetSet.id}'.`);
+    }
+    uiAssetSetIds.add(uiAssetSet.id);
+
+    if (uiAssetSet.spriteIds.length === 0) {
+      errors.push(`Visual UI asset set '${uiAssetSet.id}' must include at least one sprite.`);
+    }
+
+    for (const spriteId of uiAssetSet.spriteIds) {
+      if (!spriteIds.has(spriteId)) {
+        errors.push(
+          `Visual UI asset set '${uiAssetSet.id}' references missing sprite '${spriteId}'.`,
+        );
+      }
+    }
+  }
+
   validateVisualThemeAssetPacks({
     atlasIds,
     errors,
@@ -711,6 +744,7 @@ export function loadVisualTheme(manifest: VisualThemeManifest): VisualTheme {
     supportedContentPackIds: manifest.supportedContentPackIds,
     palette: manifest.palette,
     uiSkin: manifest.uiSkin,
+    uiAssetSets: manifest.uiAssetSets ?? [],
     sprites: manifest.sprites,
     worldSprites: manifest.worldSprites ?? [],
     scene: {
