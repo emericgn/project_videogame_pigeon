@@ -43,6 +43,21 @@ import {
   type TerraceRuntimeState,
 } from '../game/terraceQuestState';
 import {
+  advanceQuestBibleRuntime,
+  createQuestBibleSeedRewards,
+  getActiveQuestBibleDefinition,
+  getActiveQuestBibleObjective,
+  getQuestBibleDebugStates,
+  getQuestBibleInteractableStatus,
+  getQuestBibleInteractionEvent,
+  getQuestBibleObjectiveText,
+  isQuestBibleComplete,
+  isQuestBibleInteractable,
+  unlockQuestBibleRuntime,
+  withQuestBiblePrerequisiteRewards,
+} from '../game/questBibleRuntime';
+import type { GenericQuestRuntimeState } from '../game/genericQuestRuntime';
+import {
   firstPlayableContent,
   getFirstPlayableSpawn,
   getFirstPlayableZone,
@@ -243,6 +258,7 @@ export class BootScene extends Phaser.Scene {
   private readonly pendingTapActions = new Set<PlayerInputAction>();
   private questState!: CrumbCourierRuntimeState;
   private terraceQuestState!: TerraceRuntimeState;
+  private genericQuestRuntimeState!: GenericQuestRuntimeState;
   private visualState: PlayerVisualState = 'idle';
 
   constructor() {
@@ -259,6 +275,9 @@ export class BootScene extends Phaser.Scene {
 
     this.questState = snapshot.questState;
     this.terraceQuestState = this.unlockTerraceQuest(snapshot.terraceQuestState);
+    this.genericQuestRuntimeState = this.syncQuestBibleRuntime(
+      snapshot.genericQuestRuntimeState,
+    );
     this.inventory = normalizeInventoryForCatalog(
       defaultEquipmentCatalog,
       snapshot.inventory,
@@ -2306,22 +2325,61 @@ export class BootScene extends Phaser.Scene {
     );
   }
 
+  private getQuestBibleQuestTitle(): string {
+    const definition = getActiveQuestBibleDefinition(
+      this.genericQuestRuntimeState,
+    );
+
+    return definition
+      ? this.t(firstPlayableMessageIds.story.questTitle(definition.id), definition.title)
+      : this.getTerraceQuestTitle();
+  }
+
   private getActiveQuestTitle(): string {
-    return this.questState.status === 'completed'
-      ? this.getTerraceQuestTitle()
-      : this.getQuestTitle();
+    if (this.questState.status !== 'completed') {
+      return this.getQuestTitle();
+    }
+
+    return isTerraceCompleted(this.terraceQuestState)
+      ? this.getQuestBibleQuestTitle()
+      : this.getTerraceQuestTitle();
   }
 
   private getActiveQuestStatusLabel(): string {
-    return this.questState.status === 'completed'
-      ? this.getTerraceQuestStatusLabel(this.terraceQuestState.status)
-      : this.getQuestStatusLabel(this.questState.status);
+    if (this.questState.status !== 'completed') {
+      return this.getQuestStatusLabel(this.questState.status);
+    }
+
+    if (!isTerraceCompleted(this.terraceQuestState)) {
+      return this.getTerraceQuestStatusLabel(this.terraceQuestState.status);
+    }
+
+    const activeQuest = getActiveQuestBibleDefinition(
+      this.genericQuestRuntimeState,
+    );
+    const status = activeQuest
+      ? this.genericQuestRuntimeState.quests[activeQuest.id]?.status
+      : undefined;
+
+    return status ? this.getGenericQuestStatusLabel(status) : 'Complete';
   }
 
   private getActiveQuestObjectiveText(): string {
-    return this.questState.status === 'completed'
-      ? this.getTerraceQuestObjectiveText(this.terraceQuestState.status)
-      : this.getQuestObjectiveText(this.questState.status);
+    if (this.questState.status !== 'completed') {
+      return this.getQuestObjectiveText(this.questState.status);
+    }
+
+    if (!isTerraceCompleted(this.terraceQuestState)) {
+      return this.getTerraceQuestObjectiveText(this.terraceQuestState.status);
+    }
+
+    const activeQuest = getActiveQuestBibleDefinition(
+      this.genericQuestRuntimeState,
+    );
+
+    return activeQuest
+      ? getQuestBibleObjectiveText(this.genericQuestRuntimeState, activeQuest.id)
+      : 'Paris has accepted the pigeon route network.';
   }
 
   private getQuestStatusLabel(status: CrumbCourierQuestStatus): string {
@@ -2363,6 +2421,15 @@ export class BootScene extends Phaser.Scene {
       firstPlayableMessageIds.story.questObjective(terraceQuest.id, status),
       getTerraceObjectiveText(status),
     );
+  }
+
+  private getGenericQuestStatusLabel(status: string): string {
+    const fallback = status
+      .split('_')
+      .map((word) => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`)
+      .join(' ');
+
+    return this.t(firstPlayableMessageIds.ui.questStatus(status), fallback);
   }
 
   private getQuestRewardName(rewardId: string, fallback: string): string {
@@ -2628,6 +2695,15 @@ export class BootScene extends Phaser.Scene {
       return this.terraceQuestState.status === 'table_routed';
     }
 
+    if (isQuestBibleInteractable(this.genericQuestRuntimeState, interactable)) {
+      return (
+        getQuestBibleInteractionEvent(
+          this.genericQuestRuntimeState,
+          interactable,
+        ) !== undefined
+      );
+    }
+
     return true;
   }
 
@@ -2722,6 +2798,11 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    if (isQuestBibleInteractable(this.genericQuestRuntimeState, interactable)) {
+      this.useQuestBibleInteraction(interactable);
+      return;
+    }
+
     if (interactable.id === 'prop_fountain') {
       this.dispatchAudioEvent(audioEventIds.fountainInspected);
     }
@@ -2787,6 +2868,7 @@ export class BootScene extends Phaser.Scene {
       this.showDialogueById('cafeComplete');
       this.dispatchAudioEvent(audioEventIds.crumbCourierCompleted);
       this.maybeUnlockTerraceQuest();
+      this.maybeUnlockQuestBibleRuntime();
       this.persistSnapshot();
       this.updateQuestUi();
       this.updateBeretVisibility();
@@ -2806,6 +2888,28 @@ export class BootScene extends Phaser.Scene {
 
     this.terraceQuestState = nextState;
     this.updateTerraceScoreVisibility();
+    this.maybeUnlockQuestBibleRuntime();
+  }
+
+  private maybeUnlockQuestBibleRuntime(): void {
+    const nextState = this.syncQuestBibleRuntime(this.genericQuestRuntimeState);
+
+    if (nextState === this.genericQuestRuntimeState) {
+      return;
+    }
+
+    this.genericQuestRuntimeState = nextState;
+  }
+
+  private syncQuestBibleRuntime(
+    state: GenericQuestRuntimeState,
+  ): GenericQuestRuntimeState {
+    return unlockQuestBibleRuntime(
+      withQuestBiblePrerequisiteRewards(
+        state,
+        createQuestBibleSeedRewards(this.questState, this.terraceQuestState),
+      ),
+    );
   }
 
   private unlockTerraceQuest(state: TerraceRuntimeState): TerraceRuntimeState {
@@ -2865,7 +2969,44 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    this.maybeUnlockQuestBibleRuntime();
     this.updateTerraceScoreVisibility();
+    this.persistSnapshot();
+    this.updateQuestUi();
+    this.completionOverlay.setVisible(this.isAdventureComplete());
+  }
+
+  private useQuestBibleInteraction(interactable: StreetInteractable): void {
+    const event = getQuestBibleInteractionEvent(
+      this.genericQuestRuntimeState,
+      interactable,
+    );
+
+    if (!event) {
+      const dialogueId = this.getInteractableDialogueId(interactable);
+
+      if (dialogueId) {
+        this.showDialogueById(dialogueId);
+      }
+      return;
+    }
+
+    const previousState = this.genericQuestRuntimeState;
+    this.genericQuestRuntimeState = advanceQuestBibleRuntime(
+      this.genericQuestRuntimeState,
+      event,
+    );
+
+    const dialogueId = this.getInteractableDialogueId(interactable);
+
+    if (dialogueId) {
+      this.showDialogueById(dialogueId);
+    }
+
+    if (this.genericQuestRuntimeState === previousState) {
+      return;
+    }
+
     this.persistSnapshot();
     this.updateQuestUi();
     this.completionOverlay.setVisible(this.isAdventureComplete());
@@ -2963,9 +3104,13 @@ export class BootScene extends Phaser.Scene {
       return undefined;
     }
 
+    const questBibleStatus = getQuestBibleInteractableStatus(
+      this.genericQuestRuntimeState,
+      interactable,
+    );
     const status = this.isTerraceInteractable(interactable.id)
       ? this.terraceQuestState.status
-      : this.questState.status;
+      : questBibleStatus ?? this.questState.status;
 
     return valuesByStatus[status] !== undefined
       ? status
@@ -3280,7 +3425,21 @@ export class BootScene extends Phaser.Scene {
     }
 
     if (this.terraceQuestState.status === 'completed') {
-      return undefined;
+      const activeQuest = getActiveQuestBibleDefinition(
+        this.genericQuestRuntimeState,
+      );
+      const activeObjective = activeQuest
+        ? getActiveQuestBibleObjective(
+            this.genericQuestRuntimeState,
+            activeQuest.id,
+          )
+        : undefined;
+
+      return activeObjective?.targetId
+        ? firstPlayableContent.interactables.find(
+            (interactable) => interactable.id === activeObjective.targetId,
+          )
+        : undefined;
     }
 
     return undefined;
@@ -3530,6 +3689,7 @@ export class BootScene extends Phaser.Scene {
       position: this.getCurrentPosition(),
       questState: this.questState,
       terraceQuestState: this.terraceQuestState,
+      genericQuestRuntimeState: this.genericQuestRuntimeState,
       zoneId: this.currentZone.id,
     });
   }
@@ -3627,6 +3787,7 @@ export class BootScene extends Phaser.Scene {
           objectiveId: getTerraceActiveObjectiveId(this.terraceQuestState),
           completed: isTerraceCompleted(this.terraceQuestState),
         },
+        ...getQuestBibleDebugStates(this.genericQuestRuntimeState),
       ],
       questState: this.questState.status,
       settings: {
@@ -3842,7 +4003,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   private isAdventureComplete(): boolean {
-    return this.isCompleted() && isTerraceCompleted(this.terraceQuestState);
+    return (
+      this.isCompleted() &&
+      isTerraceCompleted(this.terraceQuestState) &&
+      isQuestBibleComplete(this.genericQuestRuntimeState)
+    );
   }
 
   private isTerraceInteractable(interactableId: string): boolean {

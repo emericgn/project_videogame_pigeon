@@ -63,6 +63,8 @@ export interface StreetInteractable {
   readonly zoneId: string;
   readonly position: WorldPoint;
   readonly radius: number;
+  readonly questId?: string;
+  readonly questEventByStatus?: QuestStatusStringMap;
   readonly promptByStatus?: QuestStatusStringMap;
   readonly dialogueByStatus?: QuestStatusStringMap;
 }
@@ -280,6 +282,7 @@ export interface FirstPlayableContent {
     readonly completionLine: string;
   };
   readonly terraceQuest: FirstPlayableTerraceQuestContent;
+  readonly genericQuests: readonly GenericAuthoredQuestDefinition[];
   readonly objectives: Readonly<Record<CrumbCourierQuestStatus, string>>;
   readonly blockers: readonly RectSpec[];
   readonly decorativeRects: readonly RectSpec[];
@@ -502,6 +505,7 @@ export function loadFirstPlayableContent(
   );
   const quest = getCrumbCourierQuest(pack);
   const terraceQuest = getTerraceQuest(pack);
+  const genericQuests = pack.quests.filter(isGenericAuthoredQuestDefinition);
   const completionReward = quest.rewards[0];
   const terraceReward = getRequiredTerraceReward(terraceQuest);
 
@@ -550,6 +554,7 @@ export function loadFirstPlayableContent(
       ) as Record<TerraceQuestStatus, string>,
       definition: terraceQuest,
     },
+    genericQuests,
     objectives: Object.fromEntries(
       quest.objectives.map((objective) => [objective.status, objective.text]),
     ) as Record<CrumbCourierQuestStatus, string>,

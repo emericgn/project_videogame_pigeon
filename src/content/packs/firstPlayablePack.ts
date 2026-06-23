@@ -17,6 +17,7 @@ import {
   TERRACE_TABLE_TWELVE_STAND_ID,
   TERRACE_UMBRELLA_COVER_ID,
 } from '../firstPlayableIds';
+import { questBibleSlices } from '../questBible';
 
 export const firstPlayablePack = {
   schemaVersion: '0.1.0',
@@ -28,7 +29,11 @@ export const firstPlayablePack = {
   start: {
     zoneId: FIRST_PLAYABLE_ZONE_ID,
     spawnPointId: FIRST_PLAYABLE_SPAWN_ID,
-    questIds: [CRUMB_COURIER_QUEST_ID, TERRACE_QUEST_ID],
+    questIds: [
+      CRUMB_COURIER_QUEST_ID,
+      TERRACE_QUEST_ID,
+      ...questBibleSlices.map((slice) => slice.quest.id),
+    ],
   },
   zones: [
     {
@@ -779,6 +784,7 @@ export const firstPlayablePack = {
         },
       ],
     },
+    ...questBibleSlices.flatMap((slice) => slice.zones),
   ],
   interactables: [
     {
@@ -990,6 +996,7 @@ export const firstPlayablePack = {
         completed: 'fountainCompleted',
       },
     },
+    ...questBibleSlices.flatMap((slice) => slice.interactables),
   ],
   quests: [
     {
@@ -1438,8 +1445,10 @@ export const firstPlayablePack = {
         },
       ],
     },
+    ...questBibleSlices.map((slice) => slice.quest),
   ],
   dialogue: {
+    ...Object.assign({}, ...questBibleSlices.map((slice) => slice.dialogue)),
     terraceRouteLocked: [
       {
         speaker: 'Narrator',
@@ -1973,6 +1982,74 @@ export const firstPlayablePack = {
         'fountainTagCollected',
         'fountainCompleted',
       ],
+    },
+    {
+      id: 'the_great_signal_mix_up',
+      title: 'The Great Signal Mix-Up',
+      logline:
+        'A pigeon follows bass, bones, gallery etiquette, fanfare timing, metro paperwork, and civic rhythm until Paris briefly agrees on one tiny route.',
+      questIds: questBibleSlices.map((slice) => slice.quest.id),
+      recurringJokes: [],
+      stakes: [
+        {
+          id: 'freedom_when_routes_have_bass',
+          status: 'bois_de_vincennes_free_party',
+          title: 'Freedom sounds like borrowed bass',
+          summary:
+            'The pigeon learns that a free route still needs cables, clues, and someone willing to move first.',
+          dialogueIds: [],
+        },
+        {
+          id: 'memory_under_the_city',
+          status: 'catacombes_bass_below',
+          title: 'Memory answers by echo',
+          summary:
+            'Old routes under the city become useful when the pigeon listens to what remains.',
+          dialogueIds: [],
+        },
+        {
+          id: 'truth_in_the_gallery_gaze',
+          status: 'cafe_marais_gallery_gaze',
+          title: 'Truth performs for an audience',
+          summary:
+            'The gallery crowd only sees the clue once the pigeon makes looking part of the puzzle.',
+          dialogueIds: [],
+        },
+        {
+          id: 'success_when_the_quais_answer',
+          status: 'river_quais_fanfare_signal',
+          title: 'Success is a signal others can follow',
+          summary:
+            'The fanfare turns private route tags into a public rhythm along the Seine.',
+          dialogueIds: [],
+        },
+        {
+          id: 'knowledge_when_maps_disagree',
+          status: 'stalingrad_crumb_constitution',
+          title: 'Knowledge survives broken signs',
+          summary:
+            'Stalingrad proves a route can be known even when every screen says something different.',
+          dialogueIds: [],
+        },
+        {
+          id: 'justice_when_rules_cannot_recognize_life',
+          status: 'ratp_controller_checkpoint',
+          title: 'Justice asks what the rules can see',
+          summary:
+            'The RATP checkpoint treats the pigeon as a loophole until the route tags make the rulebook useful.',
+          dialogueIds: [],
+        },
+        {
+          id: 'freedom_when_streets_move_together',
+          status: 'republique_president_strike',
+          title: 'Freedom becomes shared movement',
+          summary:
+            'Place de la Republique opens when the march, the route, and one small courier move in time.',
+          dialogueIds: [],
+        },
+      ],
+      memorableNpcs: [],
+      dialogueBeatIds: [],
     },
   ],
 } as const satisfies ContentPackData;

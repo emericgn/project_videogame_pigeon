@@ -116,17 +116,17 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 - [x] P5.12 Add tests for generic quest transitions, reward-once behavior, save/load
   with multiple quests, malformed content references, and browser smoke progress
   through the new terrace quest.
-- [ ] P5.13 Create the rest of the quest-bible playable quests as content-pack
+- [x] P5.13 Create the rest of the quest-bible playable quests as content-pack
   vertical slices with placeholder-safe visuals, runtime/save/debug wiring, and
   focused tests that preserve the modular quest boundaries from ADR `0007` and
   ADR `0008`.
-  - [ ] Implement `bois_de_vincennes_free_party`.
-  - [ ] Implement `catacombes_bass_below`.
-  - [ ] Implement `cafe_marais_gallery_gaze`.
-  - [ ] Implement `river_quais_fanfare_signal`.
-  - [ ] Implement `stalingrad_crumb_constitution`.
-  - [ ] Implement `ratp_controller_checkpoint`.
-  - [ ] Implement `republique_president_strike`.
+  - [x] Implement `bois_de_vincennes_free_party`.
+  - [x] Implement `catacombes_bass_below`.
+  - [x] Implement `cafe_marais_gallery_gaze`.
+  - [x] Implement `river_quais_fanfare_signal`.
+  - [x] Implement `stalingrad_crumb_constitution`.
+  - [x] Implement `ratp_controller_checkpoint`.
+  - [x] Implement `republique_president_strike`.
 - [ ] P5.14 Coordinate with active graphical branches before changing visual theme
   assets, final sprites, broad zone art, or pixel-art quest markers.
 

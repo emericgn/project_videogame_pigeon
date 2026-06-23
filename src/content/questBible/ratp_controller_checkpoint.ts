@@ -95,7 +95,7 @@ export const ratpControllerCheckpointSlice: {
       },
       {
         id: 'cross_inspection_cones',
-        kind: 'reach-zone',
+        kind: 'interact',
         text:
           'Shadow a commuter group through the inspection cones without becoming an unvalidated passenger category.',
         targetId: INSPECTION_CONES_ID,
@@ -494,8 +494,8 @@ export const ratpControllerCheckpointSlice: {
             y: 342,
           },
           radius: 72,
-          targetZoneId: 'republique_president_strike_route',
-          targetSpawnPointId: 'from_metro_tags',
+          targetZoneId: 'place_republique_strike',
+          targetSpawnPointId: 'from_metro_route_tags',
         },
       ],
       blockers: [

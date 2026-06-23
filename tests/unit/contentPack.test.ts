@@ -33,12 +33,13 @@ describe('first playable content pack', () => {
     expect(firstPlayableContent.objectives.completed).toBe(
       'First playable complete.',
     );
-    expect(firstPlayableContent.zones.map((zone) => zone.kind)).toEqual([
+    expect(firstPlayableContent.zones.slice(0, 4).map((zone) => zone.kind)).toEqual([
       'city',
       'metro',
       'restaurant',
       'nature',
     ]);
+    expect(firstPlayableContent.zones.length).toBeGreaterThan(4);
   });
 
   it('validates the committed first playable pack', () => {
