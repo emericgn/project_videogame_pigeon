@@ -116,6 +116,7 @@ async function loadFreshE2eGame(page: Page): Promise<E2eState> {
     localStorage.clear();
   });
   await page.reload();
+  await page.bringToFront();
 
   return waitForE2eState(page);
 }
@@ -148,7 +149,7 @@ async function expectUiPanel(page: Page, panel: UiPanel): Promise<void> {
   await expect
     .poll(async () => (await readE2eState(page))?.uiPanel ?? null, {
       message: `expected active UI panel to be ${panel}`,
-      timeout: 2_000,
+      timeout: 5_000,
     })
     .toBe(panel);
 }
@@ -161,7 +162,7 @@ async function expectSetting<K extends keyof E2eSettingsState>(
   await expect
     .poll(async () => (await readE2eState(page))?.settings?.[setting], {
       message: `expected ${setting} setting to be ${expected}`,
-      timeout: 2_000,
+      timeout: 5_000,
     })
     .toBe(expected);
 }

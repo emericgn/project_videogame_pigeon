@@ -53,6 +53,7 @@ import {
   getQuestBibleObjectiveText,
   isQuestBibleComplete,
   isQuestBibleInteractable,
+  questBibleQuestDefinitions,
   unlockQuestBibleRuntime,
   withQuestBiblePrerequisiteRewards,
 } from '../game/questBibleRuntime';
@@ -74,6 +75,7 @@ import {
   publishDebugState,
   type DebugWorldVisual,
   type DebugFrameRateSample,
+  type DebugQuestState,
 } from '../runtime/debugState';
 import {
   clearFirstPlayableSnapshot,
@@ -143,7 +145,15 @@ type ActiveInteraction =
     };
 type PlayerVisualState = 'idle' | 'walk' | 'fly-hop';
 type UiPanelId = 'questLog' | 'inventory' | 'map';
-type QuestStageState = 'completed' | 'active' | 'upcoming';
+
+interface QuestLogEntry {
+  readonly questId: string;
+  readonly title: string;
+  readonly status: string;
+  readonly statusLabel: string;
+  readonly objective: string;
+  readonly completed: boolean;
+}
 
 interface InventoryDisplayEntry {
   readonly item: ItemDefinition;
@@ -199,12 +209,6 @@ const PLAYER_PART_BASE_Y = {
   shadow: 24,
   wing: 6,
 } as const;
-const questStatusOrder: readonly CrumbCourierQuestStatus[] = [
-  'not_started',
-  'accepted',
-  'tag_collected',
-  'completed',
-];
 const uiPanelMessageIds = {
   questLog: firstPlayableMessageIds.ui.panelQuestLog,
   inventory: firstPlayableMessageIds.ui.panelInventory,
@@ -245,8 +249,9 @@ export class BootScene extends Phaser.Scene {
   private dialogueText!: Phaser.GameObjects.Text;
   private settingsText!: Phaser.GameObjects.Text;
   private questLogPanel!: Phaser.GameObjects.Container;
-  private questStageTexts: Phaser.GameObjects.Text[] = [];
-  private questRewardText!: Phaser.GameObjects.Text;
+  private questLogSummaryText!: Phaser.GameObjects.Text;
+  private questLogEntryTexts: Phaser.GameObjects.Text[] = [];
+  private questLogFooterText!: Phaser.GameObjects.Text;
   private inventoryPanel!: Phaser.GameObjects.Container;
   private inventoryItemTexts: Phaser.GameObjects.Text[] = [];
   private equipmentText!: Phaser.GameObjects.Text;
@@ -367,8 +372,13 @@ export class BootScene extends Phaser.Scene {
     }
 
     this.handleUiInput();
+    const uiBlocking = this.isUiBlocking();
 
-    if (!this.isUiBlocking() && !this.isAdventureComplete()) {
+    if (uiBlocking) {
+      this.pendingTapActions.delete('interact');
+    }
+
+    if (!uiBlocking && !this.isAdventureComplete()) {
       this.updateMovement(delta);
     } else {
       this.settleMovement(delta);
@@ -376,7 +386,7 @@ export class BootScene extends Phaser.Scene {
 
     this.updateInteractionPrompt();
 
-    if (!this.isUiBlocking() && this.wasActionJustDown('interact')) {
+    if (!uiBlocking && this.wasActionJustDown('interact')) {
       this.useActiveInteraction();
     }
 
@@ -1865,13 +1875,13 @@ export class BootScene extends Phaser.Scene {
       this.createPixelDivider(28, 304, 720, 'panelHighlight', 0.18),
     ]);
     panel.add(
-      crumbCourierQuest.objectives.map((_, index) =>
+      Array.from({ length: 5 }, (_, index) =>
         this.add
           .rectangle(
             36,
-            126 + index * 42,
+            118 + index * 36,
             704,
-            30,
+            28,
             this.uiHexColor('panelInset', 'slotFill', '#111820'),
             0.18,
           )
@@ -1880,15 +1890,22 @@ export class BootScene extends Phaser.Scene {
       ),
     );
     panel.add(
-      this.add.text(28, 24, this.getQuestTitle(), {
-        color: accentColor,
-        fontFamily: headingFont,
-        fontSize: '24px',
-        fontStyle: 'bold',
-      }),
+      this.add.text(
+        28,
+        24,
+        this.t(firstPlayableMessageIds.ui.pauseMenuQuestLog, 'Quest log', {
+          keys: this.formatActionControls('questLog'),
+        }),
+        {
+          color: accentColor,
+          fontFamily: headingFont,
+          fontSize: '24px',
+          fontStyle: 'bold',
+        },
+      ),
     );
     panel.add(
-      this.add.text(28, 62, this.getQuestPremise(), {
+      this.questLogSummaryText = this.add.text(28, 62, '', {
         color: panelTextColor,
         fixedWidth: 712,
         fontFamily: bodyFont,
@@ -1897,24 +1914,24 @@ export class BootScene extends Phaser.Scene {
       }),
     );
 
-    this.questStageTexts = crumbCourierQuest.objectives.map((_, index) => {
-      return this.add.text(52, 138 + index * 42, '', {
+    this.questLogEntryTexts = Array.from({ length: 5 }, (_, index) => {
+      return this.add.text(52, 124 + index * 36, '', {
         color: panelTextColor,
         fixedWidth: 672,
         fontFamily: bodyFont,
-        fontSize: '17px',
+        fontSize: '14px',
         fontStyle: 'bold',
         wordWrap: { width: 672 },
       });
     });
-    panel.add(this.questStageTexts);
-    this.questRewardText = this.add.text(28, 318, '', {
+    panel.add(this.questLogEntryTexts);
+    this.questLogFooterText = this.add.text(28, 318, '', {
       color: panelTextColor,
       fixedWidth: 720,
       fontFamily: bodyFont,
       fontSize: '15px',
     });
-    panel.add(this.questRewardText);
+    panel.add(this.questLogFooterText);
 
     return panel;
   }
@@ -2574,13 +2591,6 @@ export class BootScene extends Phaser.Scene {
     );
   }
 
-  private getQuestPremise(): string {
-    return this.t(
-      firstPlayableMessageIds.story.questPremise(crumbCourierQuest.id),
-      crumbCourierQuest.premise,
-    );
-  }
-
   private getTerraceQuestTitle(): string {
     return this.t(
       firstPlayableMessageIds.story.questTitle(terraceQuest.id),
@@ -2693,16 +2703,6 @@ export class BootScene extends Phaser.Scene {
       .join(' ');
 
     return this.t(firstPlayableMessageIds.ui.questStatus(status), fallback);
-  }
-
-  private getQuestRewardName(rewardId: string, fallback: string): string {
-    return this.t(
-      firstPlayableMessageIds.story.questRewardName(
-        crumbCourierQuest.id,
-        rewardId,
-      ),
-      fallback,
-    );
   }
 
   private getEquipmentCatalogDisplayName(): string {
@@ -2910,7 +2910,7 @@ export class BootScene extends Phaser.Scene {
         exit.position.y,
       );
 
-      if (distance <= exit.radius && distance < nearestDistance) {
+      if (distance <= exit.radius && distance <= nearestDistance) {
         nearest = {
           kind: 'exit',
           exit,
@@ -3399,55 +3399,138 @@ export class BootScene extends Phaser.Scene {
   }
 
   private updateQuestLogPanel(): void {
-    crumbCourierQuest.objectives.forEach((objective, index) => {
-      const stageState = this.getQuestStageState(objective.status);
-      const marker =
-        stageState === 'completed'
-          ? '[x]'
-          : stageState === 'active'
+    const activeQuest = this.getActiveDebugQuestState();
+    const entries = this.getQuestLogEntries();
+    const prioritizedEntries = this.prioritizeQuestLogEntries(entries);
+
+    this.questLogSummaryText.setText(
+      this.t(firstPlayableMessageIds.ui.objective, 'Objective: {objective}', {
+        objective: this.getActiveQuestObjectiveText(),
+      }),
+    );
+
+    this.questLogEntryTexts.forEach((entryText, index) => {
+      const entry = prioritizedEntries[index];
+
+      if (!entry) {
+        entryText.setText('').setAlpha(0);
+        return;
+      }
+
+      const marker = entry.completed
+        ? '[x]'
+        : entry.status === 'locked'
+          ? '[-]'
+          : entry.questId === activeQuest?.questId
             ? '>>'
             : '[ ]';
-      const stageText = this.questStageTexts[index];
 
-      stageText
-        ?.setText(
-          `${marker} ${this.getQuestObjectiveText(objective.status)}`,
-        )
+      entryText
+        .setText(`${marker} ${entry.title} - ${entry.statusLabel}: ${entry.objective}`)
         .setColor(
-          stageState === 'active'
+          entry.questId === activeQuest?.questId
             ? this.visualTheme.uiSkin.colors.accent
             : this.visualTheme.uiSkin.colors.panelText,
         )
-        .setAlpha(stageState === 'upcoming' ? 0.62 : 1);
+        .setAlpha(entry.status === 'locked' ? 0.56 : 1);
     });
 
-    const rewardNames = crumbCourierQuest.rewards
-      .map((reward) => this.getQuestRewardName(reward.id, reward.name))
-      .join(', ');
-    const rewardClaimed = this.questState.rewards.some(
-      (reward) => reward.id === CRUMB_COURIER_REWARD_ID,
-    );
-    this.questRewardText.setText(
-      this.t(firstPlayableMessageIds.ui.questReward, 'Reward: {rewards} {status}', {
-        rewards: rewardNames,
-        status: rewardClaimed
-          ? this.t(firstPlayableMessageIds.ui.questRewardClaimed, 'claimed')
-          : this.t(firstPlayableMessageIds.ui.questRewardPending, 'pending'),
-      }),
+    this.questLogFooterText.setText(
+      `${this.getActiveQuestTitle()} - ${this.getActiveQuestStatusLabel()}`,
     );
   }
 
-  private getQuestStageState(
-    objectiveStatus: CrumbCourierQuestStatus,
-  ): QuestStageState {
-    const currentIndex = questStatusOrder.indexOf(this.questState.status);
-    const objectiveIndex = questStatusOrder.indexOf(objectiveStatus);
+  private getQuestDebugStates(): readonly DebugQuestState[] {
+    return [
+      {
+        questId: crumbCourierQuest.id,
+        status: this.questState.status,
+        objective: this.getQuestObjectiveText(this.questState.status),
+        completed: this.isCompleted(),
+      },
+      {
+        questId: TERRACE_QUEST_ID,
+        status: this.terraceQuestState.status,
+        objective: this.getTerraceQuestObjectiveText(
+          this.terraceQuestState.status,
+        ),
+        objectiveId: getTerraceActiveObjectiveId(this.terraceQuestState),
+        completed: isTerraceCompleted(this.terraceQuestState),
+      },
+      ...getQuestBibleDebugStates(this.genericQuestRuntimeState),
+    ];
+  }
 
-    if (objectiveIndex < currentIndex || this.questState.status === 'completed') {
-      return 'completed';
+  private getActiveDebugQuestState(): DebugQuestState | undefined {
+    return this.getQuestDebugStates().find((quest) => {
+      return quest.status !== 'locked' && quest.completed !== true;
+    });
+  }
+
+  private getQuestLogEntries(): readonly QuestLogEntry[] {
+    const questDefinitions = new Map<string, { readonly title: string }>([
+      [crumbCourierQuest.id, crumbCourierQuest],
+      [terraceQuest.id, terraceQuest],
+      ...questBibleQuestDefinitions.map((quest) => [quest.id, quest] as const),
+    ]);
+
+    return this.getQuestDebugStates().map((quest) => {
+      const status = quest.status ?? 'not_started';
+      const definition = questDefinitions.get(quest.questId);
+
+      return {
+        questId: quest.questId,
+        title: this.t(
+          firstPlayableMessageIds.story.questTitle(quest.questId),
+          definition?.title ?? quest.questId,
+        ),
+        status,
+        statusLabel: this.getGenericQuestStatusLabel(status),
+        objective: quest.objective ?? '',
+        completed: quest.completed === true || status === 'completed',
+      };
+    });
+  }
+
+  private prioritizeQuestLogEntries(
+    entries: readonly QuestLogEntry[],
+  ): readonly QuestLogEntry[] {
+    const activeQuestId = this.getActiveDebugQuestState()?.questId;
+
+    return entries
+      .map((entry, index) => ({ entry, index }))
+      .sort((left, right) => {
+        const leftPriority = this.getQuestLogEntryPriority(
+          left.entry,
+          activeQuestId,
+        );
+        const rightPriority = this.getQuestLogEntryPriority(
+          right.entry,
+          activeQuestId,
+        );
+
+        return leftPriority - rightPriority || left.index - right.index;
+      })
+      .map(({ entry }) => entry);
+  }
+
+  private getQuestLogEntryPriority(
+    entry: QuestLogEntry,
+    activeQuestId: string | undefined,
+  ): number {
+    if (entry.questId === activeQuestId) {
+      return 0;
     }
 
-    return objectiveIndex === currentIndex ? 'active' : 'upcoming';
+    if (entry.status !== 'locked' && !entry.completed) {
+      return 1;
+    }
+
+    if (entry.completed) {
+      return 2;
+    }
+
+    return 3;
   }
 
   private updateInventoryPanel(): void {
@@ -4011,6 +4094,7 @@ export class BootScene extends Phaser.Scene {
       visualAssets: this.getVisualAssetDebugState(),
       visualAtlases: this.getVisualAtlasDebugState(),
     };
+    const questDebugStates = this.getQuestDebugStates();
 
     publishDebugState({
       scene: 'boot',
@@ -4031,7 +4115,7 @@ export class BootScene extends Phaser.Scene {
           y: interactable.position.y,
         }),
       ),
-      objective: this.getQuestObjectiveText(this.questState.status),
+      objective: this.getActiveQuestObjectiveText(),
       playerPosition: {
         x: this.player.x,
         y: this.player.y,
@@ -4040,24 +4124,7 @@ export class BootScene extends Phaser.Scene {
       ...visualDebugState,
       worldVisuals: this.themedWorldVisuals,
       questId: crumbCourierQuest.id,
-      quests: [
-        {
-          questId: crumbCourierQuest.id,
-          status: this.questState.status,
-          objective: this.getQuestObjectiveText(this.questState.status),
-          completed: this.isCompleted(),
-        },
-        {
-          questId: TERRACE_QUEST_ID,
-          status: this.terraceQuestState.status,
-          objective: this.getTerraceQuestObjectiveText(
-            this.terraceQuestState.status,
-          ),
-          objectiveId: getTerraceActiveObjectiveId(this.terraceQuestState),
-          completed: isTerraceCompleted(this.terraceQuestState),
-        },
-        ...getQuestBibleDebugStates(this.genericQuestRuntimeState),
-      ],
+      quests: questDebugStates,
       questState: this.questState.status,
       settings: {
         language: this.settings.language,
@@ -4263,7 +4330,7 @@ export class BootScene extends Phaser.Scene {
 
   private restartFirstPlayable(): void {
     clearFirstPlayableSnapshot();
-    this.scene.restart();
+    window.location.reload();
   }
 
   private unlockBeretAppearance(appearance: AppearanceState): AppearanceState {

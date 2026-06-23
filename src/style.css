@@ -25,14 +25,23 @@ body {
 }
 
 #game {
-  height: 100%;
-  width: 100%;
+    align-items: center;
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    overflow: hidden;
+    width: 100%;
 }
 
 #game canvas {
-  display: block;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
+    aspect-ratio: 16 / 9;
+    display: block;
+    height: min(calc(100vw * 9 / 16), 100vh, 540px) !important;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+    max-height: 100%;
+    max-width: 100%;
+    width: min(100vw, calc(100vh * 16 / 9), 960px) !important;
 }
 
 noscript {

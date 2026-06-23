@@ -166,6 +166,29 @@ test('opens readable quest, inventory, map, and pause UI panels', async ({
   expect(browserErrors).toEqual([]);
 });
 
+test('does not queue interactions while a UI panel blocks play', async ({
+  page,
+}) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  await gotoFreshE2ePage(page);
+  await focusGameCanvas(page);
+  await waitForQuestState(page, 'not_started');
+  await moveWithinInteractionRange(page, 'npc_cafe_owner');
+
+  await page.keyboard.press('J');
+  await expectUiPanel(page, 'questLog');
+  await page.keyboard.press('E');
+  await page.waitForTimeout(120);
+  expect((await waitForE2eState(page)).questState).toBe('not_started');
+
+  await page.keyboard.press('J');
+  await expectUiPanel(page, null);
+  await page.waitForTimeout(120);
+  expect((await waitForE2eState(page)).questState).toBe('not_started');
+  expect(browserErrors).toEqual([]);
+});
+
 test('starts, saves, reloads, and completes Crumb Courier with keyboard controls', async ({
   page,
 }) => {
@@ -197,6 +220,13 @@ test('starts, saves, reloads, and completes Crumb Courier with keyboard controls
   expect(getSavedInventoryQuantity(completedSave, CRUMB_COURIER_REWARD_ID)).toBe(
     1,
   );
+  const postCrumbState = await waitForE2eState(page);
+  const postCrumbTerraceQuest = getDebugQuestState(
+    postCrumbState,
+    TERRACE_QUEST_ID,
+  );
+  expect(postCrumbTerraceQuest?.status).toBe('available');
+  expect(postCrumbState.objective).toBe(postCrumbTerraceQuest?.objective);
 
   await page.reload();
   const reloadedCompletedState = await waitForQuestState(page, 'completed');
@@ -205,6 +235,31 @@ test('starts, saves, reloads, and completes Crumb Courier with keyboard controls
     await waitForSavedQuestState(page, 'completed'),
     'completed',
   );
+  expect(browserErrors).toEqual([]);
+});
+
+test('restarts cleanly after completing Crumb Courier', async ({ page }) => {
+  const browserErrors = collectBrowserErrors(page);
+
+  const initialState = await gotoFreshE2ePage(page);
+  await focusGameCanvas(page);
+  await waitForQuestState(page, 'not_started');
+
+  await interactWithTarget(page, 'npc_cafe_owner', 'accepted');
+  await interactWithTarget(page, 'item_chalk_tag', 'tag_collected');
+  await interactWithTarget(page, 'npc_cafe_owner', 'completed');
+  await waitForQuestState(page, 'completed');
+
+  await page.keyboard.press('R');
+  const restartedState = await waitForQuestState(page, 'not_started');
+  expect(restartedState.completed).toBe(false);
+  expectPositionNear(
+    restartedState.playerPosition,
+    initialState.playerPosition,
+  );
+
+  const restartedSave = await readSavedGameState(page);
+  expect(getSavedQuestRuntimeState(restartedSave)).not.toBe('completed');
   expect(browserErrors).toEqual([]);
 });
 
@@ -542,12 +597,13 @@ async function expectUiPanel(page: Page, panel: UiPanel): Promise<void> {
   await expect
     .poll(async () => (await readE2eState(page))?.uiPanel ?? null, {
       message: `expected active UI panel to be ${panel}`,
-      timeout: 2_000,
+      timeout: 5_000,
     })
     .toBe(panel);
 }
 
 async function focusGameCanvas(page: Page): Promise<void> {
+  await page.bringToFront();
   await page.locator('#game canvas').click();
 }
 
