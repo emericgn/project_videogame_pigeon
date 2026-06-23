@@ -11,6 +11,16 @@ Review inputs: the coordinator performed the owner visual review directly, with
 one read-only subagent scan for each quest to identify imported-asset reuse
 candidates and missing bespoke art.
 
+Implementation status:
+
+- Exact cell/frame decisions are recorded in
+  `assets/atlases/paris_paper_cutout/asset-selections.json`.
+- Reviewed atlas groups are recorded in
+  `assets/atlases/paris_paper_cutout/atlas-groups.json`.
+- Runtime wiring currently preloads selected approved PNGs through the default
+  visual theme and adds only non-collision decorative overlays. Broad
+  procedural-art replacement and packed atlas PNG generation remain future work.
+
 ## Owner Visual Review
 
 Fit now:
@@ -49,6 +59,50 @@ Hold for now:
   Paris pigeon tone. Keep them as optional enemy candidates only.
 - Generated P6.22 and P6.23 assets remain fallback/reference material unless a
   future owner review explicitly promotes selected files.
+
+## Exact Selection Results
+
+Promoted for runtime or future crop derivatives:
+
+- `craftpix-cyberpunk-icon-01-32x32`, `craftpix-cyberpunk-icon-08-32x32`,
+  and `craftpix-cyberpunk-icon-33-32x32` for metro, route, checkpoint, and
+  corridor UI. `craftpix-cyberpunk-icon-19-32x32` is rejected for this pass
+  because it reads too much like syringe/medical imagery for Stalingrad/RATP.
+- `craftpix-undead-loot-icon-07-32x32`, `craftpix-mineral-icon-01-32x32`,
+  and `craftpix-mineral-icon-10-32x32` for Catacombes clues/reward markers.
+  Undead icons 01 and 40 stay on hold; undead icon 25 and mineral icon 36 are
+  rejected for this pass.
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 for movement, landing,
+  pickup, and light puzzle feedback. Jump dust frames 3-4 are too thin for
+  mobile readability.
+- Selected 32rogues cells are approved only as exact crop candidates, not as
+  whole-sheet runtime art: animals for small dogs, a cat, rat, boar, seagull,
+  duck, and swan; rogues for cafe staff, critic/shopkeeper, and ambient older
+  pedestrians; items for route scraps, pages, tokens, bread, and bottles.
+
+Held or rejected:
+
+- Critters remain personal non-commercial project-approved only and are held
+  until their source/author approval is recorded more specifically.
+- CraftPix owlet monster sheets remain held because they do not yet have a
+  Paris-pigeon quest role.
+- Fantasy-heavy 32rogues cells, weapons, armor, potions, and medieval gear are
+  rejected for this pass.
+
+## Atlas Groups
+
+P6.7 groups selected approved assets into metadata-only atlas groups:
+
+- `player`: approved generated player idle, run, and attack sheets.
+- `forest`: KipperFalcon forest tiles, rocks, leaves, and trees.
+- `catacombes`: KipperFalcon cave tiles, decorations, and minerals.
+- `metro`: KipperFalcon interior floor and wall atlases.
+- `ui`: promoted CraftPix cyber, undead, and mineral icons only.
+- `vfx`: promoted CraftPix walk and jump dust frames only.
+
+Actual packed atlas PNG/JSON output is still blocked on choosing a reviewed
+packer. Until then, Phaser loads the selected PNGs directly through Vite.
 
 ## Quest Subtasks
 

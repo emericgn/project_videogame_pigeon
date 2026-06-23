@@ -6,8 +6,28 @@ import {
 import playerAttackSword64x64SheetUrl from '../../assets/processed/characters/player-attack-sword-64x64-sheet.png';
 import playerIdle32x48Url from '../../assets/processed/characters/player-idle-32x48.png';
 import playerRun32x48SheetUrl from '../../assets/processed/characters/player-run-32x48-sheet.png';
+import forestTree1Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-1.png';
+import forestTree2Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-2.png';
+import cyberpunkIcon01Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png';
+import cyberpunkIcon08Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png';
+import cyberpunkIcon33Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png';
+import mineralIcon01Url from '../../assets/processed/ui/craftpix-mineral-icon-01-32x32.png';
+import mineralIcon10Url from '../../assets/processed/ui/craftpix-mineral-icon-10-32x32.png';
+import undeadLootIcon07Url from '../../assets/processed/ui/craftpix-undead-loot-icon-07-32x32.png';
+import tinyHeroJumpDustSheetUrl from '../../assets/processed/vfx/craftpix-tiny-hero-jump-dust-sheet.png';
+import tinyHeroWalkDustSheetUrl from '../../assets/processed/vfx/craftpix-tiny-hero-walk-dust-sheet.png';
 
 export const DEFAULT_VISUAL_THEME_ID = 'paris_paper_cutout';
+
+const commercialApproved = {
+  approvedForCommercialUse: true,
+  approvedForProjectUse: true,
+} as const;
+
+const projectApprovedOnly = {
+  approvedForCommercialUse: false,
+  approvedForProjectUse: true,
+} as const;
 
 export const defaultVisualThemeManifest = {
   schemaVersion: '0.1.0',
@@ -68,6 +88,7 @@ export const defaultVisualThemeManifest = {
         width: 32,
         height: 48,
       },
+      approval: commercialApproved,
     },
     {
       id: 'player-run-32x48-sheet',
@@ -80,6 +101,11 @@ export const defaultVisualThemeManifest = {
         width: 192,
         height: 48,
       },
+      frameSize: {
+        width: 32,
+        height: 48,
+      },
+      approval: commercialApproved,
     },
     {
       id: 'player-attack-sword-64x64-sheet',
@@ -92,6 +118,243 @@ export const defaultVisualThemeManifest = {
         width: 256,
         height: 64,
       },
+      frameSize: {
+        width: 64,
+        height: 64,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'bois-de-vincennes-forest-tree-1',
+      source: {
+        path: 'props/bois-de-vincennes-forest-tree-1.png',
+        mimeType: 'image/png',
+        runtimeUrl: forestTree1Url,
+      },
+      size: {
+        width: 48,
+        height: 80,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'bois-de-vincennes-forest-tree-2',
+      source: {
+        path: 'props/bois-de-vincennes-forest-tree-2.png',
+        mimeType: 'image/png',
+        runtimeUrl: forestTree2Url,
+      },
+      size: {
+        width: 64,
+        height: 70,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-cyberpunk-icon-01-32x32',
+      source: {
+        path: 'ui/craftpix-cyberpunk-icon-01-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: cyberpunkIcon01Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-cyberpunk-icon-08-32x32',
+      source: {
+        path: 'ui/craftpix-cyberpunk-icon-08-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: cyberpunkIcon08Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-cyberpunk-icon-33-32x32',
+      source: {
+        path: 'ui/craftpix-cyberpunk-icon-33-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: cyberpunkIcon33Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-undead-loot-icon-07-32x32',
+      source: {
+        path: 'ui/craftpix-undead-loot-icon-07-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: undeadLootIcon07Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-mineral-icon-01-32x32',
+      source: {
+        path: 'ui/craftpix-mineral-icon-01-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: mineralIcon01Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-mineral-icon-10-32x32',
+      source: {
+        path: 'ui/craftpix-mineral-icon-10-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: mineralIcon10Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-tiny-hero-walk-dust-sheet',
+      source: {
+        path: 'vfx/craftpix-tiny-hero-walk-dust-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: tinyHeroWalkDustSheetUrl,
+      },
+      size: {
+        width: 192,
+        height: 32,
+      },
+      frameSize: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+    {
+      id: 'craftpix-tiny-hero-jump-dust-sheet',
+      source: {
+        path: 'vfx/craftpix-tiny-hero-jump-dust-sheet.png',
+        mimeType: 'image/png',
+        runtimeUrl: tinyHeroJumpDustSheetUrl,
+      },
+      size: {
+        width: 160,
+        height: 32,
+      },
+      frameSize: {
+        width: 32,
+        height: 32,
+      },
+      approval: commercialApproved,
+    },
+  ],
+  worldSprites: [
+    {
+      id: 'bois-night-tree-1',
+      assetId: 'bois-de-vincennes-forest-tree-1',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 180,
+        y: 286,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 1.75,
+      alpha: 0.94,
+      depthOffset: -28,
+    },
+    {
+      id: 'bois-night-tree-2',
+      assetId: 'bois-de-vincennes-forest-tree-2',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1384,
+        y: 310,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 1.7,
+      alpha: 0.9,
+      depthOffset: -30,
+    },
+    {
+      id: 'catacombes-bone-permit-icon',
+      assetId: 'craftpix-undead-loot-icon-07-32x32',
+      target: {
+        kind: 'interactable',
+        id: 'item_bone_permit_fragment',
+      },
+      position: {
+        x: 0,
+        y: -8,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.15,
+      depthOffset: 3,
+    },
+    {
+      id: 'stalingrad-route-scrap-icon',
+      assetId: 'craftpix-cyberpunk-icon-33-32x32',
+      target: {
+        kind: 'interactable',
+        id: 'item_stalingrad_route_scrap',
+      },
+      position: {
+        x: 0,
+        y: -8,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.1,
+      depthOffset: 3,
+    },
+    {
+      id: 'ratp-decoy-ticket-icon',
+      assetId: 'craftpix-cyberpunk-icon-01-32x32',
+      target: {
+        kind: 'interactable',
+        id: 'item_metro_decoy_ticket',
+      },
+      position: {
+        x: 0,
+        y: -8,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.1,
+      depthOffset: 3,
     },
   ],
   scene: {

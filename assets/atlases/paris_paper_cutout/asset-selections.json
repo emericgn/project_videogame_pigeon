@@ -1,0 +1,349 @@
+{
+  "schemaVersion": "0.1.0",
+  "kind": "asset-cell-selection-review",
+  "themeId": "paris_paper_cutout",
+  "scope": "project",
+  "reviewDate": "2026-06-23",
+  "cellCoordinateSystem": "1-based row/column; rect is x,y,width,height in source pixels",
+  "selections": [
+    {
+      "sourceAssetId": "seth-boyles-32rogues-animals-sheet",
+      "file": "assets/processed/enemies/seth-boyles-32rogues-animals-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-selected-cells-only",
+      "selectedCells": [
+        {
+          "id": "cat",
+          "label": "small cafe or terrace cat",
+          "row": 4,
+          "column": 1,
+          "rect": [0, 96, 32, 32],
+          "targetUses": ["cafe_marais_gallery_gaze", "street_terrasses_table_republic"]
+        },
+        {
+          "id": "dog",
+          "label": "small table dog",
+          "row": 5,
+          "column": 1,
+          "rect": [0, 128, 32, 32],
+          "targetUses": ["street_terrasses_table_republic"]
+        },
+        {
+          "id": "puppy",
+          "label": "small park dog",
+          "row": 5,
+          "column": 2,
+          "rect": [32, 128, 32, 32],
+          "targetUses": ["bois_de_vincennes_free_party", "street_terrasses_table_republic"]
+        },
+        {
+          "id": "rat",
+          "label": "metro rat",
+          "row": 7,
+          "column": 9,
+          "rect": [256, 192, 32, 32],
+          "targetUses": ["stalingrad_crumb_constitution", "ratp_controller_checkpoint"]
+        },
+        {
+          "id": "boar",
+          "label": "future Bois obstacle",
+          "row": 10,
+          "column": 8,
+          "rect": [224, 288, 32, 32],
+          "targetUses": ["bois_de_vincennes_free_party"]
+        },
+        {
+          "id": "seagull",
+          "label": "quais bird",
+          "row": 12,
+          "column": 1,
+          "rect": [0, 352, 32, 32],
+          "targetUses": ["river_quais_fanfare_signal"]
+        },
+        {
+          "id": "mallard",
+          "label": "river duck",
+          "row": 15,
+          "column": 3,
+          "rect": [64, 448, 32, 32],
+          "targetUses": ["river_quais_fanfare_signal", "bois_de_vincennes_free_party"]
+        },
+        {
+          "id": "swan",
+          "label": "park or river swan",
+          "row": 15,
+          "column": 4,
+          "rect": [96, 448, 32, 32],
+          "targetUses": ["river_quais_fanfare_signal", "bois_de_vincennes_free_party"]
+        }
+      ],
+      "rejectedNote": "All other cells are rejected for this pass because they read as non-Paris wildlife or weak quest fits."
+    },
+    {
+      "sourceAssetId": "seth-boyles-32rogues-rogues-sheet",
+      "file": "assets/processed/enemies/seth-boyles-32rogues-rogues-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-selected-cells-only",
+      "selectedCells": [
+        {
+          "id": "baker",
+          "label": "cafe staff",
+          "row": 6,
+          "column": 4,
+          "rect": [96, 160, 32, 32],
+          "targetUses": ["cafe_marais_gallery_gaze", "street_terrasses_table_republic"]
+        },
+        {
+          "id": "scholar",
+          "label": "critic or gallery crowd",
+          "row": 6,
+          "column": 6,
+          "rect": [160, 160, 32, 32],
+          "targetUses": ["cafe_marais_gallery_gaze"]
+        },
+        {
+          "id": "shopkeep",
+          "label": "shopkeeper or stand operator",
+          "row": 7,
+          "column": 3,
+          "rect": [64, 192, 32, 32],
+          "targetUses": ["river_quais_fanfare_signal", "republique_president_strike"]
+        },
+        {
+          "id": "elderly-woman",
+          "label": "ambient pedestrian",
+          "row": 7,
+          "column": 4,
+          "rect": [96, 192, 32, 32],
+          "targetUses": ["cafe_marais_gallery_gaze", "republique_president_strike"]
+        },
+        {
+          "id": "elderly-man",
+          "label": "ambient pedestrian",
+          "row": 7,
+          "column": 5,
+          "rect": [128, 192, 32, 32],
+          "targetUses": ["stalingrad_crumb_constitution", "ratp_controller_checkpoint"]
+        }
+      ],
+      "rejectedNote": "Fantasy, combat, mage, knight, and weapon-bearing cells are rejected for this pass."
+    },
+    {
+      "sourceAssetId": "seth-boyles-32rogues-items-sheet",
+      "file": "assets/processed/props/seth-boyles-32rogues-items-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "promote-selected-cells-only",
+      "selectedCells": [
+        {
+          "id": "scroll",
+          "label": "route scrap",
+          "row": 22,
+          "column": 1,
+          "rect": [0, 672, 32, 32],
+          "targetUses": ["stalingrad_crumb_constitution", "ratp_controller_checkpoint"]
+        },
+        {
+          "id": "book",
+          "label": "gallery or cafe book",
+          "row": 22,
+          "column": 2,
+          "rect": [32, 672, 32, 32],
+          "targetUses": ["cafe_marais_gallery_gaze"]
+        },
+        {
+          "id": "scroll-2",
+          "label": "score or route page",
+          "row": 22,
+          "column": 7,
+          "rect": [192, 672, 32, 32],
+          "targetUses": ["river_quais_fanfare_signal"]
+        },
+        {
+          "id": "page",
+          "label": "loose page",
+          "row": 22,
+          "column": 8,
+          "rect": [224, 672, 32, 32],
+          "targetUses": ["river_quais_fanfare_signal", "republique_president_strike"]
+        },
+        {
+          "id": "coin",
+          "label": "small token",
+          "row": 25,
+          "column": 1,
+          "rect": [0, 768, 32, 32],
+          "targetUses": ["street_terrasses_table_republic", "ratp_controller_checkpoint"]
+        },
+        {
+          "id": "coin-stack",
+          "label": "bottle-cap ticket token",
+          "row": 25,
+          "column": 2,
+          "rect": [32, 768, 32, 32],
+          "targetUses": ["ratp_controller_checkpoint"]
+        },
+        {
+          "id": "bread",
+          "label": "crumb or terrace prop",
+          "row": 26,
+          "column": 2,
+          "rect": [32, 800, 32, 32],
+          "targetUses": ["street_terrasses_table_republic", "bois_de_vincennes_free_party"]
+        },
+        {
+          "id": "bottle",
+          "label": "small bottle",
+          "row": 26,
+          "column": 4,
+          "rect": [96, 800, 32, 32],
+          "targetUses": ["street_terrasses_table_republic"]
+        },
+        {
+          "id": "water-bottle",
+          "label": "blue bottle",
+          "row": 26,
+          "column": 5,
+          "rect": [128, 800, 32, 32],
+          "targetUses": ["stalingrad_crumb_constitution", "ratp_controller_checkpoint"]
+        }
+      ],
+      "rejectedNote": "Weapons, armor, potions, arrows, fantasy jewelry, and medieval gear are rejected for this pass."
+    },
+    {
+      "sourceAssetId": "craftpix-cyberpunk-icon-01-32x32",
+      "file": "assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-whole-asset",
+      "targetUses": ["ratp_controller_checkpoint", "stalingrad_crumb_constitution"]
+    },
+    {
+      "sourceAssetId": "craftpix-cyberpunk-icon-08-32x32",
+      "file": "assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-whole-asset",
+      "targetUses": ["ratp_controller_checkpoint"]
+    },
+    {
+      "sourceAssetId": "craftpix-cyberpunk-icon-19-32x32",
+      "file": "assets/processed/ui/craftpix-cyberpunk-icon-19-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "reject",
+      "rejectedNote": "Syringe-like read creates Stalingrad/RATP tone risk."
+    },
+    {
+      "sourceAssetId": "craftpix-cyberpunk-icon-33-32x32",
+      "file": "assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-whole-asset",
+      "targetUses": ["stalingrad_crumb_constitution", "ratp_controller_checkpoint", "republique_president_strike"]
+    },
+    {
+      "sourceAssetId": "craftpix-undead-loot-icon-07-32x32",
+      "file": "assets/processed/ui/craftpix-undead-loot-icon-07-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-whole-asset",
+      "targetUses": ["catacombes_bass_below"]
+    },
+    {
+      "sourceAssetId": "craftpix-undead-loot-icon-01-32x32",
+      "file": "assets/processed/ui/craftpix-undead-loot-icon-01-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "hold",
+      "holdNote": "Skull-plaque marker candidate only; not general quest UI."
+    },
+    {
+      "sourceAssetId": "craftpix-undead-loot-icon-25-32x32",
+      "file": "assets/processed/ui/craftpix-undead-loot-icon-25-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "reject",
+      "rejectedNote": "Too occult/fantasy-book for current Catacombes use."
+    },
+    {
+      "sourceAssetId": "craftpix-undead-loot-icon-40-32x32",
+      "file": "assets/processed/ui/craftpix-undead-loot-icon-40-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "hold",
+      "holdNote": "Possible cave-light marker, weak fit."
+    },
+    {
+      "sourceAssetId": "craftpix-mineral-icon-01-32x32",
+      "file": "assets/processed/ui/craftpix-mineral-icon-01-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-whole-asset",
+      "targetUses": ["catacombes_bass_below"]
+    },
+    {
+      "sourceAssetId": "craftpix-mineral-icon-10-32x32",
+      "file": "assets/processed/ui/craftpix-mineral-icon-10-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-whole-asset",
+      "targetUses": ["catacombes_bass_below"]
+    },
+    {
+      "sourceAssetId": "craftpix-mineral-icon-20-32x32",
+      "file": "assets/processed/ui/craftpix-mineral-icon-20-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "hold",
+      "holdNote": "Saturated cyan reads too magical for current Catacombes palette."
+    },
+    {
+      "sourceAssetId": "craftpix-mineral-icon-36-32x32",
+      "file": "assets/processed/ui/craftpix-mineral-icon-36-32x32.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "reject",
+      "rejectedNote": "Bright green clashes with Catacombes palette."
+    },
+    {
+      "sourceAssetId": "craftpix-tiny-hero-walk-dust-sheet",
+      "file": "assets/processed/vfx/craftpix-tiny-hero-walk-dust-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-frames",
+      "frameSize": [32, 32],
+      "selectedFrames": [0, 1, 2, 3, 4, 5],
+      "targetUses": ["player-hop-feedback", "pickup-feedback", "light-puzzle-feedback"]
+    },
+    {
+      "sourceAssetId": "craftpix-tiny-hero-jump-dust-sheet",
+      "file": "assets/processed/vfx/craftpix-tiny-hero-jump-dust-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "promote-frames",
+      "frameSize": [32, 32],
+      "selectedFrames": [0, 1, 2],
+      "rejectedFrames": [3, 4],
+      "targetUses": ["short-landing-burst"]
+    },
+    {
+      "sourceAssetId": "owner-approved-critters",
+      "file": "assets/processed/enemies/owner-approved-critter-boar-idle-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": false,
+      "decision": "hold",
+      "holdNote": "Boar is plausible future Bois obstacle. Wolf and stag are rejected for this current pass; author/source remains unknown."
+    },
+    {
+      "sourceAssetId": "craftpix-owlet-monster-sheets",
+      "file": "assets/processed/enemies/craftpix-owlet-monster-idle-sheet.png",
+      "approvedForProjectUse": true,
+      "approvedForCommercialUse": true,
+      "decision": "hold",
+      "holdNote": "Polished but fantasy-enemy tone has no current Paris quest role."
+    }
+  ]
+}

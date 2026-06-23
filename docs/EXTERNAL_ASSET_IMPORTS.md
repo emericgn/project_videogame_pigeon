@@ -134,3 +134,6 @@ setting `approved_for_project_use` to `false`, then build atlas groups before
 runtime wiring.
 
 The per-quest reuse plan is tracked in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`.
+Exact cell/frame choices are tracked in
+`assets/atlases/paris_paper_cutout/asset-selections.json`, and reviewed atlas
+groups are tracked in `assets/atlases/paris_paper_cutout/atlas-groups.json`.

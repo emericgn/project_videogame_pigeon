@@ -16,6 +16,7 @@ export interface VisualThemeManifest {
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
   readonly sprites: readonly VisualSpriteManifest[];
+  readonly worldSprites?: readonly VisualWorldSpriteManifest[];
   readonly scene: {
     readonly backgroundColor: string;
     readonly groundColor: string;
@@ -114,6 +115,31 @@ export interface VisualSpriteManifest {
     readonly width: number;
     readonly height: number;
   };
+  readonly frameSize?: {
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly approval?: VisualAssetApprovalManifest;
+}
+
+export interface VisualAssetApprovalManifest {
+  readonly approvedForProjectUse: boolean;
+  readonly approvedForCommercialUse: boolean;
+}
+
+export interface VisualWorldSpriteManifest {
+  readonly id: string;
+  readonly assetId: string;
+  readonly target: {
+    readonly kind: 'zone' | 'interactable';
+    readonly id: string;
+  };
+  readonly position: VisualThemeVector2;
+  readonly origin?: VisualThemeVector2;
+  readonly scale?: number;
+  readonly alpha?: number;
+  readonly depthOffset?: number;
+  readonly frame?: number | string;
 }
 
 export interface VisualTheme {
@@ -125,6 +151,7 @@ export interface VisualTheme {
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
   readonly sprites: readonly VisualSpriteManifest[];
+  readonly worldSprites: readonly VisualWorldSpriteManifest[];
   readonly scene: PhaserSceneTheme;
   readonly player: PlayerPrimitiveTheme;
   readonly pixelArt: PixelArtDirection;
@@ -225,6 +252,7 @@ const requiredPixelArtZonePaletteTokens: readonly (keyof PixelArtZonePaletteMani
     'accent',
   ];
 const resourceIdPattern = /^[a-z][a-z0-9]*(?:[._/-][a-z0-9]+)*$/;
+const contentIdPattern = /^[a-z][a-z0-9]*(?:[._/-][a-z0-9]+)*$/;
 const assetPathPattern =
   /^(?!\/)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/;
 const hexColorPattern = /^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
@@ -406,6 +434,104 @@ export function validateVisualThemeManifest(
     if (sprite.size.width <= 0 || sprite.size.height <= 0) {
       errors.push(`Visual sprite '${sprite.id}' must have positive dimensions.`);
     }
+
+    if (sprite.frameSize) {
+      validatePositiveNumber(
+        errors,
+        `sprites.${sprite.id}.frameSize.width`,
+        sprite.frameSize.width,
+      );
+      validatePositiveNumber(
+        errors,
+        `sprites.${sprite.id}.frameSize.height`,
+        sprite.frameSize.height,
+      );
+    }
+
+    if (sprite.approval) {
+      validateBoolean(
+        errors,
+        `sprites.${sprite.id}.approval.approvedForProjectUse`,
+        sprite.approval.approvedForProjectUse,
+      );
+      validateBoolean(
+        errors,
+        `sprites.${sprite.id}.approval.approvedForCommercialUse`,
+        sprite.approval.approvedForCommercialUse,
+      );
+    }
+  }
+
+  const worldSpriteIds = new Set<string>();
+  for (const worldSprite of manifest.worldSprites ?? []) {
+    if (!resourceIdPattern.test(worldSprite.id)) {
+      errors.push(`Visual world sprite id '${worldSprite.id}' is not a valid resource id.`);
+    }
+
+    if (worldSpriteIds.has(worldSprite.id)) {
+      errors.push(`Duplicate visual world sprite id '${worldSprite.id}'.`);
+    }
+    worldSpriteIds.add(worldSprite.id);
+
+    if (!spriteIds.has(worldSprite.assetId)) {
+      errors.push(
+        `Visual world sprite '${worldSprite.id}' references missing sprite '${worldSprite.assetId}'.`,
+      );
+    }
+
+    if (!contentIdPattern.test(worldSprite.target.id)) {
+      errors.push(
+        `Visual world sprite '${worldSprite.id}' has invalid target id '${worldSprite.target.id}'.`,
+      );
+    }
+
+    validateFiniteNumber(
+      errors,
+      `worldSprites.${worldSprite.id}.position.x`,
+      worldSprite.position.x,
+    );
+    validateFiniteNumber(
+      errors,
+      `worldSprites.${worldSprite.id}.position.y`,
+      worldSprite.position.y,
+    );
+
+    if (worldSprite.origin) {
+      validateFiniteNumber(
+        errors,
+        `worldSprites.${worldSprite.id}.origin.x`,
+        worldSprite.origin.x,
+      );
+      validateFiniteNumber(
+        errors,
+        `worldSprites.${worldSprite.id}.origin.y`,
+        worldSprite.origin.y,
+      );
+    }
+
+    if (worldSprite.scale !== undefined) {
+      validatePositiveNumber(
+        errors,
+        `worldSprites.${worldSprite.id}.scale`,
+        worldSprite.scale,
+      );
+    }
+
+    if (worldSprite.alpha !== undefined) {
+      validatePercentage(
+        errors,
+        `worldSprites.${worldSprite.id}.alpha`,
+        worldSprite.alpha,
+      );
+    }
+
+    if (worldSprite.depthOffset !== undefined) {
+      validateFiniteNumber(
+        errors,
+        `worldSprites.${worldSprite.id}.depthOffset`,
+        worldSprite.depthOffset,
+      );
+    }
   }
 
   return {
@@ -432,6 +558,7 @@ export function loadVisualTheme(manifest: VisualThemeManifest): VisualTheme {
     palette: manifest.palette,
     uiSkin: manifest.uiSkin,
     sprites: manifest.sprites,
+    worldSprites: manifest.worldSprites ?? [],
     scene: {
       backgroundColor: manifest.scene.backgroundColor,
       groundColor: hexColorToNumber(manifest.scene.groundColor),
@@ -468,6 +595,26 @@ function validateHexColor(
 ): void {
   if (value === undefined || !hexColorPattern.test(value)) {
     errors.push(`${label} must be a hex color.`);
+  }
+}
+
+function validateBoolean(
+  errors: string[],
+  label: string,
+  value: boolean,
+): void {
+  if (typeof value !== 'boolean') {
+    errors.push(`${label} must be a boolean.`);
+  }
+}
+
+function validateFiniteNumber(
+  errors: string[],
+  label: string,
+  value: number,
+): void {
+  if (!Number.isFinite(value)) {
+    errors.push(`${label} must be finite.`);
   }
 }
 

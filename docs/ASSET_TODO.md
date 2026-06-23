@@ -18,6 +18,9 @@ the default visual theme.
 Owner visual review and the per-quest imported-asset reuse subtasks are tracked
 in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. Treat that plan as the next selection
 guide before cropping sheets, building atlases, or wiring visual themes.
+Exact promoted/held/rejected crop decisions are recorded in
+`assets/atlases/paris_paper_cutout/asset-selections.json`; reviewed atlas group
+metadata is recorded in `assets/atlases/paris_paper_cutout/atlas-groups.json`.
 
 ## Curated External Review Queue
 
@@ -27,9 +30,9 @@ guide before cropping sheets, building atlases, or wiring visual themes.
 | Catacombes cave set | P0 | approved | 32 x 32 tiles plus prop sheets | Owner visual review says KipperFalcon cave tiles, decorations, and minerals fit now; use these before generated Catacombes drafts. |
 | Interior isometric set | P1 | approved | 96 x 96 floor atlas, 704 x 520 wall atlas | Owner visual review says this fits cafe, metro, and station blockouts; needs layout test before runtime use. |
 | Puzzle trap set | P1 | approved | trap animation sheets | Foozle trap sheets are readable and project/commercial approved; use sparingly for light environmental puzzles. |
-| UI icon candidates | P1 | draft | 32 x 32 icons | CraftPix mineral, cyber, and undead icons are conditional candidates for inventory, checkpoint, and quest markers; do not replace the main UI skin wholesale. |
-| Creature/enemy candidates | P2 | draft | mixed sheets | 32rogues and owner-approved critter sheets are conditional crop sources; CraftPix owlet sheets stay on hold unless a future enemy role needs them. |
-| Movement dust VFX | P2 | draft | small animation sheets | CraftPix dust sheets are conditional candidates; use only if mobile-readable and compatible with the player animation style. |
+| UI icon candidates | P1 | approved | 32 x 32 icons | Promoted CraftPix cyber icons 01/08/33, undead icon 07, and mineral icons 01/10; icon 19 and mismatched fantasy icons stay rejected or held in `asset-selections.json`. Do not replace the main UI skin wholesale. |
+| Creature/enemy candidates | P2 | draft | mixed sheets | Exact 32rogues animal and rogue cells are selected for future derivative crops; whole sheets are not runtime art. Critters and CraftPix owlet sheets stay on hold. |
+| Movement dust VFX | P2 | approved | 32 x 32 animation frames | CraftPix walk dust frames 0-5 and jump dust frames 0-2 are promoted; jump frames 3-4 stay rejected for mobile readability. |
 
 ## Player
 

@@ -160,9 +160,14 @@ now fallback material behind artist-curated external packs.
   conditional, and which should stay on hold; record the results in
   `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. Do not wire any asset into gameplay from
   this review alone.
-- [ ] P6.5.1 Exact cell/crop review. For conditional imported sheets, select
-  exact cells, create derivative manifest entries where needed, reject
-  mismatches, and keep project-use/commercial-use metadata accurate.
+- [x] P6.5.1 Exact cell/crop review. Selected promoted cells/frames for
+  conditional sheets and recorded hold/reject decisions in
+  `assets/atlases/paris_paper_cutout/asset-selections.json`; no rejected or
+  hold asset is wired into runtime.
+- [ ] P6.5.2 Create derivative cropped PNGs for promoted 32rogues cells when a
+  quest needs them in-scene. Use the exact rectangles from
+  `asset-selections.json`, add derivative manifest entries, and keep
+  32rogues assets project-approved only unless commercial approval is rechecked.
 - [ ] P6.6 Execute imported-asset reuse subtasks for each quest. The subtasks
   are defined in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`; use imported assets
   before generated drafts, and keep all runtime wiring behind review and atlas
@@ -171,12 +176,21 @@ now fallback material behind artist-curated external packs.
   per-quest reuse plan in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`, use imported
   assets before generated drafts, and keep all runtime wiring behind review and
   atlas gates.
-- [ ] P6.7 Build atlas groups for reviewed assets. Group only
-  `approved_for_project_use` PNGs by player, forest, catacombes, metro, UI, and
-  VFX so browser/mobile loading stays small.
-- [ ] P6.8 Wire selected assets into gameplay. Only after P6.5 and P6.7, update
-  visual-theme manifests/runtime loading, then add browser smoke coverage for
-  the imported art.
+- [x] P6.7 Build atlas groups for reviewed assets. Added metadata-only atlas
+  groups in `assets/atlases/paris_paper_cutout/atlas-groups.json` for player,
+  forest, catacombes, metro, UI, and VFX using only
+  `approved_for_project_use` PNGs.
+- [x] P6.8 Wire selected assets into runtime safely. The default visual theme
+  now preloads selected project-approved assets, exposes them through e2e debug
+  state, and adds a few non-collision decorative overlays for reviewed quest
+  targets while leaving gameplay collision/progression data-driven.
+- [ ] P6.8.1 Replace more procedural quest visuals with selected assets
+  incrementally. Use atlas groups and exact crop derivatives first; keep
+  collision shapes separate, preserve procedural fallbacks, and add browser
+  smoke coverage per zone.
+- [ ] P6.9 Implement real packed atlas generation after choosing a reviewed
+  dependency or deterministic local packer. Until then, atlas groups are
+  metadata-only and runtime loads selected PNGs directly through Vite/Phaser.
 
 ### P6 Quest Asset Reuse Subtasks
 

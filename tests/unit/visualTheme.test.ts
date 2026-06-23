@@ -27,6 +27,25 @@ describe('visual theme manifests', () => {
     expect(theme.sprites[0]?.source.path).toBe(
       'characters/player-idle-32x48.png',
     );
+    expect(
+      theme.sprites.find(
+        (sprite) => sprite.id === 'bois-de-vincennes-forest-tree-1',
+      )?.approval,
+    ).toEqual({
+      approvedForCommercialUse: false,
+      approvedForProjectUse: true,
+    });
+    expect(
+      theme.sprites.find(
+        (sprite) => sprite.id === 'craftpix-tiny-hero-jump-dust-sheet',
+      )?.frameSize,
+    ).toEqual({
+      width: 32,
+      height: 32,
+    });
+    expect(theme.worldSprites.map((sprite) => sprite.id)).toContain(
+      'catacombes-bone-permit-icon',
+    );
   });
 
   it('validates the committed default visual theme manifest', () => {
@@ -132,6 +151,39 @@ describe('visual theme manifests', () => {
     );
     expect(() => loadVisualTheme(malformed)).toThrow(
       `Invalid visual theme '${DEFAULT_VISUAL_THEME_ID}'`,
+    );
+  });
+
+  it('rejects invalid visual theme world sprite wiring', () => {
+    const malformed = {
+      ...defaultVisualThemeManifest,
+      worldSprites: [
+        {
+          id: 'bad world sprite',
+          assetId: 'missing-runtime-asset',
+          target: {
+            kind: 'interactable',
+            id: 'bad target id',
+          },
+          position: {
+            x: Number.NaN,
+            y: 0,
+          },
+          scale: 0,
+          alpha: 2,
+        },
+      ],
+    } satisfies VisualThemeManifest;
+
+    expect(validateVisualThemeManifest(malformed).errors).toEqual(
+      expect.arrayContaining([
+        "Visual world sprite id 'bad world sprite' is not a valid resource id.",
+        "Visual world sprite 'bad world sprite' references missing sprite 'missing-runtime-asset'.",
+        "Visual world sprite 'bad world sprite' has invalid target id 'bad target id'.",
+        'worldSprites.bad world sprite.position.x must be finite.',
+        'worldSprites.bad world sprite.scale must be greater than 0.',
+        'worldSprites.bad world sprite.alpha must be between 0 and 1.',
+      ]),
     );
   });
 });

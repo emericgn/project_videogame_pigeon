@@ -4,6 +4,10 @@ const DEBUG_STATE_KEY = '__PARIS_PIGEON_DEBUG__';
 const EXPECTED_PLAYER_ASSET_ID = 'player-idle-32x48';
 const EXPECTED_PLAYER_ASSET_PATH =
   'assets/processed/characters/player-idle-32x48.png';
+const EXPECTED_IMPORTED_ASSET_ID = 'bois-de-vincennes-forest-tree-1';
+const EXPECTED_IMPORTED_ASSET_PATH =
+  'assets/processed/props/bois-de-vincennes-forest-tree-1.png';
+const REJECTED_RUNTIME_ASSET_ID = 'craftpix-cyberpunk-icon-19-32x32';
 const SAVE_STORAGE_KEY = 'paris-pigeon-adventure:save';
 
 interface E2ePlayerVisualState {
@@ -11,12 +15,23 @@ interface E2ePlayerVisualState {
   assetId?: string;
   sourcePath?: string;
   textureKey?: string;
+  approvedForProjectUse?: boolean;
+  approvedForCommercialUse?: boolean;
+}
+
+interface E2eVisualAssetState {
+  assetId: string;
+  sourcePath: string;
+  textureKey?: string;
+  loaded: boolean;
+  approvedForProjectUse?: boolean;
   approvedForCommercialUse?: boolean;
 }
 
 interface E2eState {
   scene?: string;
   playerVisual?: E2ePlayerVisualState;
+  visualAssets?: E2eVisualAssetState[];
 }
 
 test.describe('approved player visual asset wiring', () => {
@@ -39,9 +54,22 @@ test.describe('approved player visual asset wiring', () => {
       expect(playerVisual.renderer).toBe('sprite');
       expect(playerVisual.assetId).toBe(EXPECTED_PLAYER_ASSET_ID);
       expect(playerVisual.sourcePath).toBe(EXPECTED_PLAYER_ASSET_PATH);
+      expect(playerVisual.approvedForProjectUse).toBe(true);
       expect(playerVisual.approvedForCommercialUse).toBe(true);
       expect(playerVisual.textureKey).toEqual(expect.any(String));
       expect(playerVisual.textureKey?.length).toBeGreaterThan(0);
+      const importedAsset = await waitForVisualAsset(
+        page,
+        EXPECTED_IMPORTED_ASSET_ID,
+      );
+      expect(importedAsset.sourcePath).toBe(EXPECTED_IMPORTED_ASSET_PATH);
+      expect(importedAsset.loaded).toBe(true);
+      expect(importedAsset.textureKey).toBe(EXPECTED_IMPORTED_ASSET_ID);
+      expect(importedAsset.approvedForProjectUse).toBe(true);
+      expect(importedAsset.approvedForCommercialUse).toBe(false);
+      expect(
+        await findVisualAsset(page, REJECTED_RUNTIME_ASSET_ID),
+      ).toBeUndefined();
       expect(browserErrors).toEqual([]);
     });
   }
@@ -103,6 +131,34 @@ async function waitForPlayerVisual(
   }
 
   return playerVisual;
+}
+
+async function waitForVisualAsset(
+  page: Page,
+  assetId: string,
+): Promise<E2eVisualAssetState> {
+  await expect
+    .poll(async () => (await findVisualAsset(page, assetId))?.loaded, {
+      message: `expected visual asset ${assetId} to be loaded`,
+      timeout: 5_000,
+    })
+    .toBe(true);
+
+  const visualAsset = await findVisualAsset(page, assetId);
+  if (!visualAsset) {
+    throw new Error(`Game did not publish visual asset ${assetId}.`);
+  }
+
+  return visualAsset;
+}
+
+async function findVisualAsset(
+  page: Page,
+  assetId: string,
+): Promise<E2eVisualAssetState | undefined> {
+  return (await readE2eState(page))?.visualAssets?.find(
+    (asset) => asset.assetId === assetId,
+  );
 }
 
 async function readE2eState(page: Page): Promise<E2eState | undefined> {

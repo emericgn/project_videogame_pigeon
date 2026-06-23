@@ -35,6 +35,27 @@ export interface DebugQuestState {
   completed?: boolean;
 }
 
+export interface DebugVisualAsset {
+  assetId: string;
+  sourcePath: string;
+  textureKey?: string;
+  loaded: boolean;
+  approvedForProjectUse?: boolean;
+  approvedForCommercialUse?: boolean;
+}
+
+export interface DebugWorldVisual {
+  id: string;
+  assetId: string;
+  targetId: string;
+  targetKind: 'zone' | 'interactable';
+  sourcePath: string;
+  textureKey: string;
+  frame?: string;
+  approvedForProjectUse?: boolean;
+  approvedForCommercialUse?: boolean;
+}
+
 export interface ParisPigeonDebugState {
   scene: string;
   zoneId?: string;
@@ -50,8 +71,11 @@ export interface ParisPigeonDebugState {
     assetId?: string;
     sourcePath?: string;
     textureKey?: string;
+    approvedForProjectUse?: boolean;
     approvedForCommercialUse?: boolean;
   };
+  visualAssets?: readonly DebugVisualAsset[];
+  worldVisuals?: readonly DebugWorldVisual[];
   activePrompt?: {
     targetId: string;
     text: string;
