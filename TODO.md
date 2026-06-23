@@ -4,44 +4,13 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
 
 ## Active TODO
 
-- [ ] P8.7 Animated ambient actor pass. Current status: contract, asset import,
-    runtime animation support, content actor metadata, and the first per-quest
-    ambient actor roster are implemented on `p8-7-animated-ambient-actors`.
-    Remaining work is PR review, merge, and cleanup notes.
-    - [x] P8.7.0 Document the ambient actor visual-theme contract,
-        reduced-motion expectations, save-state boundary, Stalingrad homeless
-        pack tone constraint, and review evidence checklist.
-    - [x] P8.7.1 Extend the typed visual-theme and content-facing contracts for
-        non-interactive ambient actor placements. Keep IDs stable, validate
-        target zones and approved sprite references, and document authoring
-        rules before multiple agents depend on them.
-    - [x] P8.7.2 Add runtime rendering for derived ambient actor instances.
-        Actors must be depth-sorted, non-colliding, non-interactive, and
-        excluded from quest progression, dialogue, inventory, and save/load
-        state.
-    - [x] P8.7.3 Wire a first small set of approved ambient actors through
-        content and the default visual theme. Prefer existing approved project
-        assets, keep frame counts mobile-safe, and avoid loading held or
-        rejected art.
-    - [x] P8.7.4 Run explicit tone review before any Stalingrad homeless pack
-        actor appears in gameplay. Use those assets only as non-interactive
-        ambient station texture, keep comedy aimed at systems and pigeon
-        misunderstanding, and do not present people as combat enemies, loot
-        sources, hazards, or cheap punchlines.
-    - [x] P8.7.5 Respect the reduced-motion setting by replacing motion-heavy
-        loops with static, slower, or low-amplitude variants without removing
-        the readable scene composition.
-    - [x] P8.7.6 Validate the pass with unit coverage for contract validation,
-        browser checks for reduced motion and core quest play,
-        `git diff --check`, and desktop/mobile screenshots saved under
-        `docs/review/p8-7-ambient-actors/`.
-
-- [ ] P8.8 Scalable visual performance budget model. Current status: planned.
+- [ ] P8.8 Scalable visual performance budget model. Current status: P8.8.0
+    baseline documented; ADR/budget model work starts at P8.8.1.
     Goal is to support richer zone art, denser environment detail, and future
     visual-theme packs without blindly raising startup cost. Keep the initial
     playable load strict, but add explicit larger budgets for lazy-loaded
     zone/theme packs and total runtime art/content size.
-    - [ ] P8.8.0 Measure current `main` budget headroom and document the
+    - [x] P8.8.0 Measure current `main` budget headroom and document the
         baseline in `docs/performance-budgets.md`, including largest chunk,
         estimated initial load, runtime request count, runtime asset size,
         source-map size, and current atlas/page sizes.
@@ -332,3 +301,7 @@ items under `Active TODO` instead of expanding old completed subtasks.
   Evidence: `docs/testing/player-behavior/2026-06-23-p8-production-readiness.md`,
   `docs/testing/accessibility.md`, ADR `0014`, and focused tests under
   `tests/e2e/` and `tests/unit/`.
+- [x] P8.7 Animated ambient actor pass. Added the ambient actor contract, asset
+  import, runtime animation support, content actor metadata, reduced-motion
+  behavior, Stalingrad tone review, and first per-quest ambient actor roster.
+  Evidence: ADR `0015` and `docs/review/p8-7-ambient-actors/`.
