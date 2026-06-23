@@ -82,7 +82,22 @@ const forestAtlasMembers = [
   'bois-de-vincennes-forest-tree-2',
   'bois-de-vincennes-forest-tree-3',
 ] as const;
-const forestAtlasMemberSet = new Set<string>(forestAtlasMembers);
+const batch2RuntimeDecorMembers = [
+  'craftpix-green-zone-bush-17-50x25',
+  'craftpix-topdown-bush-pink-flowers-32x32',
+  'craftpix-topdown-fern-1-32x32',
+  'craftpix-green-zone-stone-6-70x44',
+  'craftpix-forest-chanterelles-1-32x32',
+  'craftpix-cave-crystal-blue-green-32x32',
+  'craftpix-cave-mushroom-1-light-32x32',
+  'craftpix-green-zone-bench-1-45x22',
+  'craftpix-cloud-white-shape-2-144x33',
+  'craftpix-loot-envelope-32x32',
+] as const;
+const projectOnlyAtlasMemberSet = new Set<string>([
+  ...forestAtlasMembers,
+  ...batch2RuntimeDecorMembers,
+]);
 
 describe('P6 atlas grouping metadata', () => {
   it('groups only project-approved manifest assets', () => {
@@ -113,12 +128,18 @@ describe('P6 atlas grouping metadata', () => {
       'vfx',
       'batch1-runtime-decor',
       'batch1-path-candidates',
+      'batch2-runtime-decor',
     ]);
     expect(
       atlasGroups.groups
         .find((group) => group.id === 'forest')
         ?.members.map((member) => member.assetId),
     ).toEqual(forestAtlasMembers);
+    expect(
+      atlasGroups.groups
+        .find((group) => group.id === 'batch2-runtime-decor')
+        ?.members.map((member) => member.assetId),
+    ).toEqual(batch2RuntimeDecorMembers);
 
     for (const group of atlasGroups.groups) {
       expect(group.output.image).toMatch(
@@ -145,7 +166,7 @@ describe('P6 atlas grouping metadata', () => {
         expect(manifestEntry?.source_type).not.toBe('placeholder');
         expect(rejectedRuntimeAssets.has(member.assetId)).toBe(false);
 
-        if (forestAtlasMemberSet.has(member.assetId)) {
+        if (projectOnlyAtlasMemberSet.has(member.assetId)) {
           expect(manifestEntry?.approved_for_commercial_use).toBe(false);
           expect(manifestEntry?.project_use_scope).toBe('non-commercial');
           expect(manifestEntry?.source_type).toBe('external');
@@ -211,6 +232,18 @@ describe('P6 atlas grouping metadata', () => {
           selection.sourceAssetId === 'craftpix-tiny-hero-jump-dust-sheet',
       )?.selectedFrames,
     ).toEqual([0, 1, 2]);
+    expect(
+      selections.selections.find(
+        (selection) =>
+          selection.sourceAssetId === 'craftpix-batch2-runtime-decor',
+      )?.decision,
+    ).toBe('promote-runtime-direct-slice');
+    expect(
+      selections.selections.find(
+        (selection) =>
+          selection.sourceAssetId === 'craftpix-batch2-hunt-animal-sheets',
+      )?.decision,
+    ).toBe('hold');
 
     for (const selection of selections.selections) {
       if (selection.decision.startsWith('promote')) {

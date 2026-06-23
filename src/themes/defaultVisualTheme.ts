@@ -15,6 +15,16 @@ import craftpixTopdownTreeBroken4Url from '../../assets/processed/props/craftpix
 import craftpixTopdownTreePlain2Url from '../../assets/processed/props/craftpix-topdown-tree-plain-2.png';
 import craftpixUndeadBones6Url from '../../assets/processed/props/craftpix-undead-bones-6.png';
 import craftpixGlassblowerLightAnimationSheetUrl from '../../assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png';
+import craftpixCaveCrystalBlueGreenUrl from '../../assets/processed/props/craftpix-cave-crystal-blue-green-32x32.png';
+import craftpixCaveMushroom1LightUrl from '../../assets/processed/props/craftpix-cave-mushroom-1-light-32x32.png';
+import craftpixCloudWhiteShape2Url from '../../assets/processed/backgrounds/craftpix-cloud-white-shape-2-144x33.png';
+import craftpixForestChanterelles1Url from '../../assets/processed/props/craftpix-forest-chanterelles-1-32x32.png';
+import craftpixGreenZoneBench1Url from '../../assets/processed/props/craftpix-green-zone-bench-1-45x22.png';
+import craftpixGreenZoneBush17Url from '../../assets/processed/props/craftpix-green-zone-bush-17-50x25.png';
+import craftpixGreenZoneStone6Url from '../../assets/processed/props/craftpix-green-zone-stone-6-70x44.png';
+import craftpixLootEnvelopeUrl from '../../assets/processed/ui/craftpix-loot-envelope-32x32.png';
+import craftpixTopdownBushPinkFlowersUrl from '../../assets/processed/props/craftpix-topdown-bush-pink-flowers-32x32.png';
+import craftpixTopdownFern1Url from '../../assets/processed/props/craftpix-topdown-fern-1-32x32.png';
 import uiAtlasMetadataUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.json?url';
 import uiAtlasImageUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.png';
 import tinyHeroJumpDustSheetUrl from '../../assets/processed/vfx/craftpix-tiny-hero-jump-dust-sheet.png';
@@ -385,6 +395,136 @@ export const defaultVisualThemeManifest = {
       },
       approval: commercialApproved,
     },
+    {
+      id: 'craftpix-green-zone-bush-17-50x25',
+      source: {
+        path: 'props/craftpix-green-zone-bush-17-50x25.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixGreenZoneBush17Url,
+      },
+      size: {
+        width: 50,
+        height: 25,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-topdown-bush-pink-flowers-32x32',
+      source: {
+        path: 'props/craftpix-topdown-bush-pink-flowers-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixTopdownBushPinkFlowersUrl,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-topdown-fern-1-32x32',
+      source: {
+        path: 'props/craftpix-topdown-fern-1-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixTopdownFern1Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-green-zone-stone-6-70x44',
+      source: {
+        path: 'props/craftpix-green-zone-stone-6-70x44.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixGreenZoneStone6Url,
+      },
+      size: {
+        width: 70,
+        height: 44,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-forest-chanterelles-1-32x32',
+      source: {
+        path: 'props/craftpix-forest-chanterelles-1-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixForestChanterelles1Url,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-cave-crystal-blue-green-32x32',
+      source: {
+        path: 'props/craftpix-cave-crystal-blue-green-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixCaveCrystalBlueGreenUrl,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-cave-mushroom-1-light-32x32',
+      source: {
+        path: 'props/craftpix-cave-mushroom-1-light-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixCaveMushroom1LightUrl,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-green-zone-bench-1-45x22',
+      source: {
+        path: 'props/craftpix-green-zone-bench-1-45x22.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixGreenZoneBench1Url,
+      },
+      size: {
+        width: 45,
+        height: 22,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-cloud-white-shape-2-144x33',
+      source: {
+        path: 'backgrounds/craftpix-cloud-white-shape-2-144x33.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixCloudWhiteShape2Url,
+      },
+      size: {
+        width: 144,
+        height: 33,
+      },
+      approval: projectApprovedOnly,
+    },
+    {
+      id: 'craftpix-loot-envelope-32x32',
+      source: {
+        path: 'ui/craftpix-loot-envelope-32x32.png',
+        mimeType: 'image/png',
+        runtimeUrl: craftpixLootEnvelopeUrl,
+      },
+      size: {
+        width: 32,
+        height: 32,
+      },
+      approval: projectApprovedOnly,
+    },
   ],
   worldSprites: [
     {
@@ -602,6 +742,120 @@ export const defaultVisualThemeManifest = {
       depthOffset: -14,
     },
     {
+      id: 'bois-night-batch2-low-bush',
+      assetId: 'craftpix-green-zone-bush-17-50x25',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 704,
+        y: 768,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.74,
+      },
+      scale: 1.45,
+      alpha: 0.9,
+      depthOffset: -4,
+    },
+    {
+      id: 'bois-night-batch2-flower-bush',
+      assetId: 'craftpix-topdown-bush-pink-flowers-32x32',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1016,
+        y: 612,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.32,
+      alpha: 0.86,
+      depthOffset: -5,
+    },
+    {
+      id: 'bois-night-batch2-fern',
+      assetId: 'craftpix-topdown-fern-1-32x32',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 214,
+        y: 616,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.35,
+      alpha: 0.82,
+      depthOffset: -5,
+    },
+    {
+      id: 'bois-night-batch2-small-rock',
+      assetId: 'craftpix-green-zone-stone-6-70x44',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1088,
+        y: 578,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.18,
+      alpha: 0.8,
+      depthOffset: -6,
+    },
+    {
+      id: 'bois-night-batch2-chanterelles',
+      assetId: 'craftpix-forest-chanterelles-1-32x32',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 536,
+        y: 706,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.7,
+      },
+      scale: 1.18,
+      alpha: 0.82,
+      depthOffset: -5,
+    },
+    {
+      id: 'bois-night-batch2-soft-cloud',
+      assetId: 'craftpix-cloud-white-shape-2-144x33',
+      target: {
+        kind: 'zone',
+        id: 'bois_vincennes_night_clearing',
+      },
+      position: {
+        x: 1008,
+        y: 124,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.18,
+      alpha: 0.42,
+      depthOffset: -132,
+    },
+    {
       id: 'catacombes-craftpix-bone-alcove',
       assetId: 'craftpix-undead-bones-6',
       target: {
@@ -640,6 +894,63 @@ export const defaultVisualThemeManifest = {
       depthOffset: 2,
     },
     {
+      id: 'catacombes-batch2-blue-crystal',
+      assetId: 'craftpix-cave-crystal-blue-green-32x32',
+      target: {
+        kind: 'interactable',
+        id: 'prop_catacombes_loose_candles',
+      },
+      position: {
+        x: -18,
+        y: -10,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.92,
+      alpha: 0.72,
+      depthOffset: 1,
+    },
+    {
+      id: 'catacombes-batch2-mushroom-corner',
+      assetId: 'craftpix-cave-mushroom-1-light-32x32',
+      target: {
+        kind: 'zone',
+        id: 'catacombes_service_tunnels',
+      },
+      position: {
+        x: 344,
+        y: 522,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.04,
+      alpha: 0.74,
+      depthOffset: -5,
+    },
+    {
+      id: 'catacombes-batch2-cave-rock-corner',
+      assetId: 'craftpix-green-zone-stone-6-70x44',
+      target: {
+        kind: 'zone',
+        id: 'catacombes_service_tunnels',
+      },
+      position: {
+        x: 194,
+        y: 536,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.78,
+      alpha: 0.7,
+      depthOffset: -6,
+    },
+    {
       id: 'marais-craftpix-plinth-warm-light',
       assetId: 'craftpix-glassblower-light-animation-sheet',
       target: {
@@ -660,6 +971,44 @@ export const defaultVisualThemeManifest = {
       frame: 0,
     },
     {
+      id: 'marais-batch2-gallery-envelope',
+      assetId: 'craftpix-loot-envelope-32x32',
+      target: {
+        kind: 'interactable',
+        id: 'prop_gallery_living_art_plinth',
+      },
+      position: {
+        x: 42,
+        y: -18,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.92,
+      alpha: 0.86,
+      depthOffset: 1,
+    },
+    {
+      id: 'quais-batch2-promenade-bench',
+      assetId: 'craftpix-green-zone-bench-1-45x22',
+      target: {
+        kind: 'zone',
+        id: 'zone_quais_fanfare_bouquinistes',
+      },
+      position: {
+        x: 746,
+        y: 464,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.64,
+      },
+      scale: 2.1,
+      alpha: 0.86,
+      depthOffset: -7,
+    },
+    {
       id: 'republique-craftpix-rubble-corner',
       assetId: 'craftpix-ruins-brown-gray-2',
       target: {
@@ -677,6 +1026,25 @@ export const defaultVisualThemeManifest = {
       scale: 0.78,
       alpha: 0.82,
       depthOffset: -8,
+    },
+    {
+      id: 'republique-batch2-envelope-signal',
+      assetId: 'craftpix-loot-envelope-32x32',
+      target: {
+        kind: 'zone',
+        id: 'place_republique_strike',
+      },
+      position: {
+        x: 966,
+        y: 548,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 1.04,
+      alpha: 0.9,
+      depthOffset: -2,
     },
     {
       id: 'catacombes-bone-permit-icon',

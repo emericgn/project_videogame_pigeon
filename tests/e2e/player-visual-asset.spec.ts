@@ -13,11 +13,16 @@ const EXPECTED_UI_ATLAS_METADATA_PATH =
 const BOIS_ZONE_ID = 'bois_vincennes_night_clearing';
 const CATACOMBES_ZONE_ID = 'catacombes_service_tunnels';
 const MARAIS_ZONE_ID = 'zone_marais_gallery_terrasse';
+const RIVER_QUAIS_ZONE_ID = 'zone_quais_fanfare_bouquinistes';
+const REPUBLIQUE_ZONE_ID = 'place_republique_strike';
 const GENERATED_BOIS_FALLBACK_ASSET_ID =
   'bois-de-vincennes-free-party-tileset-32x32';
 const HELD_RUNTIME_ASSET_ID = 'owner-approved-critter-boar-idle-sheet';
 const REJECTED_RUNTIME_ASSET_ID = 'craftpix-cyberpunk-icon-19-32x32';
 const HELD_CRAFTPIX_BATCH1_ASSET_ID = 'craftpix-fantasy-ui-icons-16x16-sheet';
+const HELD_CRAFTPIX_BATCH2_ANIMAL_ASSET_ID =
+  'craftpix-hunt-boar-walk-32x32-sheet';
+const HELD_CRAFTPIX_BATCH2_ICON_ASSET_ID = 'craftpix-mine-lantern-32x32';
 const SAVE_STORAGE_KEY = 'paris-pigeon-adventure:save';
 const EXPECTED_BOIS_FOREST_ASSETS = [
   {
@@ -72,6 +77,75 @@ const EXPECTED_MARAIS_CRAFTPIX_BATCH1_WORLD_VISUALS = [
     id: 'craftpix-glassblower-light-animation-sheet',
     path: 'assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png',
     targetId: 'prop_gallery_living_art_plinth',
+  },
+] as const;
+const EXPECTED_BOIS_CRAFTPIX_BATCH2_WORLD_VISUALS = [
+  {
+    id: 'craftpix-green-zone-bush-17-50x25',
+    path: 'assets/processed/props/craftpix-green-zone-bush-17-50x25.png',
+    targetId: BOIS_ZONE_ID,
+  },
+  {
+    id: 'craftpix-topdown-bush-pink-flowers-32x32',
+    path: 'assets/processed/props/craftpix-topdown-bush-pink-flowers-32x32.png',
+    targetId: BOIS_ZONE_ID,
+  },
+  {
+    id: 'craftpix-topdown-fern-1-32x32',
+    path: 'assets/processed/props/craftpix-topdown-fern-1-32x32.png',
+    targetId: BOIS_ZONE_ID,
+  },
+  {
+    id: 'craftpix-green-zone-stone-6-70x44',
+    path: 'assets/processed/props/craftpix-green-zone-stone-6-70x44.png',
+    targetId: BOIS_ZONE_ID,
+  },
+  {
+    id: 'craftpix-forest-chanterelles-1-32x32',
+    path: 'assets/processed/props/craftpix-forest-chanterelles-1-32x32.png',
+    targetId: BOIS_ZONE_ID,
+  },
+  {
+    id: 'craftpix-cloud-white-shape-2-144x33',
+    path: 'assets/processed/backgrounds/craftpix-cloud-white-shape-2-144x33.png',
+    targetId: BOIS_ZONE_ID,
+  },
+] as const;
+const EXPECTED_CATACOMBES_CRAFTPIX_BATCH2_WORLD_VISUALS = [
+  {
+    id: 'craftpix-cave-crystal-blue-green-32x32',
+    path: 'assets/processed/props/craftpix-cave-crystal-blue-green-32x32.png',
+    targetId: 'prop_catacombes_loose_candles',
+  },
+  {
+    id: 'craftpix-cave-mushroom-1-light-32x32',
+    path: 'assets/processed/props/craftpix-cave-mushroom-1-light-32x32.png',
+    targetId: CATACOMBES_ZONE_ID,
+  },
+  {
+    id: 'craftpix-green-zone-stone-6-70x44',
+    path: 'assets/processed/props/craftpix-green-zone-stone-6-70x44.png',
+    targetId: CATACOMBES_ZONE_ID,
+  },
+] as const;
+const EXPECTED_OTHER_CRAFTPIX_BATCH2_WORLD_VISUALS = [
+  {
+    id: 'craftpix-loot-envelope-32x32',
+    path: 'assets/processed/ui/craftpix-loot-envelope-32x32.png',
+    targetId: 'prop_gallery_living_art_plinth',
+    zoneId: MARAIS_ZONE_ID,
+  },
+  {
+    id: 'craftpix-green-zone-bench-1-45x22',
+    path: 'assets/processed/props/craftpix-green-zone-bench-1-45x22.png',
+    targetId: RIVER_QUAIS_ZONE_ID,
+    zoneId: RIVER_QUAIS_ZONE_ID,
+  },
+  {
+    id: 'craftpix-loot-envelope-32x32',
+    path: 'assets/processed/ui/craftpix-loot-envelope-32x32.png',
+    targetId: REPUBLIQUE_ZONE_ID,
+    zoneId: REPUBLIQUE_ZONE_ID,
   },
 ] as const;
 const EXPECTED_UI_ATLAS_ASSETS = [
@@ -362,6 +436,98 @@ test.describe('CraftPix batch1 decorative runtime slice', () => {
     ).toBeUndefined();
     expect(
       await findVisualAsset(page, 'craftpix-bridges-topdown-tileset'),
+    ).toBeUndefined();
+    expect(browserErrors).toEqual([]);
+  });
+});
+
+test.describe('CraftPix batch2 decorative runtime slice', () => {
+  test('loads approved batch2 decorations as direct runtime PNGs while candidates stay absent', async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      height: 540,
+      width: 960,
+    });
+    const browserErrors = collectBrowserErrors(page);
+
+    await gotoBoisE2ePage(page);
+
+    for (const expectedAsset of EXPECTED_BOIS_CRAFTPIX_BATCH2_WORLD_VISUALS) {
+      const visualAsset = await waitForVisualAsset(page, expectedAsset.id);
+
+      expect(visualAsset.sourcePath).toBe(expectedAsset.path);
+      expect(visualAsset.loadSource).toBe('direct-png');
+      expect(visualAsset.textureKey).toBe(expectedAsset.id);
+      expect(visualAsset.atlasId).toBeUndefined();
+      expect(visualAsset.atlasFrameKey).toBeUndefined();
+      expect(visualAsset.approvedForProjectUse).toBe(true);
+      expect(visualAsset.approvedForCommercialUse).toBe(false);
+    }
+
+    const boisBatch2WorldVisuals = await waitForWorldVisuals(
+      page,
+      EXPECTED_BOIS_CRAFTPIX_BATCH2_WORLD_VISUALS,
+    );
+
+    expect(
+      boisBatch2WorldVisuals.every(
+        (visual) =>
+          visual.targetKind === 'zone' &&
+          visual.targetId === BOIS_ZONE_ID &&
+          visual.textureKey === visual.assetId &&
+          visual.loadSource === 'direct-png' &&
+          visual.approvedForProjectUse === true &&
+          visual.approvedForCommercialUse === false,
+      ),
+    ).toBe(true);
+
+    await gotoSavedZoneE2ePage(page, CATACOMBES_ZONE_ID, {
+      x: 420,
+      y: 440,
+    });
+
+    const catacombesBatch2WorldVisuals = await waitForWorldVisuals(
+      page,
+      EXPECTED_CATACOMBES_CRAFTPIX_BATCH2_WORLD_VISUALS,
+    );
+
+    expect(
+      catacombesBatch2WorldVisuals.every(
+        (visual) =>
+          visual.textureKey === visual.assetId &&
+          visual.loadSource === 'direct-png' &&
+          visual.approvedForProjectUse === true &&
+          visual.approvedForCommercialUse === false,
+      ),
+    ).toBe(true);
+
+    for (const expectedVisual of EXPECTED_OTHER_CRAFTPIX_BATCH2_WORLD_VISUALS) {
+      await gotoSavedZoneE2ePage(page, expectedVisual.zoneId, {
+        x: 420,
+        y: 440,
+      });
+
+      const worldVisuals = await waitForWorldVisuals(page, [expectedVisual]);
+      expect(worldVisuals).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            assetId: expectedVisual.id,
+            atlasId: undefined,
+            atlasFrameKey: undefined,
+            loadSource: 'direct-png',
+            targetId: expectedVisual.targetId,
+            textureKey: expectedVisual.id,
+          }),
+        ]),
+      );
+    }
+
+    expect(
+      await findVisualAsset(page, HELD_CRAFTPIX_BATCH2_ANIMAL_ASSET_ID),
+    ).toBeUndefined();
+    expect(
+      await findVisualAsset(page, HELD_CRAFTPIX_BATCH2_ICON_ASSET_ID),
     ).toBeUndefined();
     expect(browserErrors).toEqual([]);
   });

@@ -300,6 +300,85 @@
           }
         }
       ]
+    },
+    {
+      "id": "batch2-runtime-decor",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/batch2-runtime-decor-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/batch2-runtime-decor-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "craftpix-green-zone-bush-17-50x25",
+          "file": "assets/processed/props/craftpix-green-zone-bush-17-50x25.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-topdown-bush-pink-flowers-32x32",
+          "file": "assets/processed/props/craftpix-topdown-bush-pink-flowers-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-topdown-fern-1-32x32",
+          "file": "assets/processed/props/craftpix-topdown-fern-1-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-green-zone-stone-6-70x44",
+          "file": "assets/processed/props/craftpix-green-zone-stone-6-70x44.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-forest-chanterelles-1-32x32",
+          "file": "assets/processed/props/craftpix-forest-chanterelles-1-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-cave-crystal-blue-green-32x32",
+          "file": "assets/processed/props/craftpix-cave-crystal-blue-green-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-cave-mushroom-1-light-32x32",
+          "file": "assets/processed/props/craftpix-cave-mushroom-1-light-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-green-zone-bench-1-45x22",
+          "file": "assets/processed/props/craftpix-green-zone-bench-1-45x22.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-cloud-white-shape-2-144x33",
+          "file": "assets/processed/backgrounds/craftpix-cloud-white-shape-2-144x33.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-loot-envelope-32x32",
+          "file": "assets/processed/ui/craftpix-loot-envelope-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        }
+      ]
     }
   ]
 }

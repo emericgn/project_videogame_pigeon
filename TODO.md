@@ -339,6 +339,17 @@ and performance checks.
     zone dressing.
   - [x] P6.13.4 Added regression coverage so generated processed art, generated
     manifest entries, and stale generated atlas outputs cannot quietly return.
+- [x] P6.14 Import and wire a second owner-approved CraftPix batch for this
+  personal non-commercial project. The batch adds selected nature, cave,
+  background, UI/item, and animal candidate assets through
+  `scripts/assets/import_craftpix_batch2_assets.js`, records project-only
+  provenance in the manifest and attribution docs, keeps a validated
+  `batch2-runtime-decor` packaging artifact, and wires small direct-PNG
+  decorative-only overlays in Bois, Catacombes, Marais, Quais, and Republique
+  through visual-theme data. Duplicate
+  batch1 archives, side-view road gameplay surfaces, zombie/soldier/raider
+  combat sheets, homelessness-themed combat sheets, and horror/body-heavy
+  material stay held or rejected for runtime use.
 
 ### P6 Quest Asset Reuse Subtasks
 
