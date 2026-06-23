@@ -8,8 +8,8 @@ does not wire assets into gameplay. Runtime wiring still waits for atlas
 grouping, visual-theme updates, and browser smoke coverage.
 
 Review inputs: the coordinator performed the owner visual review directly, with
-one read-only subagent scan for each quest to identify imported-asset reuse
-candidates and missing bespoke art.
+two read-only subagent scans split across quest groups to identify imported
+asset reuse candidates and missing bespoke art.
 
 Implementation status:
 
@@ -108,11 +108,29 @@ packer. Until then, Phaser loads the selected PNGs directly through Vite.
 
 ### `bois_de_vincennes_free_party`
 
-Reuse first: `bois-de-vincennes-forest-tileset-32x32`,
+Approved candidates: `bois-de-vincennes-forest-tileset-32x32`,
 `bois-de-vincennes-forest-rocks-124x124-sheet`,
-`bois-de-vincennes-forest-leaves-32x32-sheet`, and forest tree 1/2/3.
-Conditionally review critters, 32rogues animals/rogues/items, and CraftPix dust
-for dogs, crowd silhouettes, small props, and hop/cable feedback.
+`bois-de-vincennes-forest-leaves-32x32-sheet`,
+`bois-de-vincennes-forest-tree-1`, `bois-de-vincennes-forest-tree-2`, and
+`bois-de-vincennes-forest-tree-3`.
+
+Conditional or held candidates:
+
+- `seth-boyles-32rogues-animal-puppy-32x32`,
+  `seth-boyles-32rogues-animal-boar-32x32`,
+  `seth-boyles-32rogues-animal-mallard-32x32`, and
+  `seth-boyles-32rogues-animal-swan-32x32` can support future park animals or
+  ambient obstacles after atlas metadata or direct visual-theme entries are
+  added.
+- `seth-boyles-32rogues-item-bread-32x32` is a future snack or crumb-source
+  prop candidate.
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 stay conditional for hop,
+  landing, pickup, or cable feedback; jump dust frames 3-4 remain rejected for
+  mobile readability.
+- `owner-approved-critter-boar-idle-sheet` stays held because its author/source
+  approval is not specific enough for runtime selection; owner-approved wolf
+  and stag critters stay out of this pass.
 
 Generated fallback: all `bois-de-vincennes-free-party-*` generated quest pack
 assets stay unwired.
@@ -121,13 +139,39 @@ Missing: speaker stacks, cables, battery crates, flour markings,
 `bass_crumb_map`, skull-sticker grate, party lights, bass-pulse route VFX, and
 free-party-specific quest icons.
 
+First safe P6.8.1 runtime target: a Bois forest decoration pass from the
+existing `forest` atlas group, using the forest tileset, rocks, leaves, and
+trees as visual-theme data only while preserving current procedural collision
+and progression fallbacks.
+
+Validation notes: the first-safe forest IDs are project-approved in the
+manifest and already listed in `atlas-groups.json`. The 32rogues derivative
+crops are project-approved manifest entries, but they are not atlas-grouped and
+must stay deferred until a runtime pass adds direct theme entries or atlas
+metadata.
+
 ### `catacombes_bass_below`
 
-Reuse first: `catacombes-cave-tileset-32x32`,
+Approved candidates: `catacombes-cave-tileset-32x32`,
 `catacombes-cave-decorations-32x32-sheet`, and
-`catacombes-cave-minerals-32x32-sheet`. Review CraftPix undead/mineral icons
-for `bone_permit_fragment`, underground route markers, and pickup feedback.
-Use Foozle hazards or CraftPix dust only for specific readable puzzle states.
+`catacombes-cave-minerals-32x32-sheet` for the cave base, plus
+`craftpix-undead-loot-icon-07-32x32`, `craftpix-mineral-icon-01-32x32`, and
+`craftpix-mineral-icon-10-32x32` for Catacombes clues or route markers.
+
+Conditional or held candidates:
+
+- `foozle-fire-trap-level-1-sheet`, `foozle-lightning-trap-level-1-sheet`,
+  `foozle-magic-trap-level-1-sheet`, `foozle-saw-trap-level-1-sheet`,
+  `foozle-toxic-trap-level-1-sheet`, and
+  `foozle-saw-trap-level-1-transition-sheet` remain conditional for explicit,
+  readable puzzle-state feedback only.
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 stay conditional for pickup
+  or light puzzle feedback.
+- `craftpix-undead-loot-icon-01-32x32`,
+  `craftpix-undead-loot-icon-40-32x32`, and `craftpix-mineral-icon-20-32x32`
+  stay held; `craftpix-undead-loot-icon-25-32x32` and
+  `craftpix-mineral-icon-36-32x32` remain rejected for this pass.
 
 Generated fallback: all `catacombes-bass-below-*` generated quest pack assets
 stay unwired.
@@ -136,28 +180,67 @@ Missing: municipal workers, warning-sign hazards, candle states, rotatable
 signboards, skull-plaque shadow arrow states, exact `bone_permit_fragment`
 world art, and Catacombes parallax layers.
 
+First safe P6.8.1 runtime target: a Catacombes cave decoration pass from the
+existing `catacombes` atlas group. Keep Foozle hazards, dust, and inventory UI
+icons out until the runtime pass has explicit puzzle-state or UI usage.
+
+Validation notes: the cave IDs and promoted Catacombes icons are
+project-approved; cave IDs are already atlas-grouped, while Foozle hazards are
+manifest-approved but not in an atlas group.
+
 ### `cafe_marais_gallery_gaze`
 
-Reuse first: `interior-isometric-floor-atlas-96x96` and
-`interior-isometric-walls-atlas-704x520` for cafe/gallery blockouts. Review
-32rogues rogues for fashionistas, critic crowd, gallery assistant, and cafe
-staff; review 32rogues items and CraftPix cyber icons for clue/stamp/list
-candidates. CraftPix dust can support plinth or hop feedback.
+Approved candidates: `interior-isometric-floor-atlas-96x96`,
+`interior-isometric-walls-atlas-704x520`,
+`seth-boyles-32rogues-animal-cat-32x32`,
+`seth-boyles-32rogues-rogue-baker-32x32`,
+`seth-boyles-32rogues-rogue-scholar-32x32`,
+`seth-boyles-32rogues-rogue-elderly-woman-32x32`, and
+`seth-boyles-32rogues-item-book-32x32`.
+
+Conditional or held candidates:
+
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 can support plinth, hop, or
+  pickup feedback if it stays readable in the cafe/gallery palette.
+- `craftpix-cyberpunk-icon-01-32x32`,
+  `craftpix-cyberpunk-icon-08-32x32`, and
+  `craftpix-cyberpunk-icon-33-32x32` stay conditional only for an explicit
+  cafe clue UI; `craftpix-cyberpunk-icon-19-32x32` remains rejected.
 
 Generated fallback: all `cafe-marais-gallery-gaze-*` generated quest pack
 assets and player social-stealth pose drafts stay unwired.
 
 Missing: cafe tables/chairs, gallery plinth, awnings, espresso cup, foam
 moustache, red ribbon, gallery badge, bespoke cafe/gallery NPCs, and
-cafe/gallery background layers.
+cafe/gallery background layers plus social-stealth player poses.
+
+First safe P6.8.1 runtime target: an interior floor/wall blockout replacement
+using the existing `metro` atlas group. Defer the 32rogues NPC and prop crops
+until a small crop atlas group or direct visual-theme entries are added.
+
+Validation notes: interior IDs are project-approved and atlas-grouped. Listed
+32rogues crops are project-approved only, not commercially approved, and not
+atlas-grouped.
 
 ### `river_quais_fanfare_signal`
 
-Reuse first: `generic-isometric-jumpstart-tileset` for water-like blockout,
-planks, stone, crates, and edge pieces. Review interior floor/walls for quay
-paving and parapet massing. Review 32rogues items for score fragments or
-paper-like pickups, 32rogues rogues/animals for ambient crowd/birds, and
-CraftPix dust for page flutter or movement feedback.
+Approved candidates: `generic-isometric-jumpstart-tileset`,
+`interior-isometric-floor-atlas-96x96`,
+`interior-isometric-walls-atlas-704x520`,
+`seth-boyles-32rogues-animal-seagull-32x32`,
+`seth-boyles-32rogues-animal-mallard-32x32`,
+`seth-boyles-32rogues-animal-swan-32x32`,
+`seth-boyles-32rogues-item-scroll-2-32x32`,
+`seth-boyles-32rogues-item-page-32x32`, and
+`seth-boyles-32rogues-rogue-shopkeep-32x32`.
+
+Conditional or held candidates:
+
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 stay conditional for page
+  flutter or movement feedback; jump dust frames 3-4 remain rejected.
+- Non-selected 32rogues cells remain rejected for this pass.
 
 Generated fallback: all `river-quais-fanfare-signal-*` generated quest pack
 assets stay unwired.
@@ -166,31 +249,76 @@ Missing: fanfare instruments, musicians, sheet-music states, boat/river
 backgrounds, bouquinistes, benches, cyclist-lane markings, Seine parallax, and
 quest-specific UI markers.
 
+First safe P6.8.1 runtime target: not first overall until
+`generic-isometric-jumpstart-tileset` is added to atlas metadata or direct
+theme entries. The safest immediate subset is a small interior-atlas
+quay/parapet blockout; proper quay paving should wait for a `quais` or neutral
+blockout atlas group.
+
+Validation notes: all listed IDs exist and are project-approved. The generic
+jumpstart tileset and 32rogues crops are not in `atlas-groups.json`.
+
 ### `street_terrasses_table_republic`
 
-Reuse first: interior floor/walls for restaurant/cafe facades, doorway massing,
-and terrace-edge blockouts. Use `generic-isometric-jumpstart-tileset` only for
-neutral ground or crate blockouts. Review 32rogues items for tiny paper, bread,
-crumb, bottle, key, token, score, or table marker crops; review 32rogues
-animals for small table-dog candidates; review CraftPix dust for chair-lane hop
-feedback.
+Approved candidates: `interior-isometric-floor-atlas-96x96`,
+`interior-isometric-walls-atlas-704x520`,
+`generic-isometric-jumpstart-tileset`,
+`seth-boyles-32rogues-animal-cat-32x32`,
+`seth-boyles-32rogues-animal-dog-32x32`,
+`seth-boyles-32rogues-animal-puppy-32x32`,
+`seth-boyles-32rogues-rogue-baker-32x32`,
+`seth-boyles-32rogues-item-bread-32x32`,
+`seth-boyles-32rogues-item-bottle-32x32`, and
+`seth-boyles-32rogues-item-coin-32x32`.
 
-Generated fallback: all `street-terrasses-table-republic-*` generated quest
-pack assets stay unwired.
+Conditional or held candidates:
+
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 stay conditional for
+  chair-lane hop feedback; jump dust frames 3-4 remain rejected.
+- Generated `street-terrasses-table-republic-*` pack IDs remain unapproved
+  fallback material only.
+
+Generated fallback: all generated terrace quest pack assets stay unwired.
 
 Missing: Paris exterior street pavement, cafe tables/chairs, chalkboards,
 umbrellas, heaters, scooters, servers, inspectors, trays, table-number stands,
 strike steward/diners, terrace backgrounds, terrace quest icons, and
 terrace-specific player poses.
 
+First safe P6.8.1 runtime target: defer as the recommended first pass because
+the useful 32rogues marker crops are not atlas-grouped. A future small pass can
+layer `seth-boyles-32rogues-item-coin-32x32` as a temporary non-collision table
+marker on `prop_chalkboard_table_12`, preserving procedural chalkboard and
+collision fallbacks.
+
+Validation notes: interior IDs are atlas-grouped;
+`generic-isometric-jumpstart-tileset` and all listed 32rogues crops are
+project-approved but not in
+`atlas-groups.json`, so direct PNG import or atlas metadata updates are needed
+before runtime use.
+
 ### `stalingrad_crumb_constitution`
 
-Reuse first: interior floor/walls for station base blockout. Review CraftPix
-cyber icons 01, 08, and 33 for route, machine, alert, controller mark, and
-corridor unlock UI; review icon 19 carefully before use. Review 32rogues items
-for route scrap, stamp, ticket, map, or small paper-object crops. Review
-CraftPix dust for bench/railing hops or pickup feedback. Use 32rogues rogues
-and Foozle toxic trap only after tone/readability review.
+Approved candidates: `interior-isometric-floor-atlas-96x96`,
+`interior-isometric-walls-atlas-704x520`,
+`craftpix-cyberpunk-icon-01-32x32`,
+`craftpix-cyberpunk-icon-33-32x32`,
+`seth-boyles-32rogues-animal-rat-32x32`,
+`seth-boyles-32rogues-rogue-elderly-man-32x32`,
+`seth-boyles-32rogues-item-scroll-32x32`, and
+`seth-boyles-32rogues-item-water-bottle-32x32`.
+
+Conditional or held candidates:
+
+- `craftpix-cyberpunk-icon-08-32x32` is project-approved and atlas-grouped, but
+  it is not selected for Stalingrad in `asset-selections.json`; update metadata
+  before using it here.
+- `craftpix-cyberpunk-icon-19-32x32` remains rejected because of the Stalingrad
+  and metro tone risk.
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 stay conditional for
+  bench/railing hops or pickup feedback.
 
 Generated fallback: all `stalingrad-crumb-constitution-*` generated quest pack
 assets and relevant player pose drafts stay unwired.
@@ -199,13 +327,37 @@ Missing: station ticket machines, broken screens, benches, railings, platform
 edge, corridor reveal art, dedicated route-scrap/controller-mark states, modern
 metro crowd variants, cleaner-spray VFX, and low-light player poses.
 
+First safe P6.8.1 runtime target: defer until 32rogues crop atlas metadata or
+direct visual-theme imports are added. A future pass can layer
+`seth-boyles-32rogues-item-scroll-32x32` onto `item_stalingrad_route_scrap`
+while keeping `craftpix-cyberpunk-icon-33-32x32` as route UI or fallback.
+
+Validation notes: current runtime already decorates this target with
+`craftpix-cyberpunk-icon-33-32x32`. Runtime tests should assert the route-scrap
+visual, preserve objective progression, and keep
+`craftpix-cyberpunk-icon-19-32x32` absent.
+
 ### `ratp_controller_checkpoint`
 
-Reuse first: interior floor/walls for metro corridor blockout. Review CraftPix
-cyber icons 01, 08, 19, and 33 for checkpoint, route, terminal, alert,
-decoy-ticket, and route-tag UI. Review 32rogues rogues for controllers and
-commuters, and 32rogues items for clipboard, ticket, tag, and small carried
-objects. CraftPix dust is optional for hop/pickup feedback.
+Approved candidates: `interior-isometric-floor-atlas-96x96`,
+`interior-isometric-walls-atlas-704x520`,
+`craftpix-cyberpunk-icon-01-32x32`,
+`craftpix-cyberpunk-icon-08-32x32`,
+`craftpix-cyberpunk-icon-33-32x32`,
+`seth-boyles-32rogues-animal-rat-32x32`,
+`seth-boyles-32rogues-rogue-elderly-man-32x32`,
+`seth-boyles-32rogues-item-scroll-32x32`,
+`seth-boyles-32rogues-item-coin-32x32`,
+`seth-boyles-32rogues-item-coin-stack-32x32`, and
+`seth-boyles-32rogues-item-water-bottle-32x32`.
+
+Conditional or held candidates:
+
+- `craftpix-cyberpunk-icon-19-32x32` remains rejected unless a future owner tone
+  review explicitly reverses the decision.
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 stay optional for hop or
+  pickup feedback.
 
 Generated fallback: all `ratp-controller-checkpoint-*` generated quest pack
 assets plus shared quest sheets and player pose drafts stay unwired.
@@ -215,14 +367,34 @@ route-tag, bottle-cap-ticket props, controller/commuter line-of-sight
 silhouettes, social-stealth player poses, and metro corridor parallax layers.
 No protected RATP logos or baked text should be added.
 
+First safe P6.8.1 runtime target: defer until the needed crop can be loaded
+through visual-theme data. A future small pass can layer
+`seth-boyles-32rogues-item-coin-stack-32x32` on `item_metro_decoy_ticket`,
+while keeping `craftpix-cyberpunk-icon-01-32x32` as fallback.
+
+Validation notes: the decoy-ticket crop is project-approved but not
+atlas-grouped. Runtime/e2e checks should assert the decoy-ticket visual,
+preserve checkpoint objective progression, and keep
+`craftpix-cyberpunk-icon-19-32x32` absent.
+
 ### `republique_president_strike`
 
-Reuse first: 32rogues rogues for marchers, strike steward, and humanoid social
-obstacles after exact-cell review. Review 32rogues items for route tags,
-placards, clipboards, snack-stand props, and signal-cart-adjacent objects.
-Review CraftPix cyber icons for route/signal/checkpoint/alert/civic-route UI,
-CraftPix dust for crowd parting and perch movement, and
-`generic-isometric-jumpstart-tileset` only for neutral civic plaza blockout.
+Approved candidates: `generic-isometric-jumpstart-tileset`,
+`craftpix-cyberpunk-icon-33-32x32`,
+`seth-boyles-32rogues-rogue-shopkeep-32x32`,
+`seth-boyles-32rogues-rogue-elderly-woman-32x32`, and
+`seth-boyles-32rogues-item-page-32x32`.
+
+Conditional or held candidates:
+
+- `craftpix-cyberpunk-icon-01-32x32` and
+  `craftpix-cyberpunk-icon-08-32x32` are approved globally but do not have
+  Republique target-use metadata; update `asset-selections.json` before using
+  them for this quest.
+- `craftpix-tiny-hero-walk-dust-sheet` frames 0-5 and
+  `craftpix-tiny-hero-jump-dust-sheet` frames 0-2 stay conditional for crowd
+  parting or perch feedback.
+- `craftpix-cyberpunk-icon-19-32x32` remains rejected.
 
 Generated fallback: all `republique-president-strike-*` generated quest pack
 assets plus shared generated quest sheets and player pose drafts stay unwired.
@@ -230,3 +402,66 @@ assets plus shared generated quest sheets and player pose drafts stay unwired.
 Missing: civic plaza scene, banner ropes, police barriers, scooters, union
 balloons, snack stand, signal cart, crowd bands, opened route, protest
 backgrounds, and strike-specific player poses.
+
+First safe P6.8.1 runtime target: a non-collision
+`craftpix-cyberpunk-icon-33-32x32` visual on `prop_republique_signal_cart` is a
+possible low-risk pass because the asset is already project-approved, in the
+`ui` atlas group, and loaded by the default visual theme. Defer
+`seth-boyles-32rogues-item-page-32x32` route-tag art until direct import or
+atlas metadata is added.
+
+Validation notes: the approved crop candidates are project-approved only and
+not atlas-grouped. Runtime tests should verify the signal-cart visual does not
+alter collision/progression and that rejected cyber icon 19 remains absent.
+
+## Next Runtime-Pass Queue
+
+Recommended first P6.8.1 target: Bois forest decoration replacement using the
+existing `forest` atlas group:
+
+- Exact asset IDs: `bois-de-vincennes-forest-tileset-32x32`,
+  `bois-de-vincennes-forest-rocks-124x124-sheet`,
+  `bois-de-vincennes-forest-leaves-32x32-sheet`,
+  `bois-de-vincennes-forest-tree-1`, `bois-de-vincennes-forest-tree-2`, and
+  `bois-de-vincennes-forest-tree-3`.
+- Required manifest or atlas updates: none expected for this first pass because
+  all six IDs are already project-approved and grouped in `atlas-groups.json`.
+- Expected debug/e2e assertions: selected forest assets appear in visual-theme
+  debug state, generated Bois fallback assets stay absent from runtime use, and
+  the Bois quest remains playable with existing saves.
+- Screenshot needs: one desktop screenshot and one mobile-like screenshot of
+  the Bois zone showing readable trees, leaves, and rocks with no UI overlap and
+  no collision/progression changes.
+- Performance risk: low; the selected assets are already reviewed and grouped,
+  but the runtime pass must still run `npm run build` and
+  `npm run performance:budgets`.
+
+Deferred alternative 1: Catacombes cave decoration replacement using the
+existing `catacombes` atlas group. Exact asset IDs:
+`catacombes-cave-tileset-32x32`, `catacombes-cave-decorations-32x32-sheet`,
+and `catacombes-cave-minerals-32x32-sheet`. Defer Foozle hazards until puzzle
+state usage is explicit.
+
+Deferred alternative 2: Republique signal-cart icon decoration using
+`craftpix-cyberpunk-icon-33-32x32` from the existing `ui` atlas group. This has
+low metadata overhead but narrower visible payoff than the Bois forest pass.
+
+Metadata cautions for later runtime work:
+
+- `owner-approved-critters` and `craftpix-owlet-monster-sheets` in
+  `asset-selections.json` are group-level review labels, not manifest asset
+  IDs.
+- `generic-isometric-jumpstart-tileset` and all 32rogues derivative crops are
+  project-approved manifest entries but are not currently in
+  `atlas-groups.json`.
+- The `metro` atlas group contains interior assets reused for cafe, street,
+  station, and corridor blockouts; its group name is narrower than its planned
+  reuse.
+- `craftpix-cyberpunk-icon-08-32x32` is not selected for Stalingrad in
+  `asset-selections.json`, despite earlier TODO wording.
+
+Validation run for this planning pass:
+`node scripts/assets/validate_assets.js --scope=project` passed during the
+subagent review. Focused runtime or browser validation remains part of the
+future P6.8.1 implementation PR because this pass does not wire assets into
+gameplay.

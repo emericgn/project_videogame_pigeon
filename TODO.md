@@ -206,7 +206,7 @@ and performance checks.
     mobile readability, and document any crops that should return to `hold`.
     Review recorded in `docs/P6_32ROGUES_CROP_REVIEW.md`; no crop returned to
     `hold`.
-- [ ] P6.6 Execute imported-asset reuse decisions for each quest without runtime
+- [x] P6.6 Execute imported-asset reuse decisions for each quest without runtime
   wiring. Close this parent only after P6.6.1-P6.6.8 each record exact candidate
   asset IDs, held or rejected candidates, missing bespoke art, the next
   visual-theme target, and validation notes in
@@ -287,58 +287,58 @@ exact approved asset IDs, conditional or held IDs, missing bespoke art, the firs
 safe P6.8.1 runtime target, and validation run. Do not wire gameplay assets from
 these subtasks unless the subtask is explicitly promoted into P6.8.1 work.
 
-- [ ] P6.6.1 `bois_de_vincennes_free_party`: finalize the reuse packet around
+- [x] P6.6.1 `bois_de_vincennes_free_party`: finalize the reuse packet around
   `bois-de-vincennes-forest-tileset-32x32`, forest rocks, leaves, and tree
   1/2/3 as the first-safe set. Decide whether 32rogues puppy, boar, mallard,
   swan, bread, and dust candidates stay conditional or become future runtime
   targets. Keep missing speaker stacks, cables, battery crates, flour markings,
   `bass_crumb_map`, skull-sticker grate, party lights, and bass-pulse/route UI
   on the bespoke-art list.
-- [ ] P6.6.2 `catacombes_bass_below`: finalize the reuse packet around
+- [x] P6.6.2 `catacombes_bass_below`: finalize the reuse packet around
   `catacombes-cave-tileset-32x32`, cave decorations, cave minerals, and promoted
   undead/mineral icons. Decide whether Foozle hazards or dust frames are needed
   for readable puzzle feedback. Keep missing municipal workers, warning-sign
   hazards, candle/signboard states, skull-plaque shadow-arrow states, exact
   `bone_permit_fragment`, and parallax layers on the bespoke-art list.
-- [ ] P6.6.3 `cafe_marais_gallery_gaze`: finalize the reuse packet around
+- [x] P6.6.3 `cafe_marais_gallery_gaze`: finalize the reuse packet around
   interior floor/wall atlases plus 32rogues baker, scholar, elderly pedestrian,
   cat, book, and small clue candidates. Keep CraftPix cyber icons conditional
   unless the clue UI needs them. Keep missing cafe props, gallery props, red
   ribbon, bespoke NPCs, and social-stealth player poses on the bespoke-art list.
-- [ ] P6.6.4 `river_quais_fanfare_signal`: finalize the reuse packet around
+- [x] P6.6.4 `river_quais_fanfare_signal`: finalize the reuse packet around
   generic isometric jumpstart blockouts, interior atlas pieces, and 32rogues
   seagull, mallard, swan, page, score, and shopkeep candidates. Keep dust VFX
   conditional for page flutter only. Keep missing fanfare instruments, musicians,
   sheet-music states, boat/river backgrounds, bouquinistes, benches, cyclist
   markings, and Seine parallax on the bespoke-art list.
-- [ ] P6.6.5 `street_terrasses_table_republic`: finalize the reuse packet around
+- [x] P6.6.5 `street_terrasses_table_republic`: finalize the reuse packet around
   interior atlases for facade/terrace blockouts plus 32rogues cat, dog, puppy,
   baker, bread, bottle, coin, and table-marker candidates. Keep dust conditional
   for chair-lane hop feedback. Keep missing Paris street pavement, tables/chairs,
   chalkboards, umbrellas, heaters, scooters, servers, inspectors, trays, table
   numbers, strike steward/diners, and terrace-specific player poses on the
   bespoke-art list.
-- [ ] P6.6.6 `stalingrad_crumb_constitution`: finalize the reuse packet around
+- [x] P6.6.6 `stalingrad_crumb_constitution`: finalize the reuse packet around
   interior atlas station blockouts, CraftPix cyber icons 01/08/33, 32rogues rat,
   elderly-man, scroll, and water-bottle candidates, and optional dust feedback.
   Keep icon 19 rejected unless a future owner review reverses the tone risk.
   Keep missing ticket machines, broken screens, benches, railings, platform edge,
   corridor reveal, route-scrap states, crowd variants, and cleaner-spray VFX on
   the bespoke-art list.
-- [ ] P6.6.7 `ratp_controller_checkpoint`: finalize the reuse packet around
+- [x] P6.6.7 `ratp_controller_checkpoint`: finalize the reuse packet around
   interior atlas corridor blockouts, CraftPix cyber icons 01/08/33, 32rogues rat,
   elderly-man, scroll, coin-stack, and water-bottle candidates. Keep icon 19 out
   unless tone review explicitly approves it. Keep missing validator, ticket gate,
   queue lane, cones, route tags, bottle-cap tickets, controller/commuter
   line-of-sight silhouettes, metro parallax, and social-stealth player poses on
   the bespoke-art list. Avoid protected RATP logos or baked text.
-- [ ] P6.6.8 `republique_president_strike`: finalize the reuse packet around
+- [x] P6.6.8 `republique_president_strike`: finalize the reuse packet around
   32rogues shopkeep, elderly pedestrian, page, placard-like items, CraftPix cyber
   route/checkpoint icons, dust VFX, and generic plaza blockout candidates. Keep
   missing civic plaza, banner ropes, barriers, scooters, union balloons, snack
   stand, signal cart, crowd bands, opened route, protest backgrounds, and
   strike-specific player poses on the bespoke-art list.
-- [ ] P6.6.9 Consolidate the next-runtime-pass queue after P6.6.1-P6.6.8.
+- [x] P6.6.9 Consolidate the next-runtime-pass queue after P6.6.1-P6.6.8.
   Update `docs/P6_QUEST_ASSET_REUSE_PLAN.md` with one recommended P6.8.1 target,
   two deferred alternatives, exact asset IDs, required manifest/atlas updates,
   expected debug/e2e assertions, screenshot needs, and performance-budget risk.
