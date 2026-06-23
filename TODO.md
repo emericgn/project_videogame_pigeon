@@ -147,6 +147,12 @@ Keep this section owner-readable. Detailed history for the generated P6.22 and
 P6.23 draft packs lives in `docs/P6_ASSET_PACKS.md`; those generated assets are
 now fallback material behind artist-curated external packs.
 
+Remaining P6 work should be tackled in this order: finish the quest-by-quest
+reuse decisions in P6.6, make one small runtime replacement pass in P6.8.1, then
+build real packed atlas output in P6.9. Do not move rejected or held assets into
+gameplay, and keep every runtime change backed by manifest or atlas metadata,
+debug/e2e visibility, and performance checks.
+
 - [x] P6.1 Keep asset safety rules and folders in place. This means
   `assets/source`, `assets/processed`, `assets/atlases`,
   `assets/licenses/asset_manifest.json`, `assets/licenses/ATTRIBUTION.md`,
@@ -199,10 +205,13 @@ now fallback material behind artist-curated external packs.
     mobile readability, and document any crops that should return to `hold`.
     Review recorded in `docs/P6_32ROGUES_CROP_REVIEW.md`; no crop returned to
     `hold`.
-- [ ] P6.6 Execute imported-asset reuse subtasks for each quest. The subtasks
-  are defined in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`; use imported assets
-  before generated drafts, and keep all runtime wiring behind review and atlas
-  gates.
+- [ ] P6.6 Execute imported-asset reuse decisions for each quest without runtime
+  wiring. Close this parent only after P6.6.1-P6.6.8 each record exact candidate
+  asset IDs, held or rejected candidates, missing bespoke art, the next
+  visual-theme target, and validation notes in
+  `docs/P6_QUEST_ASSET_REUSE_PLAN.md`. If a subtask changes asset eligibility or
+  atlas membership, update `asset-selections.json`, `atlas-groups.json`, and the
+  manifest together.
 - [x] P6.6.0 Plan one imported-asset reuse subtask for each quest. Record the
   per-quest reuse plan in `docs/P6_QUEST_ASSET_REUSE_PLAN.md`, use imported
   assets before generated drafts, and keep all runtime wiring behind review and
@@ -216,118 +225,174 @@ now fallback material behind artist-curated external packs.
   state, and adds a few non-collision decorative overlays for reviewed quest
   targets while leaving gameplay collision/progression data-driven.
 - [ ] P6.8.1 Replace more procedural quest visuals with selected assets
-  incrementally. Use atlas groups and exact crop derivatives first; keep
-  collision shapes separate, preserve procedural fallbacks, and add browser
-  smoke coverage per zone.
+  incrementally after the relevant P6.6 quest decision names exact asset IDs.
+  Prefer the smallest useful pass, such as a Bois forest or Catacombes cave
+  decoration pass from existing atlas groups, before broader cafe, metro, quay,
+  terrace, station, checkpoint, or strike scenes. Keep collision shapes separate,
+  preserve procedural fallbacks, and add browser smoke coverage per zone.
   - [ ] P6.8.1.1 Choose one zone or quest slice for the next replacement pass.
-    Start with the smallest useful visual improvement, list the exact asset IDs
-    from `atlas-groups.json` or derivative crops, and record which procedural
-    visuals remain as fallbacks.
+    Record the scope in the PR or TODO note, list the exact asset IDs from
+    `atlas-groups.json` or derivative crops, confirm every chosen asset is
+    `approved_for_project_use`, and record which procedural visuals remain as
+    fallbacks.
   - [ ] P6.8.1.2 Wire selected assets as visual-theme data only. Do not hard-code
     quest art in scene logic, do not infer collision from sprites, and keep
-    progression, hit areas, and interactable targets data-driven.
+    progression, hit areas, and interactable targets data-driven through the
+    existing content-pack and visual-theme boundaries.
   - [ ] P6.8.1.3 Add focused runtime coverage for each visual replacement.
-    Assert the assets appear in debug/e2e state, rejected or hold assets stay
-    absent, and the zone remains playable with existing saves.
+    Update unit and Playwright coverage so selected assets appear in debug/e2e
+    state, rejected or held assets stay absent, and the zone remains playable
+    with existing saves.
   - [ ] P6.8.1.4 Recheck performance after every replacement pass. Run build and
     performance budgets; if a large sheet would exceed first-load budgets, defer
     it to atlas packing or lazy loading instead of direct preloading.
+  - [ ] P6.8.1.5 Record visual review evidence for each pass. Capture desktop and
+    mobile-like screenshots or PR notes showing readability, no UI overlap, and
+    no collision/progression changes from decorative sprite replacement.
 - [ ] P6.9 Implement real packed atlas generation after choosing a reviewed
   dependency or deterministic local packer. Until then, atlas groups are
-  metadata-only and runtime loads selected PNGs directly through Vite/Phaser.
+  metadata-only, `scripts/assets/build_asset_atlas.js` is a placeholder/report
+  generator, and runtime loads selected PNGs directly through Vite/Phaser.
   - [ ] P6.9.1 Decide the atlas packer approach. Compare a deterministic local
     packer with a small reviewed dependency, check license/security/maintenance
-    risk, and create or update an ADR if the decision adds durable tooling or a
-    dependency.
+    risk, browser/runtime fit, lockfile impact, and lifecycle-script risk. Create
+    or update an ADR if the decision adds durable tooling, a dependency, or a
+    new atlas JSON contract.
   - [ ] P6.9.2 Implement atlas generation from
-    `assets/atlases/paris_paper_cutout/atlas-groups.json`. Write packed PNG and
-    JSON outputs to `assets/atlases`, never overwrite source assets, and keep
-    atlas inputs restricted to `approved_for_project_use` assets.
+    `assets/atlases/paris_paper_cutout/atlas-groups.json`. Replace or extend the
+    placeholder atlas script so it writes deterministic packed PNG and JSON
+    outputs to `assets/atlases`, never overwrites source assets, preserves stable
+    frame keys, and keeps atlas inputs restricted to `approved_for_project_use`
+    assets.
   - [ ] P6.9.3 Add atlas validation. Verify every packed frame maps back to a
     manifest entry, atlas dimensions are predictable, JSON is stable across
-    repeated runs, and missing files fail with clear errors.
+    repeated runs, missing files fail with clear errors, and project-only assets
+    remain identifiable for commercial-release review.
   - [ ] P6.9.4 Switch one small runtime group to atlas loading after P6.9.2 and
-    P6.9.3 are complete. Keep direct-PNG fallbacks, update tests/debug state,
-    and rerun e2e plus performance budgets before expanding to more groups.
+    P6.9.3 are complete. Prefer `ui` or `vfx` as the first group, keep direct-PNG
+    fallbacks, update tests/debug state, and rerun e2e plus performance budgets
+    before expanding to more groups.
   - [ ] P6.9.5 Keep a commercial-release replacement list for project-only atlas
     members. Any future commercial release must either reverify rights, replace
-    those assets, or exclude the affected atlas group from the commercial build.
+    those assets, or exclude the affected atlas group from the commercial build;
+    record the list in the atlas docs or release docs, not only in PR notes.
 
 ### P6 Quest Asset Reuse Subtasks
 
-- [ ] P6.6.1 `bois_de_vincennes_free_party`: reuse forest tiles, rocks,
-  leaves, and trees first; review critters, 32rogues animals/rogues/items, and
-  dust VFX only as conditional candidates. Missing speaker stacks, cables,
-  battery crates, flour markings, `bass_crumb_map`, skull-sticker grate,
-  party lights, and bass-pulse/route UI.
-- [ ] P6.6.2 `catacombes_bass_below`: reuse cave tiles, decorations, minerals,
-  and selected undead/mineral icons first. Missing municipal workers,
-  warning-sign hazards, candle/signboard states, skull-plaque shadow-arrow
-  states, exact `bone_permit_fragment`, and parallax layers.
-- [ ] P6.6.3 `cafe_marais_gallery_gaze`: reuse interior floor/wall atlases for
-  cafe/gallery blockouts; review 32rogues rogues/items and CraftPix cyber icons
-  as conditional candidates. Missing cafe props, gallery props, red ribbon,
-  bespoke NPCs, and social-stealth player poses.
-- [ ] P6.6.4 `river_quais_fanfare_signal`: reuse generic isometric jumpstart
-  and interior atlases only for quay blockout; review 32rogues items/rogues and
-  dust VFX as conditional candidates. Missing fanfare instruments, musicians,
+Close each P6.6.x item by updating `docs/P6_QUEST_ASSET_REUSE_PLAN.md` with the
+exact approved asset IDs, conditional or held IDs, missing bespoke art, the first
+safe P6.8.1 runtime target, and validation run. Do not wire gameplay assets from
+these subtasks unless the subtask is explicitly promoted into P6.8.1 work.
+
+- [ ] P6.6.1 `bois_de_vincennes_free_party`: finalize the reuse packet around
+  `bois-de-vincennes-forest-tileset-32x32`, forest rocks, leaves, and tree
+  1/2/3 as the first-safe set. Decide whether 32rogues puppy, boar, mallard,
+  swan, bread, and dust candidates stay conditional or become future runtime
+  targets. Keep missing speaker stacks, cables, battery crates, flour markings,
+  `bass_crumb_map`, skull-sticker grate, party lights, and bass-pulse/route UI
+  on the bespoke-art list.
+- [ ] P6.6.2 `catacombes_bass_below`: finalize the reuse packet around
+  `catacombes-cave-tileset-32x32`, cave decorations, cave minerals, and promoted
+  undead/mineral icons. Decide whether Foozle hazards or dust frames are needed
+  for readable puzzle feedback. Keep missing municipal workers, warning-sign
+  hazards, candle/signboard states, skull-plaque shadow-arrow states, exact
+  `bone_permit_fragment`, and parallax layers on the bespoke-art list.
+- [ ] P6.6.3 `cafe_marais_gallery_gaze`: finalize the reuse packet around
+  interior floor/wall atlases plus 32rogues baker, scholar, elderly pedestrian,
+  cat, book, and small clue candidates. Keep CraftPix cyber icons conditional
+  unless the clue UI needs them. Keep missing cafe props, gallery props, red
+  ribbon, bespoke NPCs, and social-stealth player poses on the bespoke-art list.
+- [ ] P6.6.4 `river_quais_fanfare_signal`: finalize the reuse packet around
+  generic isometric jumpstart blockouts, interior atlas pieces, and 32rogues
+  seagull, mallard, swan, page, score, and shopkeep candidates. Keep dust VFX
+  conditional for page flutter only. Keep missing fanfare instruments, musicians,
   sheet-music states, boat/river backgrounds, bouquinistes, benches, cyclist
-  markings, and Seine parallax.
-- [ ] P6.6.5 `street_terrasses_table_republic`: reuse interior atlases for
-  facade/terrace blockout; review generic blockouts, 32rogues items/animals,
-  and dust VFX. Missing Paris street pavement, tables/chairs, chalkboards,
-  umbrellas, heaters, scooters, servers, inspectors, trays, table numbers,
-  strike steward/diners, and terrace-specific player poses.
-- [ ] P6.6.6 `stalingrad_crumb_constitution`: reuse interior atlases for
-  station blockout; review CraftPix cyber icons 01/08/33, 32rogues items, dust
-  VFX, and optional toxic hazard language. Icon 19 needs special tone review.
-  Missing ticket machines, broken screens, benches, railings, platform edge,
-  corridor reveal, route-scrap states, crowd variants, and cleaner-spray VFX.
-- [ ] P6.6.7 `ratp_controller_checkpoint`: reuse interior atlases, CraftPix
-  cyber icons, 32rogues rogues/items, and optional dust VFX. Missing validator,
-  ticket gate, queue lane, cones, route tags, bottle-cap tickets,
-  controller/commuter line-of-sight silhouettes, metro parallax, and
-  social-stealth player poses. Avoid protected RATP logos or baked text.
-- [ ] P6.6.8 `republique_president_strike`: review 32rogues rogues/items,
-  CraftPix cyber icons, dust VFX, and generic plaza blockout candidates.
-  Missing civic plaza, banner ropes, barriers, scooters, union balloons, snack
+  markings, and Seine parallax on the bespoke-art list.
+- [ ] P6.6.5 `street_terrasses_table_republic`: finalize the reuse packet around
+  interior atlases for facade/terrace blockouts plus 32rogues cat, dog, puppy,
+  baker, bread, bottle, coin, and table-marker candidates. Keep dust conditional
+  for chair-lane hop feedback. Keep missing Paris street pavement, tables/chairs,
+  chalkboards, umbrellas, heaters, scooters, servers, inspectors, trays, table
+  numbers, strike steward/diners, and terrace-specific player poses on the
+  bespoke-art list.
+- [ ] P6.6.6 `stalingrad_crumb_constitution`: finalize the reuse packet around
+  interior atlas station blockouts, CraftPix cyber icons 01/08/33, 32rogues rat,
+  elderly-man, scroll, and water-bottle candidates, and optional dust feedback.
+  Keep icon 19 rejected unless a future owner review reverses the tone risk.
+  Keep missing ticket machines, broken screens, benches, railings, platform edge,
+  corridor reveal, route-scrap states, crowd variants, and cleaner-spray VFX on
+  the bespoke-art list.
+- [ ] P6.6.7 `ratp_controller_checkpoint`: finalize the reuse packet around
+  interior atlas corridor blockouts, CraftPix cyber icons 01/08/33, 32rogues rat,
+  elderly-man, scroll, coin-stack, and water-bottle candidates. Keep icon 19 out
+  unless tone review explicitly approves it. Keep missing validator, ticket gate,
+  queue lane, cones, route tags, bottle-cap tickets, controller/commuter
+  line-of-sight silhouettes, metro parallax, and social-stealth player poses on
+  the bespoke-art list. Avoid protected RATP logos or baked text.
+- [ ] P6.6.8 `republique_president_strike`: finalize the reuse packet around
+  32rogues shopkeep, elderly pedestrian, page, placard-like items, CraftPix cyber
+  route/checkpoint icons, dust VFX, and generic plaza blockout candidates. Keep
+  missing civic plaza, banner ropes, barriers, scooters, union balloons, snack
   stand, signal cart, crowd bands, opened route, protest backgrounds, and
-  strike-specific player poses.
+  strike-specific player poses on the bespoke-art list.
 
 ## P7 Player Behavior Testing
 
+Run P7 after the current `main` build is playable and any active visual/runtime
+branch is either merged or explicitly scoped out. Each manual task should leave a
+dated report or PR note with commit SHA, browser, viewport, controls used, save
+state or quest phase, console errors, screenshots when useful, findings, and
+follow-up automated coverage candidates.
+
+- [ ] P7.0 Create a player-behavior test report template under
+  `docs/testing/player-behavior/` with sections for build SHA, browser/version,
+  viewport, controls, route, save state, quest phase, screenshots, console
+  errors, findings, severity, and follow-up Playwright/unit coverage.
 - [ ] P7.1 Run a fresh-player browser playthrough from first load to quest
   completion, using only normal movement, prompts, dialogue, inventory, map,
-  pause, and restart actions.
+  pause, and restart actions. Record the exact quest route and whether the
+  player can complete a session without debug shortcuts.
 - [ ] P7.2 Stress-test free roaming before, during, and after quests: walk map
   edges, collide with props, revisit zones, idle, spam movement keys, and
-  confirm the camera never exposes void space or traps the player.
+  confirm the camera never exposes void space or traps the player. Record any
+  stuck positions as coordinates, quest phase, and reproduction steps.
 - [ ] P7.3 Test interaction behavior like a curious player: approach every
   visible NPC, prop, quest item, zone exit, and flavor object from multiple
   directions and verify prompts, dialogue, and disabled states stay consistent.
+  Separate blocker bugs from polish or missing-flavor findings.
 - [ ] P7.4 Test quest order abuse: try returning early, collecting objectives
   before acceptance, repeating completed interactions, reloading at every quest
-  phase, and confirming rewards are not duplicated.
+  phase, and confirming rewards are not duplicated. Convert duplicated rewards
+  or soft locks into deterministic tests before closing this item.
 - [ ] P7.5 Test UI-heavy play: open and close quest log, inventory, map, pause,
   settings, completion, and restart flows repeatedly while moving or standing
-  near interactables.
+  near interactables. Record focus loss, overlapping panels, unreadable text, or
+  controls that stop responding.
 - [ ] P7.6 Test save/load resilience through browser reloads at normal player
   moments: before accepting, after accepting, after collecting items, after
-  changing settings, after completing, and after restarting.
+  changing settings, after completing, and after restarting. Record the storage
+  state and whether old saves still normalize correctly.
 - [ ] P7.7 Test accessibility player paths: keyboard-only play, subtitles
   on/off, reduced motion on/off, readable text, no overlapping panels, and no
-  required audio-only information.
+  required audio-only information. Compare findings against
+  `docs/testing/accessibility.md` and existing Playwright coverage.
 - [ ] P7.8 Test browser/device coverage with direct play sessions at desktop and
   mobile-like viewport sizes, including focus loss, tab reload, resized window,
-  and canvas refocus.
+  and canvas refocus. Record exact viewport sizes and browser versions.
 - [ ] P7.9 Test performance feel during real play: long roaming, repeated UI
   opens, quest completion, zone transitions, and animation-heavy moments while
-  watching for frame drops, stutter, input lag, or memory-like degradation.
+  watching for frame drops, stutter, input lag, or memory-like degradation. Pair
+  subjective notes with debug FPS state or `npm run performance:budgets` when
+  the issue is reproducible.
 - [ ] P7.10 Test content consistency as a player would notice it: objective
   text, dialogue, rewards, inventory labels, map text, localization fallback,
-  sound cues, and world-state feedback all match the current quest state.
+  sound cues, and world-state feedback all match the current quest state. Note
+  content-pack file IDs for any mismatch.
 - [ ] P7.11 Record every issue found with exact reproduction steps,
   browser/viewport, save state or quest phase, console errors, screenshots when
-  useful, and whether the bug blocks a complete playthrough.
+  useful, and whether the bug blocks a complete playthrough. Add blocking or
+  repeated issues back to `TODO.md` under the relevant P-section before handoff.
 - [ ] P7.12 Convert repeated or high-risk manual findings into deterministic
   Playwright or unit coverage once the real-player scenario is understood.
+  Prefer Playwright for player-path regressions and unit tests for quest,
+  save/load, content validation, or asset-selection logic.
