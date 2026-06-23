@@ -137,23 +137,23 @@ Example entry:
 
 ```json
 {
-  "id": "player-idle-32x48",
-  "category": "characters",
-  "file": "assets/processed/characters/player-idle-32x48.png",
-  "source_type": "generated",
-  "source_file": "assets/source/generated/starter-player-action-source.png",
+  "id": "bois-de-vincennes-forest-tileset-32x32",
+  "category": "tilesets",
+  "file": "assets/processed/tilesets/bois-de-vincennes-forest-tileset-32x32.png",
+  "source_type": "external",
+  "source_file": "assets/source/external/kipperfalcon-forest-isometric-pack-free/bois-de-vincennes-forest-tileset-32x32-source.png",
   "source_url": "",
-  "author": "OpenAI image generation draft refined by Codex deterministic PNG export",
-  "license": "project-owned-generated-original",
+  "author": "KipperFalcon",
+  "license": "KipperFalcon README: CC0 1.0 Universal label; commercial and non-commercial project use and modification allowed; standalone redistribution/repackaging forbidden.",
   "requires_attribution": false,
-  "approved_for_project_use": false,
-  "project_use_scope": "",
+  "approved_for_project_use": true,
+  "project_use_scope": "non-commercial",
   "approved_for_commercial_use": false,
-  "owner_approval_reference": "",
-  "license_verified_from": "Generated source metadata recorded in assets/source/generated.",
-  "modified": true,
-  "modifications": "Raw generated source sheet was used as visual direction; processed transparent PNG was redrawn/exported into exact runtime dimensions.",
-  "notes": "Draft starter art only; not wired into gameplay and not commercially approved until owner review."
+  "owner_approval_reference": "Project owner confirmation in Codex thread on 2026-06-23.",
+  "license_verified_from": "Embedded README.txt in owner-provided archive.",
+  "modified": false,
+  "modifications": "Pixels copied unchanged from selected external source PNG; path and filename normalized for project conventions.",
+  "notes": "Bois de Vincennes forest ground and edge tiles. Owner-approved for this non-commercial project."
 }
 ```
 

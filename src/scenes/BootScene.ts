@@ -4171,7 +4171,7 @@ export class BootScene extends Phaser.Scene {
       renderer: 'sprite',
       sourcePath: visualSprite
         ? `${this.visualTheme.assetRoot}/${visualSprite.source.path}`
-        : `${this.visualTheme.assetRoot}/characters/player-idle-32x48.png`,
+        : undefined,
       textureKey: this.playerSprite.texture.key,
     };
   }

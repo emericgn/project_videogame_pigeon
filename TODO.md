@@ -323,6 +323,22 @@ and performance checks.
   - [x] P6.12.4 Add regression coverage proving the default runtime visual theme
     uses no generated manifest assets and that imported external assets remain
     the active raster art path.
+- [x] P6.13 Remove generated processed art and record missing external
+  replacements.
+  - [x] P6.13.1 Removed generated processed PNGs from `assets/processed` so
+    low-quality generated backgrounds, player sheets, quest sheets, UI, VFX,
+    puzzle, prop, enemy, and tileset drafts no longer sit in the game-ready
+    asset tree.
+  - [x] P6.13.2 Removed generated asset entries from
+    `assets/licenses/asset_manifest.json`, deleted stale generated
+    `player-atlas` outputs, and removed raw generated source/provenance files
+    from `assets/source/generated`.
+  - [x] P6.13.3 Added `docs/EXTERNAL_ASSET_WANTED_LIST.md` as the
+    owner-facing list of external art packs/assets to find for missing
+    backgrounds, player sprites, quest objects, social obstacles, UI, VFX, and
+    zone dressing.
+  - [x] P6.13.4 Added regression coverage so generated processed art, generated
+    manifest entries, and stale generated atlas outputs cannot quietly return.
 
 ### P6 Quest Asset Reuse Subtasks
 
