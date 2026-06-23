@@ -397,8 +397,21 @@ Approved candidates: `interior-isometric-floor-atlas-96x96`,
 `craftpix-cyberpunk-icon-33-32x32`,
 `seth-boyles-32rogues-animal-rat-32x32`,
 `seth-boyles-32rogues-rogue-elderly-man-32x32`,
-`seth-boyles-32rogues-item-scroll-32x32`, and
-`seth-boyles-32rogues-item-water-bottle-32x32`.
+`seth-boyles-32rogues-item-scroll-32x32`,
+`seth-boyles-32rogues-item-water-bottle-32x32`,
+`craftpix-stalingrad-station-regular-1-idle-128x128-sheet`,
+`craftpix-stalingrad-station-regular-1-idle-alt-128x128-sheet`,
+`craftpix-stalingrad-station-regular-1-walk-128x128-sheet`,
+`craftpix-stalingrad-station-regular-2-idle-128x128-sheet`,
+`craftpix-stalingrad-station-regular-2-idle-alt-128x128-sheet`,
+`craftpix-stalingrad-station-regular-2-walk-128x128-sheet`,
+`craftpix-stalingrad-station-regular-3-idle-128x128-sheet`,
+`craftpix-stalingrad-station-regular-3-idle-alt-128x128-sheet`, and
+`craftpix-stalingrad-station-regular-3-walk-128x128-sheet`. The CraftPix
+station-regular sheets are imported only as future non-combat ambience
+candidates for respectful station regular or public-court participant staging;
+attack, hurt, dead, special, jump, and run archive states remain excluded from
+source, processed folders, atlas metadata, and runtime use.
 
 Conditional or held candidates:
 
@@ -416,10 +429,13 @@ assets and relevant player pose drafts stay unwired.
 
 Missing: station ticket machines, broken screens, benches, railings, platform
 edge, corridor reveal art, dedicated route-scrap/controller-mark states, modern
-metro crowd variants, cleaner-spray VFX, and low-light player poses.
+metro commuter and tourist variants, cleaner-spray VFX, and low-light player
+poses.
 
-First safe P6.8.1 runtime target: defer until 32rogues crop atlas metadata or
-direct visual-theme imports are added. A future pass can layer
+First safe runtime target: defer until 32rogues crop atlas metadata or direct
+visual-theme imports are added. A future ambient actor pass can review frame
+timing and placements for the CraftPix station-regular idle/walk sheets without
+adding combat, fail-state, or caricature behavior. A future prop pass can layer
 `seth-boyles-32rogues-item-scroll-32x32` onto `item_stalingrad_route_scrap`
 while keeping `craftpix-cyberpunk-icon-33-32x32` as route UI or fallback.
 
@@ -528,9 +544,11 @@ bush variants, cave rocks/crystals, forest mushrooms, green-zone props, small
 cloud and large backdrop candidates, mine/loot/paint icons, top-down animal
 sheets, and side-view street animal flavor sheets. These remain out of runtime
 until a future crop, actor, parallax, UI, or quest-object pass selects exact
-uses. Homelessness-themed combat sheets, zombie/soldier/raider combat sheets,
-side-view road gameplay surfaces, and body-horror/horror-heavy pieces are
-rejected or held out for this pass.
+uses. Zombie/soldier/raider combat sheets, side-view road gameplay surfaces,
+and body-horror/horror-heavy pieces are rejected or held out for this pass. A
+later dedicated Stalingrad import selected only idle/walk CraftPix
+station-regular sheets from the previously held homelessness-themed archive;
+combat, hurt/dead, special, jump, and run states remain excluded.
 
 Validation notes: runtime-wired batch2 assets are project-approved only, not
 commercial-approved, and loaded as direct PNG runtime sprites. Browser debug/e2e

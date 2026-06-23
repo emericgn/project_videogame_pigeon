@@ -65,6 +65,16 @@ export interface DebugVisualAtlas {
   textureKey?: string;
 }
 
+export interface DebugWorldVisualAnimation {
+  frames: readonly string[];
+  frameRate: number;
+  reducedMotionFrame?: string;
+  phaseOffsetMs: number;
+  currentFrame: string;
+  currentFrameIndex: number;
+  reducedMotionActive: boolean;
+}
+
 export interface DebugWorldVisual {
   id: string;
   assetId: string;
@@ -75,6 +85,7 @@ export interface DebugWorldVisual {
   atlasFrameKey?: string;
   atlasId?: string;
   frame?: string;
+  animation?: DebugWorldVisualAnimation;
   loadSource?: 'atlas' | 'direct-png';
   approvedForProjectUse?: boolean;
   approvedForCommercialUse?: boolean;

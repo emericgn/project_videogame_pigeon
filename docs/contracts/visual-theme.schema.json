@@ -40,6 +40,13 @@
     "assetRoot": {
       "$ref": "common.schema.json#/$defs/assetPath"
     },
+    "atlases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/atlas"
+      },
+      "uniqueItems": true
+    },
     "supportedContentPackIds": {
       "type": "array",
       "items": {
@@ -58,6 +65,12 @@
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/sprite"
+      }
+    },
+    "worldSprites": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/worldSprite"
       }
     },
     "tilesets": {
@@ -182,6 +195,95 @@
           "additionalProperties": {
             "$ref": "common.schema.json#/$defs/resourceId"
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "atlas": {
+      "type": "object",
+      "required": ["id", "groupId", "source"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "groupId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "source": {
+          "$ref": "#/$defs/atlasSource"
+        }
+      },
+      "additionalProperties": false
+    },
+    "atlasSource": {
+      "type": "object",
+      "required": ["imagePath", "metadataPath"],
+      "properties": {
+        "imagePath": {
+          "$ref": "common.schema.json#/$defs/assetPath"
+        },
+        "metadataPath": {
+          "$ref": "common.schema.json#/$defs/assetPath"
+        },
+        "imageRuntimeUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metadataRuntimeUrl": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "spriteSource": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "$ref": "common.schema.json#/$defs/assetPath"
+        },
+        "mimeType": {
+          "type": "string",
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "runtimeUrl": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "spriteAtlasReference": {
+      "type": "object",
+      "required": ["atlasId", "frameKey"],
+      "properties": {
+        "atlasId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "frameKey": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assetApproval": {
+      "type": "object",
+      "required": ["approvedForProjectUse", "approvedForCommercialUse"],
+      "properties": {
+        "approvedForProjectUse": {
+          "type": "boolean"
+        },
+        "approvedForCommercialUse": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -453,17 +555,113 @@
         "id": {
           "$ref": "common.schema.json#/$defs/resourceId"
         },
+        "atlas": {
+          "$ref": "#/$defs/spriteAtlasReference"
+        },
         "source": {
-          "$ref": "common.schema.json#/$defs/assetSource"
+          "$ref": "#/$defs/spriteSource"
         },
         "size": {
           "$ref": "common.schema.json#/$defs/dimensions"
+        },
+        "frameSize": {
+          "$ref": "common.schema.json#/$defs/dimensions"
+        },
+        "approval": {
+          "$ref": "#/$defs/assetApproval"
         },
         "pivot": {
           "$ref": "common.schema.json#/$defs/vector2"
         },
         "tags": {
           "$ref": "common.schema.json#/$defs/tagList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "worldSprite": {
+      "type": "object",
+      "required": ["id", "assetId", "target", "position"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "assetId": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "target": {
+          "$ref": "#/$defs/worldSpriteTarget"
+        },
+        "position": {
+          "$ref": "common.schema.json#/$defs/vector2"
+        },
+        "origin": {
+          "$ref": "common.schema.json#/$defs/vector2"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "alpha": {
+          "$ref": "common.schema.json#/$defs/percentage"
+        },
+        "depthOffset": {
+          "type": "number"
+        },
+        "frame": {
+          "$ref": "#/$defs/worldSpriteFrame"
+        },
+        "animation": {
+          "$ref": "#/$defs/worldSpriteAnimation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "worldSpriteTarget": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "enum": ["zone", "interactable"]
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        }
+      },
+      "additionalProperties": false
+    },
+    "worldSpriteFrame": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        }
+      ]
+    },
+    "worldSpriteAnimation": {
+      "type": "object",
+      "required": ["frames", "frameRate"],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/worldSpriteFrame"
+          }
+        },
+        "frameRate": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reducedMotionFrame": {
+          "$ref": "#/$defs/worldSpriteFrame"
+        },
+        "phaseOffsetMs": {
+          "type": "number",
+          "minimum": 0
         }
       },
       "additionalProperties": false
