@@ -40,6 +40,44 @@ Ranked roadmap for the Paris pigeon 2.5D browser game.
         `git diff --check`, and desktop/mobile screenshots saved under
         `docs/review/p8-7-ambient-actors/`.
 
+- [ ] P8.8 Scalable visual performance budget model. Current status: planned.
+    Goal is to support richer zone art, denser environment detail, and future
+    visual-theme packs without blindly raising startup cost. Keep the initial
+    playable load strict, but add explicit larger budgets for lazy-loaded
+    zone/theme packs and total runtime art/content size.
+    - [ ] P8.8.0 Measure current `main` budget headroom and document the
+        baseline in `docs/performance-budgets.md`, including largest chunk,
+        estimated initial load, runtime request count, runtime asset size,
+        source-map size, and current atlas/page sizes.
+    - [ ] P8.8.1 Update or supersede ADR `0006` before changing enforced
+        limits. The decision should separate first-load budgets, per-zone
+        visual budgets, total runtime art/content budgets, source maps, and
+        frame-rate targets.
+    - [ ] P8.8.2 Extend `scripts/check-performance-budgets.mjs` to report
+        first-load files, lazy-loaded chunks, per-zone/theme pack totals,
+        largest atlas/page, and total runtime output. Keep the checker
+        dependency-free unless an ADR justifies new tooling.
+    - [ ] P8.8.3 Add grouping metadata through existing visual theme, atlas, or
+        zone manifests so city, metro, nature, interiors, UI, and shared assets
+        can be budgeted without hard-coded path exceptions.
+    - [ ] P8.8.4 Implement lazy loading and code splitting for richer zone
+        visual packs before increasing the startup payload. Zone art, ambience,
+        and optional effects should load on zone entry or prefetch at transition
+        points, with clear fallbacks for missing assets.
+    - [ ] P8.8.5 Draft larger numeric limits for review: preserve the current
+        initial-load target by default, introduce a per-zone visual budget
+        around 512 KiB before audio for normal rich zones, require explicit
+        exceptions for hero scenes, and set a higher total runtime art/content
+        ceiling separate from source maps.
+    - [ ] P8.8.6 Validate with `npm run performance:budgets`, asset validation,
+        desktop/mobile browser smoke screenshots, and debug FPS samples for
+        dense city, metro, and nature scenes. Record expected tradeoffs and any
+        approved budget increases in PR notes.
+
+When new work is incomplete or blocked beyond these planned items, add an
+unchecked item here with the current status, remaining work, relevant files or
+branches, validation already run, known blockers, and the next concrete step.
+
 ## Completed Roadmap Summary
 
 Detailed implementation history lives in git, pull requests, ADRs, and the
