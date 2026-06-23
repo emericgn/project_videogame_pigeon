@@ -41,6 +41,43 @@ assets, layouts, names, or trademarked presentation.
 - Include validation notes in PRs: commands run, screenshots for UI/gameplay,
   and known gaps.
 
+## GitHub Credential Isolation
+
+- This repository must only use the `JeanMichelChien` GitHub identity for
+  `gh`, git network operations, PR creation, and PR merges.
+- Do not use the global/default `gh` authentication profile in this repository.
+  It may point at unrelated work accounts.
+- Do not use GitHub connector/app installations tied to `emeric-gonin`,
+  `SMG-Group`, `smg-real-estate`, or any other work organization for this
+  repository.
+- Run every `gh` command for this repository through the repo-local auth
+  profile:
+
+  ```bash
+  GH_CONFIG_DIR="$(git rev-parse --path-format=absolute --git-dir)/gh-auth" gh <command>
+  ```
+
+- Before creating, updating, or merging a PR, verify the isolated profile:
+
+  ```bash
+  GH_CONFIG_DIR="$(git rev-parse --path-format=absolute --git-dir)/gh-auth" gh auth status
+  ```
+
+  Continue only if the active account is `JeanMichelChien`. Stop immediately
+  if the active account is `emeric-gonin`, `SMG-Group`, `smg-real-estate`, or
+  any non-`JeanMichelChien` identity.
+- Keep repo-local git author identity set to:
+
+  ```bash
+  git config --local user.name JeanMichelChien
+  git config --local user.email 81629213+JeanMichelChien@users.noreply.github.com
+  ```
+
+- If any commit is accidentally authored or committed with a work identity,
+  rewrite the branch before pushing or merging. Do not merge commits with
+  `emeric-gonin`, `SMG-Group`, `smg-real-estate`, or Swiss Marketplace Group
+  identity metadata.
+
 ## Clarification And Confirmation
 
 Ask clarifying questions when requirements, constraints, or safety impact are
