@@ -16,6 +16,11 @@ assets, layouts, names, or trademarked presentation.
 ## Agent Workflow
 
 - Read `TODO.md` and accepted ADRs before starting.
+- Use the `$caveman` skill for all agent communication in this repository.
+  Keep responses compressed while preserving technical accuracy, exact code,
+  commands, paths, errors, and the user's language. Temporarily use normal
+  precise prose when safety, approvals, irreversible actions, or ambiguity
+  require it.
 - Work from a spec, issue, TODO item, or explicit user instruction.
 - For every new task, create a fresh task branch before editing unless already
   on a dedicated branch for that exact task.
