@@ -9,12 +9,12 @@ is not implemented or the runtime target is not fully known.
 - Build tool: Vite (devDependencies vite@^8.0.16)
 - Atlas pipeline: not implemented; placeholder TODO artifact required
 - Manifest: assets/licenses/asset_manifest.json
-- Approved PNG atlas candidates: 3
+- Approved PNG atlas candidates: 47
 
 ## Planned Build Behavior
 
 1. Validate `assets/licenses/asset_manifest.json`.
-2. Read only approved PNG files from `assets/processed`.
+2. Read only project-approved PNG files from `assets/processed`.
 3. Group frames by visual theme, zone, scene, or player slice.
 4. Pack mobile-safe atlas pages under `assets/atlases/<theme-id>/`.
 5. Emit Phaser-compatible JSON metadata with stable frame keys.
@@ -32,5 +32,5 @@ is not implemented or the runtime target is not fully known.
 ## Safety Notes
 
 - Do not write, optimize, rename, or delete files in `assets/processed`.
-- Do not pack placeholder or unclear-license assets into runtime atlases.
+- Do not pack placeholder, unapproved, or unclear-license assets into runtime atlases.
 - Keep atlas pages at or below the mobile-safe size accepted by the asset pipeline.

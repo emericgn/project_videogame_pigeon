@@ -4,20 +4,28 @@ Prioritized vertical-slice backlog for beautiful, mobile-readable pixel art.
 Statuses used in this backlog are `missing`, `draft`, or `approved`. No item
 may move to `approved` until its processed file exists, provenance is recorded
 in `assets/licenses/asset_manifest.json`, required attribution is recorded, and
-`approved_for_commercial_use` is `true`.
+`approved_for_project_use` is `true`. A future commercial release also requires
+`approved_for_commercial_use` to be `true`.
 
-Current implementation status: the polished player idle, run, and sword-attack
-assets are generated-original processed PNGs with
-`approved_for_commercial_use: true`; idle, run, and sword attack are registered
-in the default visual theme, while idle/run are displayed by the current
-movement runtime and covered by a browser smoke check. P6.22 player pose
-coverage drafts now exist for interact, peck, carry, success, hurt/fail, and
-death/faint, but they are not approved or wired. Starter slime, VFX, UI, and
-puzzle PNGs remain `draft` with `approved_for_commercial_use: false`.
-First-pass quest-bible family sheets and P6.23 separated per-setting draft packs
-exist for props, tiles, backgrounds, foregrounds, blockers, social obstacles,
-quest objects, VFX, and UI markers, but those assets are draft-only and not
-wired into gameplay.
+Current implementation status: the first curated external batch is imported and
+classified in `docs/EXTERNAL_ASSET_IMPORTS.md`. Those assets are preferred over
+generated drafts when they fit the scene. Generated P6.22 player pose drafts and
+P6.23 quest/environment packs remain fallback material unless owner review
+explicitly keeps them. The polished generated player idle, run, and
+sword-attack sprites remain the only raster player assets currently wired into
+the default visual theme.
+
+## Curated External Review Queue
+
+| Group | Priority | Status | Target size | Notes |
+| --- | --- | --- | --- | --- |
+| Bois de Vincennes forest set | P0 | draft | 32 x 32 tiles plus prop sheets | Project-use approved KipperFalcon forest tiles, leaves, rocks, and trees exist in `assets/processed`; owner review should choose the playable forest subset before atlas/runtime wiring. |
+| Catacombes cave set | P0 | draft | 32 x 32 tiles plus prop sheets | Project-use approved KipperFalcon cave tiles, decorations, and minerals exist in `assets/processed`; use these before generated Catacombes drafts when they fit readability. |
+| Interior isometric set | P1 | draft | 96 x 96 floor atlas, 704 x 520 wall atlas | Project-use approved KipperFalcon interior floor and wall atlases exist for cafe, metro, and room blockouts; needs layout test before runtime use. |
+| Puzzle trap set | P1 | draft | trap animation sheets | Foozle trap sheets are project-use and commercial approved; pick hazards that fit light puzzles and avoid overloading simple adventure scenes. |
+| UI icon candidates | P1 | draft | 32 x 32 icons | CraftPix mineral, cyber, and undead icons are imported for inventory, checkpoint, and quest markers; review for Paris-pigeon tone before replacing generated UI drafts. |
+| Creature/enemy candidates | P2 | draft | mixed sheets | CraftPix, 32rogues, and owner-approved critter sheets are imported; crop or split only after choosing actual enemy/NPC roles. |
+| Movement dust VFX | P2 | draft | small animation sheets | CraftPix dust sheets are imported; use only if they remain readable at mobile scale and match the player animation style. |
 
 ## Player
 

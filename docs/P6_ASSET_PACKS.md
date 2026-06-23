@@ -2,8 +2,11 @@
 
 This document explains the implemented P6.22 and P6.23 draft asset tasks. These
 packs are generated-original repository drafts. They are safe to review and
-iterate on, but they are not approved for gameplay until P6.24 owner review
-sets `approved_for_commercial_use` to `true` for selected processed files.
+iterate on, but they are now fallback material behind the curated external
+artist packs documented in `docs/EXTERNAL_ASSET_IMPORTS.md`. They are not
+approved for gameplay unless owner review sets `approved_for_project_use` to
+`true` for selected processed files. A future commercial release also requires
+`approved_for_commercial_use`.
 
 ## P6.22 Player Pose Coverage
 
@@ -40,6 +43,7 @@ Approval status:
 
 - `source_type`: `generated`
 - `license`: `project-owned-generated-original`
+- `approved_for_project_use`: `false`
 - `approved_for_commercial_use`: `false`
 - Runtime wiring: none
 - Attribution required: no
@@ -107,14 +111,16 @@ Approval status:
 
 - `source_type`: `generated`
 - `license`: `project-owned-generated-original`
+- `approved_for_project_use`: `false`
 - `approved_for_commercial_use`: `false`
 - Runtime wiring: none
 - Attribution required: no
 
 ## Next Task Boundary
 
-P6.24 is the required approval and integration gate. It should visually review
-the P6.22 and P6.23 processed files, choose which assets are good enough for
-gameplay, update manifest approval only for those files, build or update atlas
-records, wire approved assets into visual themes, and add browser smoke coverage.
-Do not import these draft assets into gameplay before that approval step.
+The next approval gate should review curated external assets first, then use
+these generated P6.22 and P6.23 files only for gaps that the external packs do
+not cover. For any selected fallback file, update manifest approval only for the
+target scope, build or update atlas records, wire approved assets into visual
+themes, and add browser smoke coverage. Do not import these draft assets into
+gameplay before that approval step.
