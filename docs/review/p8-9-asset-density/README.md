@@ -1,12 +1,12 @@
 # P8.9 Asset Density Review
 
-Implementation branch: `codex/p8-9-ui-helper-icons`
+Implementation branch: `codex/p8-9-eight-asset-floor`
 
 ## Scope
 
-- Adds at least 5 visible art asset instances to every gameplay zone listed in
+- Adds at least 8 visible art asset instances to every gameplay zone listed in
   P8.9 plus `future_clean_city_order_route`.
-- Adds five-icon UI stamp strips to HUD, dialogue, quest log, inventory, map,
+- Adds eight-icon UI stamp strips to HUD, dialogue, quest log, inventory, map,
   pause, and completion overlay.
 - Uses existing approved processed assets only. No source/external fallback
   assets were needed, so no `to update later` runtime tags were added.
@@ -14,7 +14,7 @@ Implementation branch: `codex/p8-9-ui-helper-icons`
 ## Evidence
 
 - `screenshot-summary.json`: 24 gameplay screenshots and 14 UI screenshots.
-- Gameplay debug summary: all checked gameplay zones report at least 5
+- Gameplay debug summary: all checked gameplay zones report at least 8
   zone-level `worldVisuals`; `underFloor` is empty.
 - Browser errors: 0.
 

@@ -2059,12 +2059,12 @@ export class BootScene extends Phaser.Scene {
       : Math.min(430, Math.max(300, viewportWidth - 40));
     const hudContentWidth = Math.max(260, hudPanelWidth - 38);
     const compactHud = !portrait && hudPanelWidth < 390;
-    const hudPanelHeight = portrait ? 176 : compactHud ? 144 : 128;
+    const hudPanelHeight = portrait ? 176 : compactHud ? 154 : 146;
     const hudHeadingFontSize = portrait ? '32px' : compactHud ? '16px' : '18px';
     const hudStatusFontSize = portrait ? '22px' : '14px';
     const hudObjectiveFontSize = portrait ? '27px' : compactHud ? '15px' : '17px';
     const hudInventoryFontSize = portrait ? '21px' : '13px';
-    const hudInventoryY = portrait ? 138 : compactHud ? 120 : 104;
+    const hudInventoryY = portrait ? 138 : compactHud ? 130 : 124;
     const hudStampSize = portrait ? 30 : compactHud ? 20 : 22;
     const hudStampGap = portrait ? 6 : 4;
     const hudStampAssetIds = this.getThemedUiStampAssetIds(uiStampSetIds.hud);

@@ -3,22 +3,22 @@
     {
       "viewport": "desktop",
       "zoneId": "rue_des_miettes",
-      "zoneAssetCount": 6
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "cite_station_platform",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "bistro_crumbs_interior",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "square_plume_park",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
@@ -28,57 +28,57 @@
     {
       "viewport": "desktop",
       "zoneId": "catacombes_service_tunnels",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "zone_marais_gallery_terrasse",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "zone_quais_fanfare_bouquinistes",
-      "zoneAssetCount": 6
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "stalingrad_ticket_court",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "ratp_controller_corridor",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "place_republique_strike",
-      "zoneAssetCount": 7
+      "zoneAssetCount": 8
     },
     {
       "viewport": "desktop",
       "zoneId": "future_clean_city_order_route",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "rue_des_miettes",
-      "zoneAssetCount": 6
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "cite_station_platform",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "bistro_crumbs_interior",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "square_plume_park",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
@@ -88,37 +88,37 @@
     {
       "viewport": "mobile",
       "zoneId": "catacombes_service_tunnels",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "zone_marais_gallery_terrasse",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "zone_quais_fanfare_bouquinistes",
-      "zoneAssetCount": 6
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "stalingrad_ticket_court",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "ratp_controller_corridor",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "place_republique_strike",
-      "zoneAssetCount": 7
+      "zoneAssetCount": 8
     },
     {
       "viewport": "mobile",
       "zoneId": "future_clean_city_order_route",
-      "zoneAssetCount": 5
+      "zoneAssetCount": 8
     }
   ],
   "ui": [

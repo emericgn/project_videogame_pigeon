@@ -268,6 +268,9 @@ export const defaultVisualThemeManifest = {
         'craftpix-mineral-icon-01-32x32',
         'craftpix-cyberpunk-icon-33-32x32',
         'craftpix-mineral-icon-10-32x32',
+        'craftpix-undead-loot-icon-07-32x32',
+        'craftpix-cyberpunk-icon-08-32x32',
+        'craftpix-mineral-icon-01-32x32',
       ],
     },
     {
@@ -278,6 +281,9 @@ export const defaultVisualThemeManifest = {
         'craftpix-mineral-icon-01-32x32',
         'craftpix-undead-loot-icon-07-32x32',
         'craftpix-cyberpunk-icon-08-32x32',
+        'craftpix-mineral-icon-10-32x32',
+        'craftpix-cyberpunk-icon-33-32x32',
+        'craftpix-cyberpunk-icon-01-32x32',
       ],
     },
     {
@@ -288,6 +294,9 @@ export const defaultVisualThemeManifest = {
         'craftpix-mineral-icon-01-32x32',
         'craftpix-undead-loot-icon-07-32x32',
         'craftpix-cyberpunk-icon-08-32x32',
+        'craftpix-mineral-icon-10-32x32',
+        'craftpix-cyberpunk-icon-01-32x32',
+        'craftpix-cyberpunk-icon-33-32x32',
       ],
     },
     {
@@ -298,6 +307,9 @@ export const defaultVisualThemeManifest = {
         'craftpix-cyberpunk-icon-01-32x32',
         'craftpix-mineral-icon-01-32x32',
         'craftpix-cyberpunk-icon-33-32x32',
+        'craftpix-mineral-icon-10-32x32',
+        'craftpix-cyberpunk-icon-08-32x32',
+        'craftpix-undead-loot-icon-07-32x32',
       ],
     },
     {
@@ -308,6 +320,9 @@ export const defaultVisualThemeManifest = {
         'craftpix-cyberpunk-icon-08-32x32',
         'craftpix-cyberpunk-icon-01-32x32',
         'craftpix-mineral-icon-10-32x32',
+        'craftpix-undead-loot-icon-07-32x32',
+        'craftpix-mineral-icon-01-32x32',
+        'craftpix-cyberpunk-icon-33-32x32',
       ],
     },
     {
@@ -318,6 +333,9 @@ export const defaultVisualThemeManifest = {
         'craftpix-cyberpunk-icon-33-32x32',
         'craftpix-undead-loot-icon-07-32x32',
         'craftpix-cyberpunk-icon-01-32x32',
+        'craftpix-mineral-icon-01-32x32',
+        'craftpix-cyberpunk-icon-08-32x32',
+        'craftpix-mineral-icon-10-32x32',
       ],
     },
     {
@@ -328,6 +346,9 @@ export const defaultVisualThemeManifest = {
         'craftpix-undead-loot-icon-07-32x32',
         'craftpix-mineral-icon-01-32x32',
         'craftpix-cyberpunk-icon-33-32x32',
+        'craftpix-cyberpunk-icon-01-32x32',
+        'craftpix-mineral-icon-10-32x32',
+        'craftpix-cyberpunk-icon-08-32x32',
       ],
     },
   ],
@@ -1123,6 +1144,44 @@ export const defaultVisualThemeManifest = {
       depthOffset: -210,
     },
     {
+      id: 'rue-start-sidewalk-bench',
+      assetId: 'craftpix-green-zone-bench-1-45x22',
+      target: {
+        kind: 'zone',
+        id: 'rue_des_miettes',
+      },
+      position: {
+        x: 626,
+        y: 716,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.68,
+      },
+      scale: 1.7,
+      alpha: 0.78,
+      depthOffset: -10,
+    },
+    {
+      id: 'rue-start-curb-bush',
+      assetId: 'craftpix-topdown-bush-simple-1-32x32',
+      target: {
+        kind: 'zone',
+        id: 'rue_des_miettes',
+      },
+      position: {
+        x: 694,
+        y: 774,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.16,
+      alpha: 0.76,
+      depthOffset: -5,
+    },
+    {
       id: 'cite-platform-regular-one',
       assetId: 'craftpix-stalingrad-station-regular-1-idle-128x128-sheet',
       target: {
@@ -1219,6 +1278,63 @@ export const defaultVisualThemeManifest = {
       scale: 1.12,
       alpha: 0.9,
       depthOffset: -2,
+    },
+    {
+      id: 'cite-platform-stone-marker',
+      assetId: 'craftpix-green-zone-stone-6-70x44',
+      target: {
+        kind: 'zone',
+        id: 'cite_station_platform',
+      },
+      position: {
+        x: 520,
+        y: 626,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.72,
+      alpha: 0.72,
+      depthOffset: -5,
+    },
+    {
+      id: 'cite-platform-envelope-ticket',
+      assetId: 'craftpix-loot-envelope-32x32',
+      target: {
+        kind: 'zone',
+        id: 'cite_station_platform',
+      },
+      position: {
+        x: 330,
+        y: 448,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.94,
+      alpha: 0.86,
+      depthOffset: -2,
+    },
+    {
+      id: 'cite-platform-blue-bush-ad',
+      assetId: 'craftpix-topdown-bush-blue-flowers-32x32',
+      target: {
+        kind: 'zone',
+        id: 'cite_station_platform',
+      },
+      position: {
+        x: 168,
+        y: 618,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.92,
+      alpha: 0.68,
+      depthOffset: -6,
     },
     {
       id: 'bistro-floor-tile-a',
@@ -1320,6 +1436,63 @@ export const defaultVisualThemeManifest = {
       depthOffset: -2,
     },
     {
+      id: 'bistro-crystal-counter',
+      assetId: 'craftpix-cave-crystal-white-32x32',
+      target: {
+        kind: 'zone',
+        id: 'bistro_crumbs_interior',
+      },
+      position: {
+        x: 420,
+        y: 640,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.88,
+      alpha: 0.72,
+      depthOffset: -4,
+    },
+    {
+      id: 'bistro-floor-stone-marker',
+      assetId: 'craftpix-green-zone-stone-6-70x44',
+      target: {
+        kind: 'zone',
+        id: 'bistro_crumbs_interior',
+      },
+      position: {
+        x: 78,
+        y: 720,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.68,
+      alpha: 0.68,
+      depthOffset: -6,
+    },
+    {
+      id: 'bistro-order-icon',
+      assetId: 'craftpix-cyberpunk-icon-08-32x32',
+      target: {
+        kind: 'zone',
+        id: 'bistro_crumbs_interior',
+      },
+      position: {
+        x: 384,
+        y: 544,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.9,
+      alpha: 0.82,
+      depthOffset: -2,
+    },
+    {
       id: 'square-gate-tree',
       assetId: 'bois-de-vincennes-forest-tree-1',
       target: {
@@ -1415,6 +1588,63 @@ export const defaultVisualThemeManifest = {
       depthOffset: -5,
     },
     {
+      id: 'square-gate-tree-two',
+      assetId: 'bois-de-vincennes-forest-tree-2',
+      target: {
+        kind: 'zone',
+        id: 'square_plume_park',
+      },
+      position: {
+        x: 92,
+        y: 734,
+      },
+      origin: {
+        x: 0.5,
+        y: 1,
+      },
+      scale: 0.9,
+      alpha: 0.74,
+      depthOffset: -30,
+    },
+    {
+      id: 'square-gate-envelope',
+      assetId: 'craftpix-loot-envelope-32x32',
+      target: {
+        kind: 'zone',
+        id: 'square_plume_park',
+      },
+      position: {
+        x: 430,
+        y: 706,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.9,
+      alpha: 0.82,
+      depthOffset: -2,
+    },
+    {
+      id: 'square-gate-cloud',
+      assetId: 'craftpix-cloud-gray-shape-2-190x46',
+      target: {
+        kind: 'zone',
+        id: 'square_plume_park',
+      },
+      position: {
+        x: 448,
+        y: 526,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.62,
+      alpha: 0.32,
+      depthOffset: -180,
+    },
+    {
       id: 'catacombes-near-grate-white-crystal',
       assetId: 'craftpix-cave-crystal-white-32x32',
       target: {
@@ -1470,6 +1700,63 @@ export const defaultVisualThemeManifest = {
       scale: 0.98,
       alpha: 0.76,
       depthOffset: -4,
+    },
+    {
+      id: 'catacombes-near-grate-white-chip',
+      assetId: 'craftpix-cave-crystal-white-32x32',
+      target: {
+        kind: 'zone',
+        id: 'catacombes_service_tunnels',
+      },
+      position: {
+        x: 386,
+        y: 648,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.82,
+      alpha: 0.76,
+      depthOffset: -5,
+    },
+    {
+      id: 'catacombes-near-grate-mushroom',
+      assetId: 'craftpix-cave-mushroom-1-light-32x32',
+      target: {
+        kind: 'zone',
+        id: 'catacombes_service_tunnels',
+      },
+      position: {
+        x: 114,
+        y: 702,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.02,
+      alpha: 0.72,
+      depthOffset: -4,
+    },
+    {
+      id: 'catacombes-near-grate-stone-marker',
+      assetId: 'craftpix-green-zone-stone-6-70x44',
+      target: {
+        kind: 'zone',
+        id: 'catacombes_service_tunnels',
+      },
+      position: {
+        x: 464,
+        y: 704,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.7,
+      alpha: 0.7,
+      depthOffset: -6,
     },
     {
       id: 'marais-arrival-backdrop',
@@ -1568,6 +1855,63 @@ export const defaultVisualThemeManifest = {
       depthOffset: -5,
     },
     {
+      id: 'marais-arrival-cloud',
+      assetId: 'craftpix-cloud-gray-shape-2-190x46',
+      target: {
+        kind: 'zone',
+        id: 'zone_marais_gallery_terrasse',
+      },
+      position: {
+        x: 420,
+        y: 438,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.58,
+      alpha: 0.34,
+      depthOffset: -180,
+    },
+    {
+      id: 'marais-arrival-route-icon',
+      assetId: 'craftpix-cyberpunk-icon-33-32x32',
+      target: {
+        kind: 'zone',
+        id: 'zone_marais_gallery_terrasse',
+      },
+      position: {
+        x: 382,
+        y: 610,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.9,
+      alpha: 0.84,
+      depthOffset: -2,
+    },
+    {
+      id: 'marais-arrival-low-bush',
+      assetId: 'craftpix-topdown-bush-simple-1-32x32',
+      target: {
+        kind: 'zone',
+        id: 'zone_marais_gallery_terrasse',
+      },
+      position: {
+        x: 82,
+        y: 674,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.02,
+      alpha: 0.74,
+      depthOffset: -5,
+    },
+    {
       id: 'quais-arrival-water-bridge',
       assetId: 'craftpix-bridges-water-animation-sheet',
       target: {
@@ -1662,6 +2006,44 @@ export const defaultVisualThemeManifest = {
       scale: 0.98,
       alpha: 0.88,
       depthOffset: -2,
+    },
+    {
+      id: 'quais-arrival-route-icon',
+      assetId: 'craftpix-cyberpunk-icon-33-32x32',
+      target: {
+        kind: 'zone',
+        id: 'zone_quais_fanfare_bouquinistes',
+      },
+      position: {
+        x: 430,
+        y: 598,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.9,
+      alpha: 0.84,
+      depthOffset: -2,
+    },
+    {
+      id: 'quais-arrival-blue-bush',
+      assetId: 'craftpix-topdown-bush-blue-flowers-32x32',
+      target: {
+        kind: 'zone',
+        id: 'zone_quais_fanfare_bouquinistes',
+      },
+      position: {
+        x: 112,
+        y: 654,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.02,
+      alpha: 0.74,
+      depthOffset: -5,
     },
     {
       id: 'stalingrad-entry-regular-one',
@@ -1762,6 +2144,63 @@ export const defaultVisualThemeManifest = {
       depthOffset: -2,
     },
     {
+      id: 'stalingrad-entry-stone',
+      assetId: 'craftpix-green-zone-stone-6-70x44',
+      target: {
+        kind: 'zone',
+        id: 'stalingrad_ticket_court',
+      },
+      position: {
+        x: 504,
+        y: 684,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.72,
+      alpha: 0.7,
+      depthOffset: -5,
+    },
+    {
+      id: 'stalingrad-entry-envelope',
+      assetId: 'craftpix-loot-envelope-32x32',
+      target: {
+        kind: 'zone',
+        id: 'stalingrad_ticket_court',
+      },
+      position: {
+        x: 306,
+        y: 492,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.9,
+      alpha: 0.84,
+      depthOffset: -2,
+    },
+    {
+      id: 'stalingrad-entry-mineral-icon',
+      assetId: 'craftpix-mineral-icon-01-32x32',
+      target: {
+        kind: 'zone',
+        id: 'stalingrad_ticket_court',
+      },
+      position: {
+        x: 482,
+        y: 500,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.9,
+      alpha: 0.84,
+      depthOffset: -2,
+    },
+    {
       id: 'ratp-entry-regular-two',
       assetId: 'craftpix-stalingrad-station-regular-2-idle-128x128-sheet',
       target: {
@@ -1859,6 +2298,64 @@ export const defaultVisualThemeManifest = {
       depthOffset: -5,
     },
     {
+      id: 'ratp-entry-regular-one',
+      assetId: 'craftpix-stalingrad-station-regular-1-idle-128x128-sheet',
+      target: {
+        kind: 'zone',
+        id: 'ratp_controller_corridor',
+      },
+      position: {
+        x: 448,
+        y: 590,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.92,
+      },
+      scale: 0.3,
+      alpha: 0.76,
+      depthOffset: -3,
+      frame: 1,
+    },
+    {
+      id: 'ratp-entry-envelope',
+      assetId: 'craftpix-loot-envelope-32x32',
+      target: {
+        kind: 'zone',
+        id: 'ratp_controller_corridor',
+      },
+      position: {
+        x: 306,
+        y: 464,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.9,
+      alpha: 0.82,
+      depthOffset: -2,
+    },
+    {
+      id: 'ratp-entry-mineral-icon',
+      assetId: 'craftpix-mineral-icon-10-32x32',
+      target: {
+        kind: 'zone',
+        id: 'ratp_controller_corridor',
+      },
+      position: {
+        x: 474,
+        y: 524,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.88,
+      alpha: 0.82,
+      depthOffset: -2,
+    },
+    {
       id: 'republique-entry-backdrop',
       assetId: 'craftpix-street-city4-pale-houses-midground-1920x1080',
       target: {
@@ -1954,6 +2451,25 @@ export const defaultVisualThemeManifest = {
       depthOffset: -2,
     },
     {
+      id: 'republique-entry-blue-bush',
+      assetId: 'craftpix-topdown-bush-blue-flowers-32x32',
+      target: {
+        kind: 'zone',
+        id: 'place_republique_strike',
+      },
+      position: {
+        x: 416,
+        y: 780,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 1.02,
+      alpha: 0.74,
+      depthOffset: -5,
+    },
+    {
       id: 'future-route-backdrop',
       assetId: 'craftpix-street-city4-pale-fountain-bush-midground-1920x1080',
       target: {
@@ -2008,6 +2524,63 @@ export const defaultVisualThemeManifest = {
       },
       scale: 1.08,
       alpha: 0.86,
+      depthOffset: -2,
+    },
+    {
+      id: 'future-route-cloud',
+      assetId: 'craftpix-cloud-gray-shape-2-190x46',
+      target: {
+        kind: 'zone',
+        id: 'future_clean_city_order_route',
+      },
+      position: {
+        x: 348,
+        y: 172,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.54,
+      alpha: 0.34,
+      depthOffset: -170,
+    },
+    {
+      id: 'future-route-blue-bush',
+      assetId: 'craftpix-topdown-bush-blue-flowers-32x32',
+      target: {
+        kind: 'zone',
+        id: 'future_clean_city_order_route',
+      },
+      position: {
+        x: 88,
+        y: 368,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.72,
+      },
+      scale: 0.92,
+      alpha: 0.72,
+      depthOffset: -5,
+    },
+    {
+      id: 'future-route-route-icon',
+      assetId: 'craftpix-cyberpunk-icon-33-32x32',
+      target: {
+        kind: 'zone',
+        id: 'future_clean_city_order_route',
+      },
+      position: {
+        x: 344,
+        y: 272,
+      },
+      origin: {
+        x: 0.5,
+        y: 0.5,
+      },
+      scale: 0.88,
+      alpha: 0.82,
       depthOffset: -2,
     },
     {
