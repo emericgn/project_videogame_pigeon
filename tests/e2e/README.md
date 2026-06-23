@@ -3,56 +3,47 @@
 Playwright smoke tests run against the local Vite preview server from
 `playwright.config.ts`.
 
-The playable-loop smoke spec uses `/?e2e=1`, which enables
-`window.__PARIS_PIGEON_DEBUG__`. The scene should keep that debug object updated
-with stable browser-visible state instead of Phaser internals:
+`/?e2e=1` enables `window.__PARIS_PIGEON_DEBUG__`. Keep this browser-visible
+state deterministic and independent of Phaser internals.
 
-- `questState`, `objective`, and `completed`
+Core playable-loop fields:
+
+- `questState`, `objective`, `completed`
 - `playerPosition`
 - `activePrompt`
-- `interactables` with `id`, `x`, `y`, `interactionRadius`, and optional
+- `interactables[]` with `id`, `x`, `y`, `interactionRadius`, optional
   `enabled`
 
-The external-only runtime visual asset smoke check in
-`player-visual-asset.spec.ts` expects deterministic signals from the runtime
-wiring:
+Visual asset smoke fields:
 
 - `playerVisual.renderer`: `primitive` while generated player PNGs are retired
-  and no imported external player pack has been selected
+  and no imported external player pack is selected
 - optional `playerVisual.assetId`, `sourcePath`, `textureKey`,
-  `approvedForProjectUse`, and `approvedForCommercialUse` only when a future
-  approved imported/external player sprite is active
-- `visualAssets[]`: selected visual-theme assets registered by Phaser, with
-  `assetId`, `sourcePath`, `loaded`, `textureKey`,
-  `approvedForProjectUse`, `approvedForCommercialUse`, and optional atlas
-  fields: `loadSource`, `atlasId`, `atlasFrameKey`, `atlasImagePath`, and
-  `atlasMetadataPath`
-- `visualAtlases[]`: selected visual-theme atlases registered by Phaser, with
-  `atlasId`, `groupId`, `imagePath`, `metadataPath`, `loaded`, and `textureKey`
-- `worldVisuals[]`: data-driven decorative world overlays that were actually
-  created for the current zone or interactables, including optional atlas
-  `loadSource`, `atlasId`, and `atlasFrameKey` fields; gameplay collision and
-  quest progression still come from content data, not these overlays
+  `approvedForProjectUse`, `approvedForCommercialUse` when an approved player
+  sprite is active
+- `visualAssets[]`: `assetId`, `sourcePath`, `loaded`, `textureKey`,
+  `approvedForProjectUse`, `approvedForCommercialUse`, optional `loadSource`,
+  `atlasId`, `atlasFrameKey`, `atlasImagePath`, `atlasMetadataPath`
+- `visualAtlases[]`: `atlasId`, `groupId`, `imagePath`, `metadataPath`,
+  `loaded`, `textureKey`
+- `worldVisuals[]`: created decorative overlays for current zone/interactables,
+  optional atlas fields; gameplay collision/progression still comes from
+  content data
 
-The P4 smoke coverage loads the first playable scene, starts Crumb Courier with
-keyboard input, verifies the local save after quest progress, reloads from that
-save, and completes the quest. Keep the debug state deterministic enough for the
-test to navigate by authored interactable IDs rather than canvas pixels.
+P4 smoke loads the first playable scene, starts Crumb Courier by keyboard,
+verifies local save progress, reloads from that save, and completes the quest.
+Navigate by authored interactable IDs, not canvas pixels.
 
-P5 terrace coverage is prepared for `street_terrasses_table_republic`. Until the
-runtime publishes that quest through the browser-visible debug surface, the test
-is skipped after loading the game. The expected generic quest surface is:
+P5 terrace coverage for `street_terrasses_table_republic` is skipped until that
+quest appears in debug state. Expected generic quest surface:
 
-- `quests[]` with an entry whose `questId` is
-  `street_terrasses_table_republic`
-- each quest entry exposes `status` plus either `objective` or `objectiveId`
-- the local save contains a matching `quests[]` entry with status `active`
-  during progress and `completed` after delivery
-- the smoke first completes `crumb_courier`, then Table Republic unlocks from
-  the authored prerequisite and reward condition
-- enabled interactables expose these IDs in order:
-  `item_fanfare_stamped_score`, `prop_chalkboard_table_12`,
-  `prop_umbrella_cover`, and `npc_strike_steward`
+- `quests[]` entry with `questId: "street_terrasses_table_republic"`
+- each quest exposes `status` plus `objective` or `objectiveId`
+- local save contains matching `quests[]` status `active` during progress and
+  `completed` after delivery
+- Table Republic unlocks after `crumb_courier`
+- enabled interactables in order: `item_fanfare_stamped_score`,
+  `prop_chalkboard_table_12`, `prop_umbrella_cover`, `npc_strike_steward`
 
-Accessibility-focused e2e checks live in `accessibility.spec.ts` and cover the
+Accessibility e2e checks live in `accessibility.spec.ts` and cover the
 keyboard-only quest path plus pause settings for subtitles and reduced motion.

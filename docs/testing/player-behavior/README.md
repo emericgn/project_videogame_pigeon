@@ -1,24 +1,20 @@
 # Player Behavior Test Reports
 
-This folder records direct player-behavior passes for P7. Each pass should be
-easy to replay without chat context.
+This folder records P7 direct player-behavior passes. Each report should be
+replayable without chat context.
 
-Use `report-template.md` for new reports and name dated reports with
-`YYYY-MM-DD-short-scope.md`.
+Use `report-template.md`; name dated reports `YYYY-MM-DD-short-scope.md`.
 
-Before a full pass, run or explicitly justify skipping:
+Before a full pass, run or justify skipping:
 
 - `npm run build`
 - `npm run test:e2e`
 - `npm run performance:budgets`
 
-Reports should include:
-
-- build SHA, branch or PR, browser/version, viewport, and controls
-- route, save state, quest phase, screenshots when useful, and console errors
-- findings with severity, owner action, and exact reproduction steps
-- follow-up Playwright or unit coverage candidates
-- roadmap triage showing every blocker, repeated issue, or deferred action
+Reports include build SHA, branch/PR, browser/version, viewport, controls,
+route, save state, quest phase, useful screenshots, console errors, findings
+with severity/repro/owner action, automation candidates, and roadmap triage for
+each blocker, repeated issue, or deferred action.
 
 ## Reports
 

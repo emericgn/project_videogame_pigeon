@@ -1,55 +1,47 @@
 # Data Contracts
 
-These contracts define the data boundaries for the first playable build. They
-are engine-neutral JSON contracts: the runtime may choose any renderer or asset
-pipeline, but content, themes, player appearance, equipment, and saves must use
-stable IDs and validate before being loaded.
+Engine-neutral JSON contracts for first-playable content, themes, appearance,
+equipment, and saves. Runtime may choose any renderer/asset pipeline, but data
+must use stable IDs and validate before load.
 
-For agent-facing authoring workflow, examples, validation expectations, and PR
-checklists, see [`../content-authoring-guide.md`](../content-authoring-guide.md).
+For authoring workflow and PR checklists, see
+[`../content-authoring-guide.md`](../content-authoring-guide.md).
 
 ## Files
 
-- `common.schema.json`: shared IDs, versions, localized text, asset paths, colors,
-  vectors, conditions, effects, and extension maps.
-- `content-pack.schema.json`: story, quests, zones, NPCs, dialogue, interactions,
-  string tables, and references to theme/catalog IDs.
-- `visual-theme.schema.json`: sprites, tilesets, animation sets, UI skin tokens,
-  visual variants, and lightweight effects.
-- `audio-theme.schema.json`: mixer buses, music, ambience, stingers, sound
-  effects, UI sounds, captions, and event mappings.
-- `player-customization.schema.json`: data-driven appearance slots, options,
-  palettes, presets, and saveable appearance selections.
-- `equipment.schema.json`: equipment slots, item definitions, wearable/usable
-  behavior, inventory state, and loadouts.
-- `localization.schema.json`: message catalogs for story/dialogue, UI, and
-  item/equipment text keyed by stable message IDs.
+- `common.schema.json`: IDs, versions, localized text, paths, colors, vectors,
+  conditions, effects, extension maps.
+- `content-pack.schema.json`: story, quests, zones, NPCs, dialogue,
+  interactions, strings, references.
+- `visual-theme.schema.json`: sprites, tilesets, animations, UI skin, variants,
+  effects.
+- `audio-theme.schema.json`: buses, music, ambience, stingers, SFX, UI sounds,
+  captions, event mappings.
+- `player-customization.schema.json`: appearance slots/options/palettes/presets.
+- `equipment.schema.json`: equipment slots, item definitions, behavior,
+  inventory state, loadouts.
+- `localization.schema.json`: story/dialogue, UI, and item/equipment catalogs.
 - `save-file.schema.json`: persisted player, quest, dialogue, world, inventory,
-  equipment, appearance, and compatibility metadata.
+  equipment, appearance, compatibility metadata.
 
 ## Versioning
 
-- Every document includes `schemaVersion`. The current contract version is
-  `0.1.0`.
-- Document `version` fields describe authored content packages and use SemVer.
-- Backward-compatible additions should bump the minor version. Breaking changes
-  must bump the major version and include a migration path before old saves are
-  loaded.
-- IDs are stable public contract values. Renaming an ID is a breaking change
-  unless an explicit alias or migration is provided.
+- Every document includes `schemaVersion`; current contract version is `0.1.0`.
+- Authored package `version` fields use SemVer.
+- Backward-compatible additions bump minor; breaking changes bump major and
+  need a migration path before old saves load.
+- IDs are stable public contract values. Renames are breaking unless an alias or
+  migration exists.
 
-## Validation Expectations
+## Validation
 
-Validators should run in two passes:
+Two passes:
 
-1. Validate JSON syntax and each document against the matching JSON Schema draft
-   2020-12 file.
-2. Validate cross-file references that JSON Schema cannot fully prove:
-   referenced IDs exist, IDs are unique within their collection, asset paths
-   resolve inside the package/theme root, required themes and catalogs are
-   available, and save files target compatible contract major versions.
+1. JSON syntax and matching JSON Schema draft 2020-12 file.
+2. Cross-file checks: referenced IDs exist, IDs are unique, asset paths resolve
+   inside package/theme root, required themes/catalogs exist, and saves target
+   compatible major versions.
 
-Unknown top-level properties should be rejected. Planned extension points live
-under `extensions` and are keyed by stable IDs owned by the extension provider.
-Asset paths are relative package paths and must not be absolute or traverse
-upward.
+Reject unknown top-level properties. Planned extension data lives under
+`extensions`, keyed by stable provider-owned IDs. Asset paths are relative and
+must not be absolute or traverse upward.
