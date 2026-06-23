@@ -48,10 +48,61 @@ expanded blocked/future detail live in `docs/roadmap-history.md`.
 Expanded details for these planned/blocked items live in
 `docs/roadmap-history.md`.
 
-- [ ] P8.9 Post-budget asset experience enhancement. Blocked until P8.8 lands
-    accepted larger zone/theme and total art/content budgets.
+- [ ] P8.9 Post-budget asset experience enhancement. Use P8.8 budget headroom
+    to make every screen read as asset-rich, not rectangle-first.
+    - [ ] P8.9.0 Define the visible-asset floor and audit current coverage.
+        Every gameplay, panel, overlay, and quest-zone screen must show at
+        least 5 visible art asset instances in default desktop and mobile
+        screenshots. Count sprites, atlas frames, image backgrounds, props,
+        character sprites, item icons, and VFX. Do not count text, primitive
+        rectangles, interaction rings, or the player body primitives. Prefer
+        `assets/processed/**`; when no exact processed asset exists, choose
+        the closest `assets/source/external/**` candidate, process/license it
+        before runtime wiring, and tag the asset plan entry `to update later`.
+    - [ ] P8.9.1 Raise base gameplay screens to the 5-visible-asset floor.
+        Cover `rue_des_miettes`, `cite_station_platform`,
+        `bistro_crumbs_interior`, and `square_plume_park`. Initial candidate
+        pools: processed street backdrops, green-zone props, street animals,
+        station regulars, interior/glassblower props, UI/item icons, clouds,
+        and VFX. Closest source fallback, tag `to update later`: street
+        backgrounds, glassblower/interior packs, homeless/station character
+        sheets, green-zone tileset, and icon packs under
+        `assets/source/external/**`.
+    - [ ] P8.9.2 Raise quest-zone gameplay screens to the 5-visible-asset
+        floor. Cover `bois_vincennes_night_clearing`,
+        `catacombes_service_tunnels`, `zone_marais_gallery_terrasse`,
+        `zone_quais_fanfare_bouquinistes`, `stalingrad_ticket_court`,
+        `ratp_controller_corridor`, and `place_republique_strike`. Reuse
+        processed cave, forest, bridge/water, crowd/animal, street, UI, item,
+        crystal, mushroom, bones, bench, fountain, tree, bush, rock, envelope,
+        scroll/book, and VFX assets first. Closest source fallback, tag
+        `to update later`: cave/forest/isometric packs, bridges, paint icons,
+        street backgrounds, station character sheets, and loot/icon packs under
+        `assets/source/external/**`.
+    - [ ] P8.9.3 Raise UI screens to the 5-visible-asset floor. Cover HUD,
+        dialogue panel, quest log, inventory, map, pause overlay, and
+        completion overlay. Use the existing `ui-startup` atlas plus processed
+        item icons where available; add panel-specific icon slots/stamps
+        through theme data, not hard-coded drawing. Closest source fallback,
+        tag `to update later`: fantasy UI, cyberpunk resource, mine, mineral,
+        loot, undead loot, and paint icon packs under
+        `assets/source/external/**`.
+    - [ ] P8.9.4 Implement density through data-driven visual theme packs.
+        Extend `src/themes/defaultVisualTheme.ts`,
+        `src/themes/parisPaperCutoutPacks/*`, atlas metadata, and
+        `worldSprites`/UI asset mappings so each screen owns an explicit
+        asset list and the same assets can be replaced later without touching
+        runtime logic.
+    - [ ] P8.9.5 Validate asset-rich screens. Run `npm run assets:validate`,
+        `npm run assets:atlas:check`, `npm run performance:budgets`, focused
+        UI/gameplay smoke tests, and desktop/mobile screenshots for every
+        screen above. Save evidence under `docs/review/` and call out any
+        `to update later` assets, budget risks, visual overlap, or unreadable
+        screen state.
 - [ ] P8.10 Zone composition and readability pass. Blocked until P8.9 has
-    upgraded richer assets in first target zones.
+    upgraded richer assets in first target zones. Confirm the added 5+ visible
+    assets per screen improve readability instead of hiding exits, quest
+    targets, dialogue, player pathing, or accessibility-critical text.
 - [ ] P8.11 Asset streaming and quality-tier pass. Blocked until P8.8 accepts
     separate first-load, per-zone/theme, and total runtime budgets.
 - [ ] P8.12 Audio and ambience enrichment pass. Blocked until P8.8 includes
