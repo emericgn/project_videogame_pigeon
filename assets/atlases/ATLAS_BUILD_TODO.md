@@ -11,6 +11,13 @@ is not implemented or the runtime target is not fully known.
 - Manifest: assets/licenses/asset_manifest.json
 - Approved PNG atlas candidates: 47
 
+## Reviewed Metadata Now Present
+
+P6.7 grouping metadata exists at
+`assets/atlases/paris_paper_cutout/atlas-groups.json`. The entries are
+metadata-only and reserve future packed PNG/JSON output paths; no packed atlas
+pages are generated yet.
+
 ## Planned Build Behavior
 
 1. Validate `assets/licenses/asset_manifest.json`.
@@ -24,7 +31,8 @@ is not implemented or the runtime target is not fully known.
 ## Implementation Tasks
 
 - Choose and review a deterministic atlas-packing implementation.
-- Define grouping metadata for theme, zone, scene, and player atlases.
+- Keep `assets/atlases/paris_paper_cutout/atlas-groups.json` in sync with
+  selected project-approved runtime art.
 - Preserve source-to-processed-to-atlas manifest traceability.
 - Add validation for atlas page size, padding, duplicate frame keys, and hashes.
 - Add a browser smoke check before gameplay depends on generated atlases.

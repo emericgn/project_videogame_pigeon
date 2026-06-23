@@ -72,6 +72,7 @@ import {
 import {
   isDebugStateEnabled,
   publishDebugState,
+  type DebugWorldVisual,
   type DebugFrameRateSample,
 } from '../runtime/debugState';
 import {
@@ -118,6 +119,10 @@ import type {
   Vector3State,
 } from '../runtime/saveState';
 import { defaultVisualTheme } from '../themes/defaultVisualTheme';
+import type {
+  VisualSpriteManifest,
+  VisualWorldSpriteManifest,
+} from '../themes/visualTheme';
 
 type ActionKeys = Record<PlayerInputAction, Phaser.Input.Keyboard.Key[]>;
 interface MovementCollisionResult {
@@ -239,6 +244,7 @@ export class BootScene extends Phaser.Scene {
   private worldObjects: Phaser.GameObjects.GameObject[] = [];
   private activeInteraction: ActiveInteraction | undefined;
   private currentZone: FirstPlayableZone = firstPlayableContent.zone;
+  private themedWorldVisuals: DebugWorldVisual[] = [];
   private appearance!: AppearanceState;
   private inventory!: InventoryState;
   private equipment!: EquipmentLoadoutState;
@@ -369,6 +375,7 @@ export class BootScene extends Phaser.Scene {
     this.currentZone = zone;
     this.activeInteraction = undefined;
     this.clearWorldObjects();
+    this.themedWorldVisuals = [];
     this.blockers = zone.blockers.map(
       (blocker) =>
         new Phaser.Geom.Rectangle(
@@ -395,6 +402,7 @@ export class BootScene extends Phaser.Scene {
     );
     this.createGroundPixelPattern(zone, groundColor);
     this.createParallaxDepthCues(zone);
+    this.createVisualThemeZoneSprites(zone);
 
     zone.decorativeRects.forEach((rect) => {
       this.addWorldRect(rect, false);
@@ -1081,6 +1089,7 @@ export class BootScene extends Phaser.Scene {
       this.add.rectangle(10, 2, 14, 3, accentColor, 0.48),
       this.add.rectangle(14, 9, 8, 3, inkColor, 0.28),
     ]);
+    this.decorateInteractableWithVisualThemeSprite(interactable, prop);
 
     return prop;
   }
@@ -1142,6 +1151,102 @@ export class BootScene extends Phaser.Scene {
     return this.getInteractableDisplayName(interactable).trim().slice(0, 1).toUpperCase() || '?';
   }
 
+  private createVisualThemeZoneSprites(zone: FirstPlayableZone): void {
+    for (const placement of this.visualTheme.worldSprites) {
+      if (
+        placement.target.kind !== 'zone' ||
+        placement.target.id !== zone.id
+      ) {
+        continue;
+      }
+
+      const sprite = this.addVisualThemeWorldSprite({
+        placement,
+        targetX: placement.position.x,
+        targetY: placement.position.y,
+      });
+
+      if (sprite) {
+        this.addWorldObject(sprite);
+      }
+    }
+  }
+
+  private decorateInteractableWithVisualThemeSprite(
+    interactable: StreetInteractable,
+    container: Phaser.GameObjects.Container,
+  ): void {
+    for (const placement of this.visualTheme.worldSprites) {
+      if (
+        placement.target.kind !== 'interactable' ||
+        placement.target.id !== interactable.id
+      ) {
+        continue;
+      }
+
+      const sprite = this.addVisualThemeWorldSprite({
+        parent: container,
+        placement,
+        targetX: placement.position.x,
+        targetY: placement.position.y,
+      });
+
+      if (sprite) {
+        container.add(sprite);
+      }
+    }
+  }
+
+  private addVisualThemeWorldSprite({
+    parent,
+    placement,
+    targetX,
+    targetY,
+  }: {
+    parent?: Phaser.GameObjects.Container;
+    placement: VisualWorldSpriteManifest;
+    targetX: number;
+    targetY: number;
+  }): Phaser.GameObjects.Image | undefined {
+    const visualSprite = this.getVisualThemeSprite(placement.assetId);
+
+    if (!visualSprite || !this.textures.exists(placement.assetId)) {
+      return undefined;
+    }
+
+    const sprite = this.add.image(
+      targetX,
+      targetY,
+      placement.assetId,
+      placement.frame,
+    );
+    const origin = placement.origin ?? { x: 0.5, y: 0.5 };
+    sprite
+      .setOrigin(origin.x, origin.y)
+      .setScale(placement.scale ?? 1)
+      .setAlpha(placement.alpha ?? 1);
+
+    if (!parent) {
+      sprite.setDepth(targetY + (placement.depthOffset ?? 0));
+    }
+
+    this.themedWorldVisuals.push({
+      id: placement.id,
+      assetId: placement.assetId,
+      approvedForCommercialUse:
+        visualSprite.approval?.approvedForCommercialUse,
+      approvedForProjectUse: visualSprite.approval?.approvedForProjectUse,
+      frame:
+        placement.frame === undefined ? undefined : String(placement.frame),
+      sourcePath: `${this.visualTheme.assetRoot}/${visualSprite.source.path}`,
+      targetId: placement.target.id,
+      targetKind: placement.target.kind,
+      textureKey: sprite.texture.key,
+    });
+
+    return sprite;
+  }
+
   private loadVisualThemeSprites(): void {
     for (const sprite of this.visualTheme.sprites) {
       const runtimeUrl = sprite.source.runtimeUrl;
@@ -1150,7 +1255,7 @@ export class BootScene extends Phaser.Scene {
         continue;
       }
 
-      const frameSize = this.getSpriteSheetFrameSize(sprite.id);
+      const frameSize = this.getSpriteSheetFrameSize(sprite);
 
       if (frameSize) {
         this.load.spritesheet(sprite.id, runtimeUrl, frameSize);
@@ -1171,9 +1276,16 @@ export class BootScene extends Phaser.Scene {
   }
 
   private getSpriteSheetFrameSize(
-    spriteId: string,
+    sprite: VisualSpriteManifest,
   ): { frameHeight: number; frameWidth: number } | undefined {
-    const match = spriteId.match(/-(\d+)x(\d+)-sheet$/);
+    if (sprite.frameSize) {
+      return {
+        frameHeight: sprite.frameSize.height,
+        frameWidth: sprite.frameSize.width,
+      };
+    }
+
+    const match = sprite.id.match(/-(\d+)x(\d+)-sheet$/);
 
     if (!match) {
       return undefined;
@@ -1183,6 +1295,12 @@ export class BootScene extends Phaser.Scene {
       frameHeight: Number(match[2]),
       frameWidth: Number(match[1]),
     };
+  }
+
+  private getVisualThemeSprite(
+    assetId: string,
+  ): VisualSpriteManifest | undefined {
+    return this.visualTheme.sprites.find((sprite) => sprite.id === assetId);
   }
 
   private createPlayer(position: Vector3State): void {
@@ -3770,6 +3888,8 @@ export class BootScene extends Phaser.Scene {
         y: this.player.y,
       },
       playerVisual: this.getPlayerVisualDebugState(),
+      visualAssets: this.getVisualAssetDebugState(),
+      worldVisuals: this.themedWorldVisuals,
       questId: crumbCourierQuest.id,
       quests: [
         {
@@ -3816,6 +3936,7 @@ export class BootScene extends Phaser.Scene {
 
   private getPlayerVisualDebugState(): {
     approvedForCommercialUse?: boolean;
+    approvedForProjectUse?: boolean;
     assetId?: string;
     renderer: 'primitive' | 'sprite';
     sourcePath?: string;
@@ -3824,14 +3945,42 @@ export class BootScene extends Phaser.Scene {
     if (!this.playerSprite) {
       return { renderer: 'primitive' };
     }
+    const visualSprite = this.getVisualThemeSprite(PLAYER_IDLE_SPRITE_ID);
 
     return {
-      approvedForCommercialUse: true,
+      approvedForCommercialUse:
+        visualSprite?.approval?.approvedForCommercialUse,
+      approvedForProjectUse: visualSprite?.approval?.approvedForProjectUse,
       assetId: PLAYER_IDLE_SPRITE_ID,
       renderer: 'sprite',
-      sourcePath: `${this.visualTheme.assetRoot}/characters/player-idle-32x48.png`,
+      sourcePath: visualSprite
+        ? `${this.visualTheme.assetRoot}/${visualSprite.source.path}`
+        : `${this.visualTheme.assetRoot}/characters/player-idle-32x48.png`,
       textureKey: this.playerSprite.texture.key,
     };
+  }
+
+  private getVisualAssetDebugState(): {
+    assetId: string;
+    approvedForCommercialUse?: boolean;
+    approvedForProjectUse?: boolean;
+    loaded: boolean;
+    sourcePath: string;
+    textureKey?: string;
+  }[] {
+    return this.visualTheme.sprites.map((sprite) => {
+      const loaded = this.textures.exists(sprite.id);
+
+      return {
+        assetId: sprite.id,
+        approvedForCommercialUse:
+          sprite.approval?.approvedForCommercialUse,
+        approvedForProjectUse: sprite.approval?.approvedForProjectUse,
+        loaded,
+        sourcePath: `${this.visualTheme.assetRoot}/${sprite.source.path}`,
+        textureKey: loaded ? sprite.id : undefined,
+      };
+    });
   }
 
   private resolveSavedZone(zoneId: string): FirstPlayableZone {

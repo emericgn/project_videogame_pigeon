@@ -25,7 +25,14 @@ the runtime wiring:
   `assets/processed/characters/player-idle-32x48.png`
 - `playerVisual.textureKey`: non-empty Phaser texture key used by the active
   player display object
+- `playerVisual.approvedForProjectUse`: `true`
 - `playerVisual.approvedForCommercialUse`: `true`
+- `visualAssets[]`: selected visual-theme assets registered by Phaser, with
+  `assetId`, `sourcePath`, `loaded`, `textureKey`,
+  `approvedForProjectUse`, and `approvedForCommercialUse`
+- `worldVisuals[]`: data-driven decorative world overlays that were actually
+  created for the current zone or interactables; gameplay collision and quest
+  progression still come from content data, not these overlays
 
 The P4 smoke coverage loads the first playable scene, starts Crumb Courier with
 keyboard input, verifies the local save after quest progress, reloads from that

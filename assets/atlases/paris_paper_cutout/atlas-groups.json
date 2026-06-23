@@ -1,0 +1,250 @@
+{
+  "schemaVersion": "0.1.0",
+  "kind": "asset-atlas-groups",
+  "themeId": "paris_paper_cutout",
+  "scope": "project",
+  "assetRoot": "assets/processed",
+  "atlasRoot": "assets/atlases/paris_paper_cutout",
+  "maxPageSize": {
+    "width": 2048,
+    "height": 2048
+  },
+  "padding": 2,
+  "packingStatus": "metadata-only",
+  "packingNote": "P6.7 defines reviewed atlas groups without emitting packed PNG pages. Runtime P6.8 loads these approved source PNGs directly through the visual theme until a reviewed atlas packer is added.",
+  "groups": [
+    {
+      "id": "player",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/player-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/player-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "player-idle-32x48",
+          "file": "assets/processed/characters/player-idle-32x48.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "player-run-32x48-sheet",
+          "file": "assets/processed/characters/player-run-32x48-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 32,
+            "frameHeight": 48,
+            "frames": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "assetId": "player-attack-sword-64x64-sheet",
+          "file": "assets/processed/characters/player-attack-sword-64x64-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 64,
+            "frameHeight": 64,
+            "frames": [0, 1, 2, 3]
+          }
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/forest-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/forest-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "bois-de-vincennes-forest-tileset-32x32",
+          "file": "assets/processed/tilesets/bois-de-vincennes-forest-tileset-32x32.png",
+          "frame": {
+            "mode": "tileset",
+            "frameWidth": 32,
+            "frameHeight": 32
+          }
+        },
+        {
+          "assetId": "bois-de-vincennes-forest-rocks-124x124-sheet",
+          "file": "assets/processed/props/bois-de-vincennes-forest-rocks-124x124-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 124,
+            "frameHeight": 124
+          }
+        },
+        {
+          "assetId": "bois-de-vincennes-forest-leaves-32x32-sheet",
+          "file": "assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 32,
+            "frameHeight": 32,
+            "frames": [0, 1, 2, 3]
+          }
+        },
+        {
+          "assetId": "bois-de-vincennes-forest-tree-1",
+          "file": "assets/processed/props/bois-de-vincennes-forest-tree-1.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "bois-de-vincennes-forest-tree-2",
+          "file": "assets/processed/props/bois-de-vincennes-forest-tree-2.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "bois-de-vincennes-forest-tree-3",
+          "file": "assets/processed/props/bois-de-vincennes-forest-tree-3.png",
+          "frame": {
+            "mode": "image"
+          }
+        }
+      ]
+    },
+    {
+      "id": "catacombes",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/catacombes-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/catacombes-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "catacombes-cave-tileset-32x32",
+          "file": "assets/processed/tilesets/catacombes-cave-tileset-32x32.png",
+          "frame": {
+            "mode": "tileset",
+            "frameWidth": 32,
+            "frameHeight": 32
+          }
+        },
+        {
+          "assetId": "catacombes-cave-decorations-32x32-sheet",
+          "file": "assets/processed/props/catacombes-cave-decorations-32x32-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 32,
+            "frameHeight": 32
+          }
+        },
+        {
+          "assetId": "catacombes-cave-minerals-32x32-sheet",
+          "file": "assets/processed/props/catacombes-cave-minerals-32x32-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 32,
+            "frameHeight": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "metro",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/metro-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/metro-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "interior-isometric-floor-atlas-96x96",
+          "file": "assets/processed/tilesets/interior-isometric-floor-atlas-96x96.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "interior-isometric-walls-atlas-704x520",
+          "file": "assets/processed/tilesets/interior-isometric-walls-atlas-704x520.png",
+          "frame": {
+            "mode": "image"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/ui-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/ui-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "craftpix-cyberpunk-icon-01-32x32",
+          "file": "assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-cyberpunk-icon-08-32x32",
+          "file": "assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-cyberpunk-icon-33-32x32",
+          "file": "assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-undead-loot-icon-07-32x32",
+          "file": "assets/processed/ui/craftpix-undead-loot-icon-07-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-mineral-icon-01-32x32",
+          "file": "assets/processed/ui/craftpix-mineral-icon-01-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        },
+        {
+          "assetId": "craftpix-mineral-icon-10-32x32",
+          "file": "assets/processed/ui/craftpix-mineral-icon-10-32x32.png",
+          "frame": {
+            "mode": "image"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vfx",
+      "output": {
+        "image": "assets/atlases/paris_paper_cutout/vfx-atlas.png",
+        "metadata": "assets/atlases/paris_paper_cutout/vfx-atlas.json"
+      },
+      "members": [
+        {
+          "assetId": "craftpix-tiny-hero-walk-dust-sheet",
+          "file": "assets/processed/vfx/craftpix-tiny-hero-walk-dust-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 32,
+            "frameHeight": 32,
+            "frames": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "assetId": "craftpix-tiny-hero-jump-dust-sheet",
+          "file": "assets/processed/vfx/craftpix-tiny-hero-jump-dust-sheet.png",
+          "frame": {
+            "mode": "sheet",
+            "frameWidth": 32,
+            "frameHeight": 32,
+            "frames": [0, 1, 2]
+          }
+        }
+      ]
+    }
+  ]
+}
