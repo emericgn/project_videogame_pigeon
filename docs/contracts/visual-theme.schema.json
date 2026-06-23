@@ -47,6 +47,13 @@
       },
       "uniqueItems": true
     },
+    "assetPacks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assetPack"
+      },
+      "uniqueItems": true
+    },
     "supportedContentPackIds": {
       "type": "array",
       "items": {
@@ -286,6 +293,81 @@
           "type": "boolean"
         }
       },
+      "additionalProperties": false
+    },
+    "assetBudgetGroup": {
+      "enum": ["shared", "city", "metro", "nature", "interiors", "ui"]
+    },
+    "assetLoadPhase": {
+      "enum": ["startup", "zone-entry", "transition-prefetch"]
+    },
+    "assetPack": {
+      "type": "object",
+      "required": ["id", "budgetGroup", "loadPhase"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/resourceId"
+        },
+        "budgetGroup": {
+          "$ref": "#/$defs/assetBudgetGroup"
+        },
+        "loadPhase": {
+          "$ref": "#/$defs/assetLoadPhase"
+        },
+        "spriteIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "atlasIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "zoneIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/resourceId"
+          },
+          "uniqueItems": true
+        },
+        "zoneKinds": {
+          "type": "array",
+          "items": {
+            "enum": ["city", "metro", "restaurant", "nature"]
+          },
+          "uniqueItems": true
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "fallback": {
+          "type": "object",
+          "required": ["kind", "reason"],
+          "properties": {
+            "kind": {
+              "enum": ["placeholder", "skip"]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "anyOf": [
+        {
+          "required": ["spriteIds"]
+        },
+        {
+          "required": ["atlasIds"]
+        }
+      ],
       "additionalProperties": false
     },
     "nonNegativeVector2": {

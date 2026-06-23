@@ -45,6 +45,14 @@ interface AtlasGroups {
       readonly image: string;
       readonly metadata: string;
     };
+    readonly runtime?: {
+      readonly budgetGroup: string;
+      readonly loadPhase: string;
+      readonly optional?: boolean;
+      readonly packId: string;
+      readonly zoneIds?: readonly string[];
+      readonly zoneKinds?: readonly string[];
+    };
   }[];
   readonly kind: string;
   readonly packingStatus: string;
@@ -141,6 +149,83 @@ describe('P6 atlas grouping metadata', () => {
         .find((group) => group.id === 'batch2-runtime-decor')
         ?.members.map((member) => member.assetId),
     ).toEqual(batch2RuntimeDecorMembers);
+    expect(
+      atlasGroups.groups.map((group) => [group.id, group.runtime]),
+    ).toEqual([
+      [
+        'forest',
+        {
+          budgetGroup: 'nature',
+          loadPhase: 'zone-entry',
+          packId: 'nature-zone-visuals',
+          zoneIds: ['bois_vincennes_night_clearing'],
+          zoneKinds: ['nature'],
+        },
+      ],
+      [
+        'catacombes',
+        {
+          budgetGroup: 'interiors',
+          loadPhase: 'zone-entry',
+          packId: 'interiors-zone-visuals',
+          zoneIds: ['catacombes_service_tunnels'],
+        },
+      ],
+      [
+        'metro',
+        {
+          budgetGroup: 'metro',
+          loadPhase: 'zone-entry',
+          packId: 'metro-zone-visuals',
+          zoneKinds: ['metro'],
+        },
+      ],
+      [
+        'ui',
+        {
+          budgetGroup: 'ui',
+          loadPhase: 'startup',
+          packId: 'ui-startup',
+        },
+      ],
+      [
+        'vfx',
+        {
+          budgetGroup: 'shared',
+          loadPhase: 'startup',
+          packId: 'shared-vfx-startup',
+        },
+      ],
+      [
+        'batch1-runtime-decor',
+        {
+          budgetGroup: 'shared',
+          loadPhase: 'zone-entry',
+          packId: 'shared-zone-visuals',
+          zoneIds: ['catacombes_service_tunnels'],
+          zoneKinds: ['city', 'metro', 'restaurant', 'nature'],
+        },
+      ],
+      [
+        'batch1-path-candidates',
+        {
+          budgetGroup: 'shared',
+          loadPhase: 'transition-prefetch',
+          optional: true,
+          packId: 'held-path-candidates',
+        },
+      ],
+      [
+        'batch2-runtime-decor',
+        {
+          budgetGroup: 'shared',
+          loadPhase: 'zone-entry',
+          packId: 'shared-zone-visuals',
+          zoneIds: ['catacombes_service_tunnels'],
+          zoneKinds: ['city', 'metro', 'restaurant', 'nature'],
+        },
+      ],
+    ]);
 
     for (const group of atlasGroups.groups) {
       expect(group.output.image).toMatch(

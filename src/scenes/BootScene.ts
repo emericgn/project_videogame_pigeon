@@ -134,12 +134,18 @@ import type {
   InventoryState,
   Vector3State,
 } from '../runtime/saveState';
-import { defaultVisualTheme } from '../themes/defaultVisualTheme';
+import {
+  defaultVisualTheme,
+  defaultVisualThemeAssetPackLoaders,
+} from '../themes/defaultVisualTheme';
 import {
   resolveVisualWorldSpriteAnimationFrame,
+  type VisualThemeAssetPackLoaderMap,
+  type VisualThemeAssetPackManifest,
   type VisualWorldSpriteAnimationManifest,
   type VisualWorldSpriteFrame,
   type VisualThemeAtlasManifest,
+  type VisualZoneKind,
   type VisualSpriteManifest,
   type VisualWorldSpriteManifest,
 } from '../themes/visualTheme';
@@ -197,7 +203,8 @@ interface VisualThemeTextureResolution {
   readonly frame?: number | string;
   readonly atlas?: VisualThemeAtlasManifest;
   readonly atlasFrameKey?: string;
-  readonly loadSource: VisualThemeAssetLoadSource;
+  readonly fallbackReason?: string;
+  readonly loadSource: VisualThemeAssetLoadSource | 'missing';
 }
 interface VisualThemeAtlasDebugState {
   readonly atlasId: string;
@@ -236,6 +243,7 @@ const CAMERA_FOLLOW_LERP = 0.12;
 const POSITION_SAVE_INTERVAL_MS = 500;
 const SETTINGS_VOLUME_STEP = 0.1;
 const FRAME_RATE_SAMPLE_SIZE = 120;
+const MISSING_VISUAL_TEXTURE_ID = 'missing-visual-placeholder';
 const PLAYER_IDLE_SPRITE_ID = 'player-idle-32x48';
 const PLAYER_RUN_SPRITE_ID = 'player-run-32x48-sheet';
 const PLAYER_PART_BASE_Y = {
@@ -255,6 +263,8 @@ const uiPanelMessageIds = {
 
 export class BootScene extends Phaser.Scene {
   private readonly visualTheme = defaultVisualTheme;
+  private readonly visualThemeAssetPackLoaders: VisualThemeAssetPackLoaderMap =
+    defaultVisualThemeAssetPackLoaders;
   private readonly audioThemeRuntime = createAudioThemeRuntime(defaultAudioTheme);
   private actionKeys!: ActionKeys;
   private player!: Phaser.GameObjects.Container;
@@ -329,16 +339,24 @@ export class BootScene extends Phaser.Scene {
   private terraceQuestState!: TerraceRuntimeState;
   private genericQuestRuntimeState!: GenericQuestRuntimeState;
   private visualState: PlayerVisualState = 'idle';
+  private readonly failedVisualPackReasons = new Map<string, string>();
+  private readonly loadedVisualPackIds = new Set<string>();
+  private readonly visualPackLoadPromises = new Map<string, Promise<void>>();
+  private readonly loadingVisualPackIds = new Set<string>();
+  private sceneReady = false;
+  private zoneTransitionInProgress = false;
 
   constructor() {
     super('boot');
   }
 
-  preload(): void {
-    this.loadVisualThemeSprites();
-  }
+  preload(): void {}
 
   create(): void {
+    void this.createScene();
+  }
+
+  private async createScene(): Promise<void> {
     this.settings = loadGameSettings();
     const snapshot = loadFirstPlayableSnapshot();
 
@@ -376,6 +394,8 @@ export class BootScene extends Phaser.Scene {
     );
 
     const playerStart = this.getInitialPlayerPosition(snapshot);
+    this.ensureMissingVisualTexture();
+    await this.ensureVisualPacksForZone(this.currentZone, true);
     this.renderZone(this.currentZone);
     this.applyPixelTextureFiltering();
     this.createPlayer(playerStart);
@@ -402,10 +422,15 @@ export class BootScene extends Phaser.Scene {
     );
     this.cameras.main.setDeadzone(150, 112);
     this.cameras.main.fadeIn(280, 21, 32, 51);
+    this.sceneReady = true;
   }
 
   update(_time: number, delta: number): void {
     this.recordFrameRateSample(delta);
+
+    if (!this.sceneReady) {
+      return;
+    }
 
     if (this.wasActionJustDown('restart')) {
       this.restartFirstPlayable();
@@ -413,7 +438,7 @@ export class BootScene extends Phaser.Scene {
     }
 
     this.handleUiInput();
-    const uiBlocking = this.isUiBlocking();
+    const uiBlocking = this.isUiBlocking() || this.zoneTransitionInProgress;
 
     if (uiBlocking) {
       this.pendingTapActions.delete('interact');
@@ -1326,6 +1351,7 @@ export class BootScene extends Phaser.Scene {
       texture.textureKey,
       texture.frame,
     );
+    const pack = this.getVisualThemeAssetPackForSprite(visualSprite.id);
     const origin = placement.origin ?? { x: 0.5, y: 0.5 };
     sprite
       .setOrigin(origin.x, origin.y)
@@ -1344,8 +1370,12 @@ export class BootScene extends Phaser.Scene {
       approvedForProjectUse: visualSprite.approval?.approvedForProjectUse,
       atlasFrameKey: texture.atlasFrameKey,
       atlasId: texture.atlas?.id,
+      budgetGroup: pack?.budgetGroup,
+      fallbackReason: texture.fallbackReason,
       frame: initialFrame === undefined ? undefined : String(initialFrame),
       loadSource: texture.loadSource,
+      loadPhase: pack?.loadPhase,
+      packId: pack?.id,
       sourcePath: `${this.visualTheme.assetRoot}/${visualSprite.source.path}`,
       targetId: placement.target.id,
       targetKind: placement.target.kind,
@@ -1431,6 +1461,7 @@ export class BootScene extends Phaser.Scene {
           runtime.currentFrame = frameState.frame;
           runtime.debugVisual.atlasFrameKey = texture.atlasFrameKey;
           runtime.debugVisual.atlasId = texture.atlas?.id;
+          runtime.debugVisual.fallbackReason = texture.fallbackReason;
           runtime.debugVisual.loadSource = texture.loadSource;
           runtime.debugVisual.textureKey = runtime.sprite.texture.key;
         }
@@ -1462,22 +1493,191 @@ export class BootScene extends Phaser.Scene {
     };
   }
 
-  private loadVisualThemeSprites(): void {
-    for (const atlas of this.visualTheme.atlases) {
-      const imageRuntimeUrl = atlas.source.imageRuntimeUrl;
-      const metadataRuntimeUrl = atlas.source.metadataRuntimeUrl;
+  private async ensureVisualPacksForZone(
+    zone: FirstPlayableZone,
+    includeStartup: boolean,
+  ): Promise<void> {
+    const packIds = this.visualTheme.assetPacks
+      .filter((pack) =>
+        includeStartup
+          ? pack.loadPhase === 'startup' || this.visualPackTargetsZone(pack, zone)
+          : this.visualPackTargetsZone(pack, zone),
+      )
+      .map((pack) => pack.id);
 
-      if (!imageRuntimeUrl || !metadataRuntimeUrl) {
+    await this.loadVisualThemePacks(packIds);
+  }
+
+  private visualPackTargetsZone(
+    pack: VisualThemeAssetPackManifest,
+    zone: FirstPlayableZone,
+  ): boolean {
+    if (pack.loadPhase === 'startup') {
+      return false;
+    }
+
+    const visualZoneKind = this.getVisualZoneKind(zone);
+
+    return (
+      pack.zoneIds?.includes(zone.id) === true ||
+      (visualZoneKind !== undefined &&
+        pack.zoneKinds?.includes(visualZoneKind) === true)
+    );
+  }
+
+  private getVisualZoneKind(zone: FirstPlayableZone): VisualZoneKind | undefined {
+    if (
+      zone.kind === 'city' ||
+      zone.kind === 'metro' ||
+      zone.kind === 'restaurant' ||
+      zone.kind === 'nature'
+    ) {
+      return zone.kind;
+    }
+
+    return undefined;
+  }
+
+  private async loadVisualThemePacks(packIds: readonly string[]): Promise<void> {
+    const requestedPackIds = [...new Set(packIds)];
+    const inFlightLoads = requestedPackIds
+      .map((packId) => this.visualPackLoadPromises.get(packId))
+      .filter((promise): promise is Promise<void> => promise !== undefined);
+    const uniquePackIds = requestedPackIds.filter(
+      (packId) =>
+        !this.loadedVisualPackIds.has(packId) &&
+        !this.visualPackLoadPromises.has(packId),
+    );
+    const currentBatchLoads = [...new Set(this.visualPackLoadPromises.values())];
+
+    if (uniquePackIds.length === 0) {
+      await Promise.all(inFlightLoads);
+      return;
+    }
+
+    if (currentBatchLoads.length > 0) {
+      await Promise.all(currentBatchLoads);
+      await this.loadVisualThemePacks(packIds);
+      return;
+    }
+
+    const loadPromise = this.loadVisualThemePackBatch(uniquePackIds);
+    uniquePackIds.forEach((packId) => {
+      this.visualPackLoadPromises.set(packId, loadPromise);
+    });
+
+    try {
+      await Promise.all([...inFlightLoads, loadPromise]);
+    } finally {
+      uniquePackIds.forEach((packId) => {
+        if (this.visualPackLoadPromises.get(packId) === loadPromise) {
+          this.visualPackLoadPromises.delete(packId);
+        }
+      });
+    }
+  }
+
+  private async loadVisualThemePackBatch(
+    uniquePackIds: readonly string[],
+  ): Promise<void> {
+    if (uniquePackIds.length === 0) {
+      return;
+    }
+
+    let queuedAssetCount = 0;
+
+    for (const packId of uniquePackIds) {
+      const pack = this.getVisualThemeAssetPack(packId);
+      const loader = this.visualThemeAssetPackLoaders[packId];
+
+      if (!pack || !loader) {
+        this.failedVisualPackReasons.set(
+          packId,
+          'Missing visual asset pack loader.',
+        );
+        this.loadedVisualPackIds.add(packId);
         continue;
       }
 
-      this.load.atlas(atlas.id, imageRuntimeUrl, metadataRuntimeUrl);
+      this.loadingVisualPackIds.add(packId);
+
+      try {
+        const runtimePack = await loader();
+        queuedAssetCount += this.queueVisualThemeRuntimePack(pack, runtimePack);
+        this.loadedVisualPackIds.add(packId);
+      } catch (error) {
+        this.failedVisualPackReasons.set(
+          packId,
+          error instanceof Error ? error.message : String(error),
+        );
+        this.loadedVisualPackIds.add(packId);
+      } finally {
+        this.loadingVisualPackIds.delete(packId);
+      }
     }
 
-    for (const sprite of this.visualTheme.sprites) {
-      const runtimeUrl = sprite.source.runtimeUrl;
+    if (queuedAssetCount > 0) {
+      await this.startQueuedVisualThemeLoad();
+      this.applyPixelTextureFiltering();
+    }
+  }
 
+  private queueVisualThemeRuntimePack(
+    pack: VisualThemeAssetPackManifest,
+    runtimePack: {
+      readonly id: string;
+      readonly sprites?: Readonly<Record<string, string>>;
+      readonly atlases?: Readonly<
+        Record<
+          string,
+          {
+            readonly imageRuntimeUrl: string;
+            readonly metadataRuntimeUrl: string;
+          }
+        >
+      >;
+    },
+  ): number {
+    let queuedAssetCount = 0;
+    const missingRuntimeEntries: string[] = [];
+
+    if (runtimePack.id !== pack.id) {
+      this.failedVisualPackReasons.set(
+        pack.id,
+        `Runtime pack id '${runtimePack.id}' does not match manifest pack id '${pack.id}'.`,
+      );
+      return 0;
+    }
+
+    for (const atlasId of pack.atlasIds ?? []) {
+      if (this.textures.exists(atlasId)) {
+        continue;
+      }
+
+      const atlasRuntime = runtimePack.atlases?.[atlasId];
+      if (!atlasRuntime) {
+        missingRuntimeEntries.push(`atlas:${atlasId}`);
+        continue;
+      }
+
+      this.load.atlas(
+        atlasId,
+        atlasRuntime.imageRuntimeUrl,
+        atlasRuntime.metadataRuntimeUrl,
+      );
+      queuedAssetCount += 1;
+    }
+
+    for (const spriteId of pack.spriteIds ?? []) {
+      const sprite = this.getVisualThemeSprite(spriteId);
+
+      if (!sprite || sprite.atlas || this.textures.exists(sprite.id)) {
+        continue;
+      }
+
+      const runtimeUrl = runtimePack.sprites?.[sprite.id];
       if (!runtimeUrl) {
+        missingRuntimeEntries.push(`sprite:${sprite.id}`);
         continue;
       }
 
@@ -1488,7 +1688,46 @@ export class BootScene extends Phaser.Scene {
       } else {
         this.load.image(sprite.id, runtimeUrl);
       }
+      queuedAssetCount += 1;
     }
+
+    if (missingRuntimeEntries.length > 0) {
+      this.failedVisualPackReasons.set(
+        pack.id,
+        `Missing runtime URL entries: ${missingRuntimeEntries.join(', ')}.`,
+      );
+    }
+
+    return queuedAssetCount;
+  }
+
+  private startQueuedVisualThemeLoad(): Promise<void> {
+    return new Promise((resolve) => {
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => {
+        resolve();
+      });
+      this.load.start();
+    });
+  }
+
+  private ensureMissingVisualTexture(): void {
+    if (this.textures.exists(MISSING_VISUAL_TEXTURE_ID)) {
+      return;
+    }
+
+    const graphics = this.add.graphics().setVisible(false);
+    graphics.fillStyle(0xff4fd8, 1);
+    graphics.fillRect(0, 0, 32, 32);
+    graphics.fillStyle(0x151515, 1);
+    graphics.fillRect(4, 4, 24, 24);
+    graphics.lineStyle(3, 0x7df9ff, 1);
+    graphics.lineBetween(5, 5, 27, 27);
+    graphics.lineBetween(27, 5, 5, 27);
+    graphics.generateTexture(MISSING_VISUAL_TEXTURE_ID, 32, 32);
+    graphics.destroy();
+    this.textures
+      .get(MISSING_VISUAL_TEXTURE_ID)
+      .setFilter(Phaser.Textures.FilterMode.NEAREST);
   }
 
   private applyPixelTextureFiltering(): void {
@@ -1540,6 +1779,7 @@ export class BootScene extends Phaser.Scene {
   private resolveVisualThemeTexture(
     sprite: VisualSpriteManifest,
     frame?: number | string,
+    options: { readonly allowFallback: boolean } = { allowFallback: true },
   ): VisualThemeTextureResolution | undefined {
     if (sprite.atlas) {
       const atlas = this.getVisualThemeAtlas(sprite.atlas.atlasId);
@@ -1561,7 +1801,28 @@ export class BootScene extends Phaser.Scene {
     }
 
     if (!this.textures.exists(sprite.id)) {
-      return undefined;
+      if (!options.allowFallback) {
+        return undefined;
+      }
+
+      const pack = this.getVisualThemeAssetPackForSprite(sprite.id);
+      if (pack?.fallback?.kind === 'skip') {
+        return undefined;
+      }
+
+      const fallbackReason =
+        pack?.fallback?.reason ??
+        this.failedVisualPackReasons.get(pack?.id ?? '') ??
+        'Visual asset texture missing; rendering placeholder.';
+
+      this.ensureMissingVisualTexture();
+
+      return {
+        fallbackReason,
+        frame: undefined,
+        loadSource: 'missing',
+        textureKey: MISSING_VISUAL_TEXTURE_ID,
+      };
     }
 
     return {
@@ -1592,6 +1853,28 @@ export class BootScene extends Phaser.Scene {
     atlasId: string,
   ): VisualThemeAtlasManifest | undefined {
     return this.visualTheme.atlases.find((atlas) => atlas.id === atlasId);
+  }
+
+  private getVisualThemeAssetPack(
+    packId: string,
+  ): VisualThemeAssetPackManifest | undefined {
+    return this.visualTheme.assetPacks.find((pack) => pack.id === packId);
+  }
+
+  private getVisualThemeAssetPackForSprite(
+    spriteId: string,
+  ): VisualThemeAssetPackManifest | undefined {
+    return this.visualTheme.assetPacks.find((pack) =>
+      pack.spriteIds?.includes(spriteId),
+    );
+  }
+
+  private getVisualThemeAssetPackForAtlas(
+    atlasId: string,
+  ): VisualThemeAssetPackManifest | undefined {
+    return this.visualTheme.assetPacks.find((pack) =>
+      pack.atlasIds?.includes(atlasId),
+    );
   }
 
   private createPlayer(position: Vector3State): void {
@@ -3198,7 +3481,22 @@ export class BootScene extends Phaser.Scene {
 
     if (this.getActiveInteractionId(activeInteraction) !== previousTargetId) {
       this.dispatchAudioEvent(audioEventIds.interactionPrompt);
+      this.prefetchExitVisualPacks(activeInteraction);
     }
+  }
+
+  private prefetchExitVisualPacks(activeInteraction: ActiveInteraction): void {
+    if (activeInteraction.kind !== 'exit') {
+      return;
+    }
+
+    const transition = resolveZoneExit(
+      firstPlayableContent,
+      this.currentZone.id,
+      activeInteraction.exit.id,
+    );
+
+    void this.ensureVisualPacksForZone(transition.targetZone, false);
   }
 
   private getNearestInteraction(): ActiveInteraction | undefined {
@@ -3364,7 +3662,7 @@ export class BootScene extends Phaser.Scene {
     this.dispatchAudioEvent(audioEventIds.interactionConfirm);
 
     if (this.activeInteraction.kind === 'exit') {
-      this.useZoneExit(this.activeInteraction.exit);
+      void this.useZoneExit(this.activeInteraction.exit);
       return;
     }
 
@@ -3401,30 +3699,40 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
-  private useZoneExit(exit: ContentPackZoneExit): void {
+  private async useZoneExit(exit: ContentPackZoneExit): Promise<void> {
+    if (this.zoneTransitionInProgress) {
+      return;
+    }
+
     const transition = resolveZoneExit(
       firstPlayableContent,
       this.currentZone.id,
       exit.id,
     );
 
-    this.renderZone(transition.targetZone);
-    this.player.setPosition(
-      transition.targetSpawn.position.x,
-      transition.targetSpawn.position.y,
-    );
-    this.updateFacing(transition.targetSpawn.facing);
-    this.movementVelocity = { x: 0, y: 0 };
-    this.movementSpeedRatio = 0;
-    this.dialoguePanel.setVisible(false);
-    this.hudZoneText?.setText(this.getZoneDisplayName(transition.targetZone));
-    this.rebuildMapPanel();
-    this.updateCameraFocus();
-    this.updatePlayerDepth();
-    this.updatePlayerVisuals();
-    this.cameras.main.fadeIn(220, 21, 32, 51);
-    this.dispatchZoneEnter(transition.targetZone);
-    this.persistSnapshot();
+    this.zoneTransitionInProgress = true;
+    try {
+      await this.ensureVisualPacksForZone(transition.targetZone, false);
+      this.renderZone(transition.targetZone);
+      this.player.setPosition(
+        transition.targetSpawn.position.x,
+        transition.targetSpawn.position.y,
+      );
+      this.updateFacing(transition.targetSpawn.facing);
+      this.movementVelocity = { x: 0, y: 0 };
+      this.movementSpeedRatio = 0;
+      this.dialoguePanel.setVisible(false);
+      this.hudZoneText?.setText(this.getZoneDisplayName(transition.targetZone));
+      this.rebuildMapPanel();
+      this.updateCameraFocus();
+      this.updatePlayerDepth();
+      this.updatePlayerVisuals();
+      this.cameras.main.fadeIn(220, 21, 32, 51);
+      this.dispatchZoneEnter(transition.targetZone);
+      this.persistSnapshot();
+    } finally {
+      this.zoneTransitionInProgress = false;
+    }
   }
 
   private useCafeOwnerInteraction(): void {
@@ -4448,6 +4756,7 @@ export class BootScene extends Phaser.Scene {
     const visualDebugState = {
       visualAssets: this.getVisualAssetDebugState(),
       visualAtlases: this.getVisualAtlasDebugState(),
+      visualPacks: this.getVisualPackDebugState(),
     };
     const questDebugStates = this.getQuestDebugStates();
 
@@ -4683,18 +4992,25 @@ export class BootScene extends Phaser.Scene {
     atlasFrameKey?: string;
     atlasImagePath?: string;
     atlasMetadataPath?: string;
+    budgetGroup?: string;
+    fallbackReason?: string;
+    loadPhase?: string;
     loadSource: 'atlas' | 'direct-png' | 'missing';
     loaded: boolean;
+    packId?: string;
     sourcePath: string;
     textureKey?: string;
   }[] {
     return this.visualTheme.sprites.map((sprite) => {
-      const texture = this.resolveVisualThemeTexture(sprite);
+      const texture = this.resolveVisualThemeTexture(sprite, undefined, {
+        allowFallback: false,
+      });
       const atlas = texture?.atlas ?? (
         sprite.atlas
           ? this.getVisualThemeAtlas(sprite.atlas.atlasId)
           : undefined
       );
+      const pack = this.getVisualThemeAssetPackForSprite(sprite.id);
 
       return {
         assetId: sprite.id,
@@ -4705,8 +5021,14 @@ export class BootScene extends Phaser.Scene {
         atlasFrameKey: texture?.atlasFrameKey ?? sprite.atlas?.frameKey,
         atlasImagePath: atlas?.source.imagePath,
         atlasMetadataPath: atlas?.source.metadataPath,
+        budgetGroup: pack?.budgetGroup,
+        fallbackReason:
+          texture?.fallbackReason ??
+          this.failedVisualPackReasons.get(pack?.id ?? ''),
         loaded: Boolean(texture),
+        loadPhase: pack?.loadPhase,
         loadSource: texture?.loadSource ?? 'missing',
+        packId: pack?.id,
         sourcePath: `${this.visualTheme.assetRoot}/${sprite.source.path}`,
         textureKey: texture?.textureKey,
       };
@@ -4716,16 +5038,49 @@ export class BootScene extends Phaser.Scene {
   private getVisualAtlasDebugState(): VisualThemeAtlasDebugState[] {
     return this.visualTheme.atlases.map((atlas) => {
       const loaded = this.textures.exists(atlas.id);
+      const pack = this.getVisualThemeAssetPackForAtlas(atlas.id);
 
       return {
         atlasId: atlas.id,
+        budgetGroup: pack?.budgetGroup,
+        fallbackReason: this.failedVisualPackReasons.get(pack?.id ?? ''),
         groupId: atlas.groupId,
         imagePath: atlas.source.imagePath,
+        loadPhase: pack?.loadPhase,
         loaded,
         metadataPath: atlas.source.metadataPath,
+        packId: pack?.id,
         textureKey: loaded ? atlas.id : undefined,
       };
     });
+  }
+
+  private getVisualPackDebugState(): {
+    atlasIds: readonly string[];
+    budgetGroup: string;
+    failedReason?: string;
+    loadPhase: string;
+    loaded: boolean;
+    loading: boolean;
+    optional: boolean;
+    packId: string;
+    spriteIds: readonly string[];
+    zoneIds?: readonly string[];
+    zoneKinds?: readonly string[];
+  }[] {
+    return this.visualTheme.assetPacks.map((pack) => ({
+      atlasIds: pack.atlasIds ?? [],
+      budgetGroup: pack.budgetGroup,
+      failedReason: this.failedVisualPackReasons.get(pack.id),
+      loaded: this.loadedVisualPackIds.has(pack.id),
+      loading: this.loadingVisualPackIds.has(pack.id),
+      loadPhase: pack.loadPhase,
+      optional: pack.optional ?? false,
+      packId: pack.id,
+      spriteIds: pack.spriteIds ?? [],
+      zoneIds: pack.zoneIds,
+      zoneKinds: pack.zoneKinds,
+    }));
   }
 
   private resolveSavedZone(zoneId: string): FirstPlayableZone {

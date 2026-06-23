@@ -1,40 +1,9 @@
 import { FIRST_PLAYABLE_CONTENT_PACK_ID } from '../content/firstPlayableIds';
 import {
   loadVisualTheme,
+  type VisualThemeAssetPackLoaderMap,
   type VisualThemeManifest,
 } from './visualTheme';
-import craftpixHuntBlackGrouseFlightSheetUrl from '../../assets/processed/characters/craftpix-hunt-black-grouse-flight-32x32-sheet.png';
-import craftpixHuntHareWalkSheetUrl from '../../assets/processed/characters/craftpix-hunt-hare-walk-32x32-sheet.png';
-import craftpixStalingradStationRegular1IdleSheetUrl from '../../assets/processed/characters/craftpix-stalingrad-station-regular-1-idle-128x128-sheet.png';
-import craftpixStreetCat1WalkSheetUrl from '../../assets/processed/characters/craftpix-street-cat-1-walk-48x48-sheet.png';
-import craftpixStreetDog1WalkSheetUrl from '../../assets/processed/characters/craftpix-street-dog-1-walk-48x48-sheet.png';
-import craftpixStreetRatWalkSheetUrl from '../../assets/processed/characters/craftpix-street-rat-walk-32x32-sheet.png';
-import forestLeaves32x32SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png';
-import forestRocks124x124SheetUrl from '../../assets/processed/props/bois-de-vincennes-forest-rocks-124x124-sheet.png';
-import forestTree1Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-1.png';
-import forestTree2Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-2.png';
-import forestTree3Url from '../../assets/processed/props/bois-de-vincennes-forest-tree-3.png';
-import forestTileset32x32Url from '../../assets/processed/tilesets/bois-de-vincennes-forest-tileset-32x32.png';
-import craftpixCrystalYellow3Url from '../../assets/processed/props/craftpix-crystal-yellow-3.png';
-import craftpixRuinsBrownGray2Url from '../../assets/processed/props/craftpix-ruins-brown-gray-2.png';
-import craftpixTopdownTreeBroken4Url from '../../assets/processed/props/craftpix-topdown-tree-broken-4.png';
-import craftpixTopdownTreePlain2Url from '../../assets/processed/props/craftpix-topdown-tree-plain-2.png';
-import craftpixUndeadBones6Url from '../../assets/processed/props/craftpix-undead-bones-6.png';
-import craftpixGlassblowerLightAnimationSheetUrl from '../../assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png';
-import craftpixCaveCrystalBlueGreenUrl from '../../assets/processed/props/craftpix-cave-crystal-blue-green-32x32.png';
-import craftpixCaveMushroom1LightUrl from '../../assets/processed/props/craftpix-cave-mushroom-1-light-32x32.png';
-import craftpixCloudWhiteShape2Url from '../../assets/processed/backgrounds/craftpix-cloud-white-shape-2-144x33.png';
-import craftpixForestChanterelles1Url from '../../assets/processed/props/craftpix-forest-chanterelles-1-32x32.png';
-import craftpixGreenZoneBench1Url from '../../assets/processed/props/craftpix-green-zone-bench-1-45x22.png';
-import craftpixGreenZoneBush17Url from '../../assets/processed/props/craftpix-green-zone-bush-17-50x25.png';
-import craftpixGreenZoneStone6Url from '../../assets/processed/props/craftpix-green-zone-stone-6-70x44.png';
-import craftpixLootEnvelopeUrl from '../../assets/processed/ui/craftpix-loot-envelope-32x32.png';
-import craftpixTopdownBushPinkFlowersUrl from '../../assets/processed/props/craftpix-topdown-bush-pink-flowers-32x32.png';
-import craftpixTopdownFern1Url from '../../assets/processed/props/craftpix-topdown-fern-1-32x32.png';
-import uiAtlasMetadataUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.json?url';
-import uiAtlasImageUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.png';
-import tinyHeroJumpDustSheetUrl from '../../assets/processed/vfx/craftpix-tiny-hero-jump-dust-sheet.png';
-import tinyHeroWalkDustSheetUrl from '../../assets/processed/vfx/craftpix-tiny-hero-walk-dust-sheet.png';
 
 export const DEFAULT_VISUAL_THEME_ID = 'paris_paper_cutout';
 
@@ -49,6 +18,35 @@ const projectApprovedOnly = {
 } as const;
 
 const uiAtlasId = 'ui-atlas';
+
+export const defaultVisualThemeAssetPackLoaders = {
+  'ui-startup': () =>
+    import('./parisPaperCutoutPacks/uiStartup').then((module) => module.default),
+  'shared-vfx-startup': () =>
+    import('./parisPaperCutoutPacks/sharedVfxStartup').then(
+      (module) => module.default,
+    ),
+  'shared-zone-visuals': () =>
+    import('./parisPaperCutoutPacks/sharedZoneVisuals').then(
+      (module) => module.default,
+    ),
+  'city-zone-visuals': () =>
+    import('./parisPaperCutoutPacks/cityZoneVisuals').then(
+      (module) => module.default,
+    ),
+  'metro-zone-visuals': () =>
+    import('./parisPaperCutoutPacks/metroZoneVisuals').then(
+      (module) => module.default,
+    ),
+  'nature-zone-visuals': () =>
+    import('./parisPaperCutoutPacks/natureZoneVisuals').then(
+      (module) => module.default,
+    ),
+  'interiors-zone-visuals': () =>
+    import('./parisPaperCutoutPacks/interiorsZoneVisuals').then(
+      (module) => module.default,
+    ),
+} satisfies VisualThemeAssetPackLoaderMap;
 
 function uiAtlasFrame(frameKey: string) {
   return {
@@ -71,8 +69,132 @@ export const defaultVisualThemeManifest = {
       source: {
         imagePath: 'assets/atlases/paris_paper_cutout/ui-atlas.png',
         metadataPath: 'assets/atlases/paris_paper_cutout/ui-atlas.json',
-        imageRuntimeUrl: uiAtlasImageUrl,
-        metadataRuntimeUrl: uiAtlasMetadataUrl,
+      },
+    },
+  ],
+  assetPacks: [
+    {
+      id: 'ui-startup',
+      budgetGroup: 'ui',
+      loadPhase: 'startup',
+      atlasIds: [uiAtlasId],
+      spriteIds: [
+        'craftpix-cyberpunk-icon-01-32x32',
+        'craftpix-cyberpunk-icon-08-32x32',
+        'craftpix-cyberpunk-icon-33-32x32',
+        'craftpix-undead-loot-icon-07-32x32',
+        'craftpix-mineral-icon-01-32x32',
+        'craftpix-mineral-icon-10-32x32',
+      ],
+      fallback: {
+        kind: 'placeholder',
+        reason: 'UI atlas missing during startup.',
+      },
+    },
+    {
+      id: 'shared-vfx-startup',
+      budgetGroup: 'shared',
+      loadPhase: 'startup',
+      spriteIds: [
+        'craftpix-tiny-hero-walk-dust-sheet',
+        'craftpix-tiny-hero-jump-dust-sheet',
+      ],
+      fallback: {
+        kind: 'skip',
+        reason: 'Optional movement VFX can be skipped when unavailable.',
+      },
+      optional: true,
+    },
+    {
+      id: 'shared-zone-visuals',
+      budgetGroup: 'shared',
+      loadPhase: 'zone-entry',
+      spriteIds: [
+        'craftpix-street-rat-walk-32x32-sheet',
+        'craftpix-street-cat-1-walk-48x48-sheet',
+        'craftpix-street-dog-1-walk-48x48-sheet',
+        'craftpix-green-zone-stone-6-70x44',
+        'craftpix-loot-envelope-32x32',
+      ],
+      zoneIds: ['catacombes_service_tunnels'],
+      zoneKinds: ['city', 'metro', 'restaurant', 'nature'],
+      fallback: {
+        kind: 'placeholder',
+        reason: 'Shared small zone visuals should remain visible if missing.',
+      },
+    },
+    {
+      id: 'city-zone-visuals',
+      budgetGroup: 'city',
+      loadPhase: 'zone-entry',
+      spriteIds: [
+        'craftpix-hunt-black-grouse-flight-32x32-sheet',
+        'craftpix-green-zone-bench-1-45x22',
+        'craftpix-ruins-brown-gray-2',
+      ],
+      zoneKinds: ['city'],
+      fallback: {
+        kind: 'placeholder',
+        reason: 'City-specific visuals should remain visible if missing.',
+      },
+    },
+    {
+      id: 'metro-zone-visuals',
+      budgetGroup: 'metro',
+      loadPhase: 'zone-entry',
+      spriteIds: ['craftpix-stalingrad-station-regular-1-idle-128x128-sheet'],
+      zoneIds: ['stalingrad_ticket_court'],
+      zoneKinds: ['metro'],
+      fallback: {
+        kind: 'placeholder',
+        reason: 'Metro ambience actor should remain visible if missing.',
+      },
+    },
+    {
+      id: 'nature-zone-visuals',
+      budgetGroup: 'nature',
+      loadPhase: 'zone-entry',
+      spriteIds: [
+        'bois-de-vincennes-forest-tileset-32x32',
+        'bois-de-vincennes-forest-rocks-124x124-sheet',
+        'bois-de-vincennes-forest-leaves-32x32-sheet',
+        'bois-de-vincennes-forest-tree-1',
+        'bois-de-vincennes-forest-tree-2',
+        'bois-de-vincennes-forest-tree-3',
+        'craftpix-topdown-tree-plain-2',
+        'craftpix-topdown-tree-broken-4',
+        'craftpix-green-zone-bush-17-50x25',
+        'craftpix-topdown-bush-pink-flowers-32x32',
+        'craftpix-topdown-fern-1-32x32',
+        'craftpix-forest-chanterelles-1-32x32',
+        'craftpix-cloud-white-shape-2-144x33',
+        'craftpix-hunt-hare-walk-32x32-sheet',
+      ],
+      zoneIds: ['bois_vincennes_night_clearing'],
+      zoneKinds: ['nature'],
+      fallback: {
+        kind: 'placeholder',
+        reason: 'Nature visuals should remain visible if missing.',
+      },
+    },
+    {
+      id: 'interiors-zone-visuals',
+      budgetGroup: 'interiors',
+      loadPhase: 'zone-entry',
+      spriteIds: [
+        'craftpix-undead-bones-6',
+        'craftpix-crystal-yellow-3',
+        'craftpix-glassblower-light-animation-sheet',
+        'craftpix-cave-crystal-blue-green-32x32',
+        'craftpix-cave-mushroom-1-light-32x32',
+      ],
+      zoneIds: [
+        'catacombes_service_tunnels',
+        'zone_marais_gallery_terrasse',
+      ],
+      fallback: {
+        kind: 'placeholder',
+        reason: 'Interior quest visuals should remain visible if missing.',
       },
     },
   ],
@@ -122,7 +244,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'tilesets/bois-de-vincennes-forest-tileset-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: forestTileset32x32Url,
       },
       size: {
         width: 320,
@@ -139,7 +260,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/bois-de-vincennes-forest-rocks-124x124-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: forestRocks124x124SheetUrl,
       },
       size: {
         width: 124,
@@ -156,7 +276,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/bois-de-vincennes-forest-leaves-32x32-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: forestLeaves32x32SheetUrl,
       },
       size: {
         width: 128,
@@ -173,7 +292,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/bois-de-vincennes-forest-tree-1.png',
         mimeType: 'image/png',
-        runtimeUrl: forestTree1Url,
       },
       size: {
         width: 48,
@@ -186,7 +304,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/bois-de-vincennes-forest-tree-2.png',
         mimeType: 'image/png',
-        runtimeUrl: forestTree2Url,
       },
       size: {
         width: 64,
@@ -199,7 +316,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/bois-de-vincennes-forest-tree-3.png',
         mimeType: 'image/png',
-        runtimeUrl: forestTree3Url,
       },
       size: {
         width: 48,
@@ -212,7 +328,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-topdown-tree-plain-2.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixTopdownTreePlain2Url,
       },
       size: {
         width: 64,
@@ -225,7 +340,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-topdown-tree-broken-4.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixTopdownTreeBroken4Url,
       },
       size: {
         width: 64,
@@ -238,7 +352,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-undead-bones-6.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixUndeadBones6Url,
       },
       size: {
         width: 64,
@@ -251,7 +364,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-crystal-yellow-3.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixCrystalYellow3Url,
       },
       size: {
         width: 32,
@@ -264,7 +376,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-ruins-brown-gray-2.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixRuinsBrownGray2Url,
       },
       size: {
         width: 80,
@@ -277,7 +388,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'vfx/craftpix-glassblower-light-animation-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixGlassblowerLightAnimationSheetUrl,
       },
       size: {
         width: 128,
@@ -372,7 +482,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'vfx/craftpix-tiny-hero-walk-dust-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: tinyHeroWalkDustSheetUrl,
       },
       size: {
         width: 192,
@@ -389,7 +498,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'vfx/craftpix-tiny-hero-jump-dust-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: tinyHeroJumpDustSheetUrl,
       },
       size: {
         width: 160,
@@ -406,7 +514,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'characters/craftpix-hunt-hare-walk-32x32-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixHuntHareWalkSheetUrl,
       },
       size: {
         width: 160,
@@ -423,7 +530,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'characters/craftpix-hunt-black-grouse-flight-32x32-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixHuntBlackGrouseFlightSheetUrl,
       },
       size: {
         width: 192,
@@ -440,7 +546,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'characters/craftpix-street-rat-walk-32x32-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixStreetRatWalkSheetUrl,
       },
       size: {
         width: 128,
@@ -457,7 +562,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'characters/craftpix-street-cat-1-walk-48x48-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixStreetCat1WalkSheetUrl,
       },
       size: {
         width: 288,
@@ -474,7 +578,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'characters/craftpix-street-dog-1-walk-48x48-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixStreetDog1WalkSheetUrl,
       },
       size: {
         width: 288,
@@ -491,7 +594,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'characters/craftpix-stalingrad-station-regular-1-idle-128x128-sheet.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixStalingradStationRegular1IdleSheetUrl,
       },
       size: {
         width: 768,
@@ -508,7 +610,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-green-zone-bush-17-50x25.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixGreenZoneBush17Url,
       },
       size: {
         width: 50,
@@ -521,7 +622,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-topdown-bush-pink-flowers-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixTopdownBushPinkFlowersUrl,
       },
       size: {
         width: 32,
@@ -534,7 +634,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-topdown-fern-1-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixTopdownFern1Url,
       },
       size: {
         width: 32,
@@ -547,7 +646,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-green-zone-stone-6-70x44.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixGreenZoneStone6Url,
       },
       size: {
         width: 70,
@@ -560,7 +658,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-forest-chanterelles-1-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixForestChanterelles1Url,
       },
       size: {
         width: 32,
@@ -573,7 +670,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-cave-crystal-blue-green-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixCaveCrystalBlueGreenUrl,
       },
       size: {
         width: 32,
@@ -586,7 +682,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-cave-mushroom-1-light-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixCaveMushroom1LightUrl,
       },
       size: {
         width: 32,
@@ -599,7 +694,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'props/craftpix-green-zone-bench-1-45x22.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixGreenZoneBench1Url,
       },
       size: {
         width: 45,
@@ -612,7 +706,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'backgrounds/craftpix-cloud-white-shape-2-144x33.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixCloudWhiteShape2Url,
       },
       size: {
         width: 144,
@@ -625,7 +718,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'ui/craftpix-loot-envelope-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: craftpixLootEnvelopeUrl,
       },
       size: {
         width: 32,
