@@ -35,6 +35,13 @@ export interface DebugQuestState {
   completed?: boolean;
 }
 
+export interface DebugAudioEvent {
+  eventId: string;
+  cueIds: readonly string[];
+  captions: readonly string[];
+  audible: boolean;
+}
+
 export interface DebugVisualAsset {
   assetId: string;
   sourcePath: string;
@@ -111,6 +118,7 @@ export interface ParisPigeonDebugState {
   performance?: {
     frameRate?: DebugFrameRateSample;
   };
+  recentAudioEvent?: DebugAudioEvent;
   updatedAt: number;
 }
 

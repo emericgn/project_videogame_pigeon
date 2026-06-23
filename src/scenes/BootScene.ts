@@ -3,7 +3,10 @@ import {
   audioEventIds,
   defaultAudioTheme,
 } from '../audio/defaultAudioTheme';
-import { createAudioThemeRuntime } from '../audio/audioTheme';
+import {
+  createAudioThemeRuntime,
+  type ResolvedAudioEvent,
+} from '../audio/audioTheme';
 import {
   defaultAppearanceCatalog,
   appearanceOptionIds,
@@ -35,6 +38,7 @@ import {
   TERRACE_TABLE_TWELVE_STAND_ID,
   TERRACE_UMBRELLA_COVER_ID,
   advanceTerraceQuest,
+  advanceTerraceQuestWithUpdate,
   getTerraceActiveObjectiveId,
   getTerraceObjectiveText,
   isTerraceCompleted,
@@ -43,7 +47,7 @@ import {
   type TerraceRuntimeState,
 } from '../game/terraceQuestState';
 import {
-  advanceQuestBibleRuntime,
+  advanceQuestBibleRuntimeWithUpdate,
   createQuestBibleSeedRewards,
   getActiveQuestBibleDefinition,
   getActiveQuestBibleObjective,
@@ -51,13 +55,17 @@ import {
   getQuestBibleInteractableStatus,
   getQuestBibleInteractionEvent,
   getQuestBibleObjectiveText,
+  getQuestBibleZoneEnterEvent,
   isQuestBibleComplete,
   isQuestBibleInteractable,
   questBibleQuestDefinitions,
-  unlockQuestBibleRuntime,
+  unlockQuestBibleRuntimeWithUpdate,
   withQuestBiblePrerequisiteRewards,
 } from '../game/questBibleRuntime';
-import type { GenericQuestRuntimeState } from '../game/genericQuestRuntime';
+import type {
+  GenericQuestAppliedEffect,
+  GenericQuestRuntimeState,
+} from '../game/genericQuestRuntime';
 import {
   firstPlayableContent,
   getFirstPlayableSpawn,
@@ -73,10 +81,15 @@ import {
 import {
   isDebugStateEnabled,
   publishDebugState,
+  type DebugAudioEvent,
   type DebugWorldVisual,
   type DebugFrameRateSample,
   type DebugQuestState,
 } from '../runtime/debugState';
+import {
+  publishUiTextState,
+  type UiTextPanelId,
+} from '../runtime/uiTextState';
 import {
   clearFirstPlayableSnapshot,
   loadFirstPlayableSnapshot,
@@ -145,6 +158,13 @@ type ActiveInteraction =
     };
 type PlayerVisualState = 'idle' | 'walk' | 'fly-hop';
 type UiPanelId = 'questLog' | 'inventory' | 'map';
+type UiLayoutMode = 'standard' | 'portrait';
+
+interface UiLayoutProfile {
+  readonly browserHeight: number;
+  readonly browserWidth: number;
+  readonly mode: UiLayoutMode;
+}
 
 interface QuestLogEntry {
   readonly questId: string;
@@ -160,6 +180,12 @@ interface InventoryDisplayEntry {
   readonly quantity: number;
   readonly source: 'inventory' | 'quest';
   readonly equippedSlotNames: readonly string[];
+}
+interface CurrentDialogueLineState {
+  readonly dialogueId: string;
+  readonly lineIndex: number;
+  readonly speaker: string;
+  readonly text: string;
 }
 type VisualThemeAssetLoadSource = 'atlas' | 'direct-png';
 interface VisualThemeTextureResolution {
@@ -184,6 +210,7 @@ const PLAYER_CAMERA_OFFSET_Y = 80;
 const BLOCKED_FEEDBACK_MS = 140;
 const VIEWPORT_WIDTH = 960;
 const VIEWPORT_HEIGHT = 540;
+const PORTRAIT_UI_BREAKPOINT = 520;
 const UI_DEPTH = 10_000;
 const PLAYER_FOOTPRINT = {
   width: 34,
@@ -284,6 +311,8 @@ export class BootScene extends Phaser.Scene {
   private movementSpeedRatio = 0;
   private readonly frameDeltaSamples: number[] = [];
   private readonly pendingTapActions = new Set<PlayerInputAction>();
+  private currentDialogueLine: CurrentDialogueLineState | null = null;
+  private recentAudioEvent: DebugAudioEvent | undefined;
   private questState!: CrumbCourierRuntimeState;
   private terraceQuestState!: TerraceRuntimeState;
   private genericQuestRuntimeState!: GenericQuestRuntimeState;
@@ -305,7 +334,7 @@ export class BootScene extends Phaser.Scene {
     this.terraceQuestState = this.unlockTerraceQuest(snapshot.terraceQuestState);
     this.genericQuestRuntimeState = this.syncQuestBibleRuntime(
       snapshot.genericQuestRuntimeState,
-    );
+    ).state;
     this.inventory = normalizeInventoryForCatalog(
       defaultEquipmentCatalog,
       snapshot.inventory,
@@ -1549,7 +1578,30 @@ export class BootScene extends Phaser.Scene {
     this.cameraTarget = this.add.zone(position.x, position.y, 1, 1);
   }
 
+  private getUiLayoutProfile(): UiLayoutProfile {
+    const browserWidth =
+      typeof window === 'undefined' ? VIEWPORT_WIDTH : window.innerWidth;
+    const browserHeight =
+      typeof window === 'undefined' ? VIEWPORT_HEIGHT : window.innerHeight;
+    const mode =
+      browserWidth <= PORTRAIT_UI_BREAKPOINT && browserHeight > browserWidth
+        ? 'portrait'
+        : 'standard';
+
+    return {
+      browserHeight,
+      browserWidth,
+      mode,
+    };
+  }
+
+  private isPortraitUiLayout(): boolean {
+    return this.getUiLayoutProfile().mode === 'portrait';
+  }
+
   private createHud(): void {
+    const layout = this.getUiLayoutProfile();
+    const portrait = layout.mode === 'portrait';
     const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
     const bodyFont = this.uiFont('body');
     const dialogueFont = this.uiFont('dialogue', 'body');
@@ -1557,17 +1609,24 @@ export class BootScene extends Phaser.Scene {
     const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
     const promptPanelColor = this.uiColor('promptPanel', 'overlayPanel', '#fff8e8');
     const promptTextColor = this.uiColor('promptText', 'panel', '#1d2732');
-    const viewportWidth =
-      typeof window === 'undefined'
-        ? this.scale.width
-        : Math.min(this.scale.width, window.innerWidth || this.scale.width);
-    const hudPanelWidth = Math.min(430, Math.max(300, viewportWidth - 40));
+    const viewportWidth = portrait
+      ? VIEWPORT_WIDTH
+      : (
+          typeof window === 'undefined'
+            ? this.scale.width
+            : Math.min(this.scale.width, window.innerWidth || this.scale.width)
+        );
+    const hudPanelWidth = portrait
+      ? 920
+      : Math.min(430, Math.max(300, viewportWidth - 40));
     const hudContentWidth = Math.max(260, hudPanelWidth - 38);
-    const compactHud = hudPanelWidth < 390;
-    const hudPanelHeight = compactHud ? 144 : 128;
-    const hudHeadingFontSize = compactHud ? '16px' : '18px';
-    const hudObjectiveFontSize = compactHud ? '15px' : '17px';
-    const hudInventoryY = compactHud ? 120 : 104;
+    const compactHud = !portrait && hudPanelWidth < 390;
+    const hudPanelHeight = portrait ? 176 : compactHud ? 144 : 128;
+    const hudHeadingFontSize = portrait ? '32px' : compactHud ? '16px' : '18px';
+    const hudStatusFontSize = portrait ? '22px' : '14px';
+    const hudObjectiveFontSize = portrait ? '27px' : compactHud ? '15px' : '17px';
+    const hudInventoryFontSize = portrait ? '21px' : '13px';
+    const hudInventoryY = portrait ? 138 : compactHud ? 120 : 104;
 
     const hudPanel = this.add
       .container(20, 18)
@@ -1622,9 +1681,9 @@ export class BootScene extends Phaser.Scene {
     this.hudQuestStatusText = this.add.text(18, 42, '', {
       color: panelTextColor,
       fontFamily: bodyFont,
-      fontSize: '14px',
+      fontSize: hudStatusFontSize,
     });
-    this.objectiveText = this.add.text(18, 66, '', {
+    this.objectiveText = this.add.text(18, portrait ? 76 : 66, '', {
       color: panelTextColor,
       fixedWidth: hudContentWidth,
       fontFamily: bodyFont,
@@ -1635,7 +1694,7 @@ export class BootScene extends Phaser.Scene {
       color: panelTextColor,
       fixedWidth: hudContentWidth,
       fontFamily: bodyFont,
-      fontSize: '13px',
+      fontSize: hudInventoryFontSize,
     });
     hudPanel.add([
       this.hudQuestStatusText,
@@ -1643,22 +1702,40 @@ export class BootScene extends Phaser.Scene {
       this.hudInventoryText,
     ]);
 
+    const navPanelX = portrait ? 20 : 690;
+    const navPanelY = portrait ? 210 : 18;
+    const navPanelWidth = portrait ? 920 : 250;
+    const navPanelHeight = portrait ? 88 : 128;
     const navPanel = this.add
-      .container(690, 18)
+      .container(navPanelX, navPanelY)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH);
-    navPanel.add(this.createPanelBackground(250, 128, 'panel', 'panelBorder', 0.94));
+    navPanel.add(this.createPanelBackground(navPanelWidth, navPanelHeight, 'panel', 'panelBorder', 0.94));
+    const navRows = portrait
+      ? [
+          { x: 18, y: 48, width: 254 },
+          { x: 326, y: 48, width: 254 },
+          { x: 634, y: 48, width: 254 },
+        ]
+      : [
+          { x: 16, y: 42, width: 218 },
+          { x: 16, y: 70, width: 218 },
+          { x: 16, y: 98, width: 218 },
+        ];
     navPanel.add([
-      this.createPixelDivider(18, 37, 214, 'accent', 0.34),
-      this.add
-        .rectangle(16, 42, 218, 22, this.uiHexColor('panelInset', 'slotFill', '#111820'), 0.18)
-        .setOrigin(0),
-      this.add
-        .rectangle(16, 70, 218, 22, this.uiHexColor('panelInset', 'slotFill', '#111820'), 0.18)
-        .setOrigin(0),
-      this.add
-        .rectangle(16, 98, 218, 22, this.uiHexColor('panelInset', 'slotFill', '#111820'), 0.18)
-        .setOrigin(0),
+      this.createPixelDivider(18, 37, navPanelWidth - 36, 'accent', 0.34),
+      ...navRows.map((row) =>
+        this.add
+          .rectangle(
+            row.x,
+            row.y - 2,
+            row.width,
+            portrait ? 30 : 22,
+            this.uiHexColor('panelInset', 'slotFill', '#111820'),
+            0.18,
+          )
+          .setOrigin(0),
+      ),
     ]);
     this.hudKitTitleText = this.add.text(
       18,
@@ -1667,40 +1744,52 @@ export class BootScene extends Phaser.Scene {
       {
         color: accentColor,
         fontFamily: headingFont,
-        fontSize: '16px',
+        fontSize: portrait ? '26px' : '16px',
         fontStyle: 'bold',
       },
     );
     navPanel.add(this.hudKitTitleText);
     this.hudPanelNavTexts = {
       questLog: this.createHudNavText(
-        18,
-        44,
+        portrait ? 24 : 18,
+        portrait ? 48 : 44,
         'J',
         uiPanelMessageIds.questLog,
         'Quest',
+        portrait ? '24px' : '15px',
+        portrait ? 244 : 210,
       ),
       inventory: this.createHudNavText(
-        18,
-        72,
+        portrait ? 332 : 18,
+        portrait ? 48 : 72,
         'I',
         uiPanelMessageIds.inventory,
         'Bag',
+        portrait ? '24px' : '15px',
+        portrait ? 244 : 210,
       ),
-      map: this.createHudNavText(18, 100, 'M', uiPanelMessageIds.map, 'Map'),
+      map: this.createHudNavText(
+        portrait ? 640 : 18,
+        portrait ? 48 : 100,
+        'M',
+        uiPanelMessageIds.map,
+        'Map',
+        portrait ? '24px' : '15px',
+        portrait ? 244 : 210,
+      ),
     };
     navPanel.add(Object.values(this.hudPanelNavTexts));
 
     this.promptText = this.add
-      .text(480, 500, '', {
+      .text(480, portrait ? 502 : 500, '', {
         align: 'center',
         backgroundColor: promptPanelColor,
         color: promptTextColor,
-        fixedWidth: 520,
+        fixedWidth: portrait ? 880 : 520,
         fontFamily: bodyFont,
-        fontSize: '18px',
+        fontSize: portrait ? '32px' : '18px',
         fontStyle: 'bold',
-        padding: { x: 14, y: 10 },
+        padding: portrait ? { x: 18, y: 12 } : { x: 14, y: 10 },
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
@@ -1716,28 +1805,34 @@ export class BootScene extends Phaser.Scene {
       .setVisible(false);
 
     this.dialoguePanel = this.add
-      .container(480, 430)
+      .container(480, portrait ? 414 : 430)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 2)
       .setVisible(false);
+    const dialoguePanelWidth = portrait ? 900 : 820;
+    const dialoguePanelHeight = portrait ? 174 : 138;
+    const dialoguePanelLeft = -dialoguePanelWidth / 2;
+    const dialoguePanelTop = -dialoguePanelHeight / 2;
+    const dialogueSpeakerX = portrait ? -326 : -292;
+    const dialogueTextWidth = portrait ? 760 : 650;
     this.dialoguePanel.add([
-      this.createPanelBackground(820, 138, 'panel', 'panelBorder', 0.97).setPosition(-410, -69),
+      this.createPanelBackground(dialoguePanelWidth, dialoguePanelHeight, 'panel', 'panelBorder', 0.97).setPosition(dialoguePanelLeft, dialoguePanelTop),
       this.add
-        .rectangle(-392, -52, 86, 96, this.uiHexColor('promptPanel', 'overlayPanel', '#fff8e8'), 0.96)
+        .rectangle(dialoguePanelLeft + 18, dialoguePanelTop + 17, 86, dialoguePanelHeight - 42, this.uiHexColor('promptPanel', 'overlayPanel', '#fff8e8'), 0.96)
         .setOrigin(0)
         .setStrokeStyle(3, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.82),
       this.add
-        .rectangle(-382, -42, 12, 12, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.78)
+        .rectangle(dialoguePanelLeft + 28, dialoguePanelTop + 27, 12, 12, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.78)
         .setOrigin(0),
       this.add
-        .rectangle(-328, 22, 12, 12, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.58)
+        .rectangle(dialoguePanelLeft + 82, dialoguePanelTop + dialoguePanelHeight - 47, 12, 12, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.58)
         .setOrigin(0),
       this.add
-        .rectangle(-292, -52, 3, 96, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.62)
+        .rectangle(dialogueSpeakerX - 8, dialoguePanelTop + 17, 3, dialoguePanelHeight - 42, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.62)
         .setOrigin(0),
       this.add.text(
-        -350,
-        -36,
+        dialoguePanelLeft + 60,
+        dialoguePanelTop + 33,
         this.t(firstPlayableMessageIds.ui.brandParis, 'PARIS'),
         {
           align: 'center',
@@ -1749,8 +1844,8 @@ export class BootScene extends Phaser.Scene {
         },
       ).setOrigin(0.5),
       this.add.text(
-        -350,
-        -12,
+        dialoguePanelLeft + 60,
+        dialoguePanelTop + 65,
         this.t(firstPlayableMessageIds.ui.brandPigeon, 'PIGEON'),
         {
           align: 'center',
@@ -1762,18 +1857,18 @@ export class BootScene extends Phaser.Scene {
         },
       ).setOrigin(0.5),
     ]);
-    this.dialogueSpeaker = this.add.text(-292, -52, '', {
+    this.dialogueSpeaker = this.add.text(dialogueSpeakerX, dialoguePanelTop + 18, '', {
       color: accentColor,
       fontFamily: dialogueFont,
-      fontSize: '18px',
+      fontSize: portrait ? '27px' : '18px',
       fontStyle: 'bold',
     });
-    this.dialogueText = this.add.text(-292, -22, '', {
+    this.dialogueText = this.add.text(dialogueSpeakerX, dialoguePanelTop + (portrait ? 58 : 47), '', {
       color: panelTextColor,
       fontFamily: dialogueFont,
-      fontSize: '18px',
-      lineSpacing: 5,
-      wordWrap: { width: 650 },
+      fontSize: portrait ? '28px' : '18px',
+      lineSpacing: portrait ? 8 : 5,
+      wordWrap: { width: dialogueTextWidth },
     });
     this.dialoguePanel.add([this.dialogueSpeaker, this.dialogueText]);
 
@@ -1848,40 +1943,53 @@ export class BootScene extends Phaser.Scene {
     key: string,
     labelId: MessageId,
     labelFallback: string,
+    fontSize = '15px',
+    fixedWidth = 210,
   ): Phaser.GameObjects.Text {
     return this.add.text(x, y, `${key}  ${this.t(labelId, labelFallback)}`, {
       color: this.uiColor('panelText', 'promptPanel', '#fff8e8'),
-      fixedWidth: 210,
+      fixedWidth,
       fontFamily: this.uiFont('body'),
-      fontSize: '15px',
+      fontSize,
       fontStyle: 'bold',
       padding: { x: 4, y: 2 },
     });
   }
 
   private createQuestLogPanel(): Phaser.GameObjects.Container {
+    const portrait = this.isPortraitUiLayout();
     const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
     const bodyFont = this.uiFont('body');
     const headingFont = this.uiFont('heading');
     const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
+    const panelX = portrait ? 24 : 92;
+    const panelY = portrait ? 34 : 82;
+    const panelWidth = portrait ? 912 : 776;
+    const panelHeight = portrait ? 472 : 360;
+    const innerWidth = portrait ? 856 : 720;
+    const summaryWidth = portrait ? 848 : 712;
+    const entryWidth = portrait ? 812 : 672;
+    const entryY = portrait ? 134 : 124;
+    const entryStep = portrait ? 58 : 36;
+    const entryHeight = portrait ? 46 : 28;
     const panel = this.add
-      .container(92, 82)
+      .container(panelX, panelY)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 5);
 
-    panel.add(this.createPanelBackground(776, 360, 'panel', 'panelBorder', 1));
+    panel.add(this.createPanelBackground(panelWidth, panelHeight, 'panel', 'panelBorder', 1));
     panel.add([
-      this.createPixelDivider(28, 56, 720, 'accent', 0.38),
-      this.createPixelDivider(28, 304, 720, 'panelHighlight', 0.18),
+      this.createPixelDivider(28, portrait ? 70 : 56, innerWidth, 'accent', 0.38),
+      this.createPixelDivider(28, panelHeight - 56, innerWidth, 'panelHighlight', 0.18),
     ]);
     panel.add(
       Array.from({ length: 5 }, (_, index) =>
         this.add
           .rectangle(
             36,
-            118 + index * 36,
-            704,
-            28,
+            (portrait ? 126 : 118) + index * entryStep,
+            portrait ? 844 : 704,
+            entryHeight,
             this.uiHexColor('panelInset', 'slotFill', '#111820'),
             0.18,
           )
@@ -1899,37 +2007,37 @@ export class BootScene extends Phaser.Scene {
         {
           color: accentColor,
           fontFamily: headingFont,
-          fontSize: '24px',
+          fontSize: portrait ? '34px' : '24px',
           fontStyle: 'bold',
         },
       ),
     );
     panel.add(
-      this.questLogSummaryText = this.add.text(28, 62, '', {
+      this.questLogSummaryText = this.add.text(28, portrait ? 78 : 62, '', {
         color: panelTextColor,
-        fixedWidth: 712,
+        fixedWidth: summaryWidth,
         fontFamily: bodyFont,
-        fontSize: '15px',
-        wordWrap: { width: 712 },
+        fontSize: portrait ? '22px' : '15px',
+        wordWrap: { width: summaryWidth },
       }),
     );
 
     this.questLogEntryTexts = Array.from({ length: 5 }, (_, index) => {
-      return this.add.text(52, 124 + index * 36, '', {
+      return this.add.text(52, entryY + index * entryStep, '', {
         color: panelTextColor,
-        fixedWidth: 672,
+        fixedWidth: entryWidth,
         fontFamily: bodyFont,
-        fontSize: '14px',
+        fontSize: portrait ? '20px' : '14px',
         fontStyle: 'bold',
-        wordWrap: { width: 672 },
+        wordWrap: { width: entryWidth },
       });
     });
     panel.add(this.questLogEntryTexts);
-    this.questLogFooterText = this.add.text(28, 318, '', {
+    this.questLogFooterText = this.add.text(28, panelHeight - 42, '', {
       color: panelTextColor,
-      fixedWidth: 720,
+      fixedWidth: innerWidth,
       fontFamily: bodyFont,
-      fontSize: '15px',
+      fontSize: portrait ? '22px' : '15px',
     });
     panel.add(this.questLogFooterText);
 
@@ -1937,28 +2045,38 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createInventoryPanel(): Phaser.GameObjects.Container {
+    const portrait = this.isPortraitUiLayout();
     const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
     const bodyFont = this.uiFont('body');
     const headingFont = this.uiFont('heading');
     const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
+    const panelX = portrait ? 24 : 112;
+    const panelY = portrait ? 34 : 76;
+    const panelWidth = portrait ? 912 : 736;
+    const panelHeight = portrait ? 472 : 372;
+    const innerWidth = portrait ? 856 : 680;
+    const itemWidth = portrait ? 808 : 640;
+    const itemY = portrait ? 124 : 112;
+    const itemStep = portrait ? 60 : 42;
+    const itemHeight = portrait ? 48 : 34;
     const panel = this.add
-      .container(112, 76)
+      .container(panelX, panelY)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 5);
 
-    panel.add(this.createPanelBackground(736, 372, 'panel', 'panelBorder', 1));
+    panel.add(this.createPanelBackground(panelWidth, panelHeight, 'panel', 'panelBorder', 1));
     panel.add([
-      this.createPixelDivider(28, 56, 680, 'accent', 0.38),
-      this.createPixelDivider(28, 304, 680, 'panelHighlight', 0.18),
+      this.createPixelDivider(28, portrait ? 70 : 56, innerWidth, 'accent', 0.38),
+      this.createPixelDivider(28, panelHeight - 68, innerWidth, 'panelHighlight', 0.18),
     ]);
     panel.add(
       Array.from({ length: 5 }, (_, index) =>
         this.add
           .rectangle(
             30,
-            102 + index * 42,
-            676,
-            34,
+            (portrait ? 114 : 102) + index * itemStep,
+            portrait ? 852 : 676,
+            itemHeight,
             this.uiHexColor('panelInset', 'slotFill', '#111820'),
             0.18,
           )
@@ -1970,35 +2088,35 @@ export class BootScene extends Phaser.Scene {
       this.add.text(28, 24, this.t(firstPlayableMessageIds.ui.inventoryTitle, 'Inventory'), {
         color: accentColor,
         fontFamily: headingFont,
-        fontSize: '24px',
+        fontSize: portrait ? '34px' : '24px',
         fontStyle: 'bold',
       }),
     );
     panel.add(
-      this.add.text(28, 62, this.getEquipmentCatalogDisplayName(), {
+      this.add.text(28, portrait ? 78 : 62, this.getEquipmentCatalogDisplayName(), {
         color: panelTextColor,
         fontFamily: bodyFont,
-        fontSize: '15px',
+        fontSize: portrait ? '22px' : '15px',
       }),
     );
 
     this.inventoryItemTexts = Array.from({ length: 5 }, (_, index) => {
-      return this.add.text(42, 112 + index * 42, '', {
+      return this.add.text(42, itemY + index * itemStep, '', {
         color: panelTextColor,
-        fixedWidth: 640,
+        fixedWidth: itemWidth,
         fontFamily: bodyFont,
-        fontSize: '17px',
+        fontSize: portrait ? '22px' : '17px',
         fontStyle: 'bold',
-        wordWrap: { width: 640 },
+        wordWrap: { width: itemWidth },
       });
     });
     panel.add(this.inventoryItemTexts);
-    this.equipmentText = this.add.text(42, 322, '', {
+    this.equipmentText = this.add.text(42, panelHeight - 54, '', {
       color: panelTextColor,
-      fixedWidth: 640,
+      fixedWidth: itemWidth,
       fontFamily: bodyFont,
-      fontSize: '15px',
-      wordWrap: { width: 640 },
+      fontSize: portrait ? '20px' : '15px',
+      wordWrap: { width: itemWidth },
     });
     panel.add(this.equipmentText);
 
@@ -2006,19 +2124,26 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createMapPanel(): Phaser.GameObjects.Container {
+    const portrait = this.isPortraitUiLayout();
     const accentColor = this.uiColor('accent', 'panelText', '#f0cf72');
     const bodyFont = this.uiFont('body');
     const headingFont = this.uiFont('heading');
     const panelTextColor = this.uiColor('panelText', 'promptPanel', '#fff8e8');
+    const panelX = portrait ? 90 : 584;
+    const panelY = portrait ? 38 : 156;
+    const panelWidth = portrait ? 780 : 350;
+    const panelHeight = portrait ? 460 : 356;
+    const mapWidth = portrait ? 700 : 296;
+    const mapHeight = portrait ? 286 : 178;
     const panel = this.add
-      .container(584, 156)
+      .container(panelX, panelY)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 5);
     const mapBounds = {
       x: 26,
-      y: 88,
-      width: 296,
-      height: 178,
+      y: portrait ? 98 : 88,
+      width: mapWidth,
+      height: mapHeight,
     };
     const mapZone = this.currentZone;
     const scaledMapWidth = mapZone.width;
@@ -2034,9 +2159,9 @@ export class BootScene extends Phaser.Scene {
     const renderedMapWidth = scaledMapWidth * this.mapScale;
     const renderedMapHeight = scaledMapHeight * this.mapScale;
 
-    panel.add(this.createPanelBackground(350, 356, 'panel', 'panelBorder', 1));
+    panel.add(this.createPanelBackground(panelWidth, panelHeight, 'panel', 'panelBorder', 1));
     panel.add([
-      this.createPixelDivider(26, 56, 296, 'accent', 0.38),
+      this.createPixelDivider(26, portrait ? 70 : 56, mapWidth, 'accent', 0.38),
       this.add
         .rectangle(
           mapBounds.x - 6,
@@ -2062,15 +2187,15 @@ export class BootScene extends Phaser.Scene {
       this.add.text(26, 24, this.t(firstPlayableMessageIds.ui.mapTitle, 'Map'), {
         color: accentColor,
         fontFamily: headingFont,
-        fontSize: '24px',
+        fontSize: portrait ? '34px' : '24px',
         fontStyle: 'bold',
       }),
     );
     panel.add(
-      this.add.text(26, 58, this.getZoneDisplayName(mapZone), {
+      this.add.text(26, portrait ? 76 : 58, this.getZoneDisplayName(mapZone), {
         color: panelTextColor,
         fontFamily: bodyFont,
-        fontSize: '15px',
+        fontSize: portrait ? '21px' : '15px',
       }),
     );
     panel.add(
@@ -2160,12 +2285,12 @@ export class BootScene extends Phaser.Scene {
       1,
     );
     this.mapPlayerMarker.setStrokeStyle(2, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.9);
-    this.mapObjectiveText = this.add.text(26, 294, '', {
+    this.mapObjectiveText = this.add.text(26, portrait ? 398 : 294, '', {
       color: panelTextColor,
-      fixedWidth: 296,
+      fixedWidth: mapWidth,
       fontFamily: bodyFont,
-      fontSize: '15px',
-      wordWrap: { width: 296 },
+      fontSize: portrait ? '21px' : '15px',
+      wordWrap: { width: mapWidth },
     });
     panel.add([
       this.mapObjectiveMarker,
@@ -2193,39 +2318,32 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createPauseOverlay(): Phaser.GameObjects.Container {
+    const portrait = this.isPortraitUiLayout();
     const bodyFont = this.uiFont('body');
     const headingFont = this.uiFont('heading');
     const overlayTextColor = this.uiColor('overlayText', 'panel', '#354148');
     const panelColor = this.uiColor('panel', 'promptText', '#1d2732');
+    const panelWidth = portrait ? 880 : 580;
+    const panelHeight = portrait ? 484 : 460;
+    const panelX = (VIEWPORT_WIDTH - panelWidth) / 2;
+    const panelY = portrait ? 28 : 40;
+    const contentX = panelX + 32;
+    const contentWidth = panelWidth - 64;
+    const menuY = portrait ? 128 : 140;
+    const settingsY = portrait ? 318 : 296;
     const overlay = this.add
       .container(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 10);
-    const menuRows = [
-      this.t(firstPlayableMessageIds.ui.pauseMenuResume, '{keys}  Resume', {
-        keys: this.formatActionControls('pause'),
-      }),
-      this.t(firstPlayableMessageIds.ui.pauseMenuQuestLog, '{keys}  Quest log', {
-        keys: this.formatActionControls('questLog'),
-      }),
-      this.t(firstPlayableMessageIds.ui.pauseMenuInventory, '{keys}  Inventory', {
-        keys: this.formatActionControls('inventory'),
-      }),
-      this.t(firstPlayableMessageIds.ui.pauseMenuMap, '{keys}  Map', {
-        keys: this.formatActionControls('map'),
-      }),
-      this.t(firstPlayableMessageIds.ui.pauseMenuRestart, '{keys}  Restart', {
-        keys: this.formatActionControls('restart'),
-      }),
-    ];
+    const menuRows = this.getPauseMenuRows();
 
-    this.settingsText = this.add.text(238, 296, '', {
+    this.settingsText = this.add.text(contentX, settingsY, '', {
       color: overlayTextColor,
-      fixedWidth: 484,
+      fixedWidth: contentWidth,
       fontFamily: bodyFont,
-      fontSize: '13px',
-      lineSpacing: 2,
-      wordWrap: { width: 484 },
+      fontSize: portrait ? '19px' : '13px',
+      lineSpacing: portrait ? 4 : 2,
+      wordWrap: { width: contentWidth },
     });
 
     overlay.add([
@@ -2239,37 +2357,37 @@ export class BootScene extends Phaser.Scene {
           0.72,
         )
         .setOrigin(0),
-      this.createPanelBackground(580, 460, 'overlayPanel', 'panel', 0.98).setPosition(190, 40),
-      this.createPixelDivider(232, 126, 496, 'accent', 0.42),
-      this.createPixelDivider(232, 278, 496, 'panel', 0.16),
+      this.createPanelBackground(panelWidth, panelHeight, 'overlayPanel', 'panel', 0.98).setPosition(panelX, panelY),
+      this.createPixelDivider(contentX - 6, portrait ? 118 : 126, contentWidth + 12, 'accent', 0.42),
+      this.createPixelDivider(contentX - 6, portrait ? 306 : 278, contentWidth + 12, 'panel', 0.16),
       this.add
-        .rectangle(222, 134, 516, 132, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.07)
+        .rectangle(contentX - 16, menuY - 6, contentWidth + 32, portrait ? 166 : 132, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.07)
         .setOrigin(0)
         .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.24),
       this.add
-        .rectangle(222, 286, 516, 184, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
+        .rectangle(contentX - 16, settingsY - 10, contentWidth + 32, portrait ? 158 : 184, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
         .setOrigin(0)
         .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.18),
       this.add.text(
         480,
-        98,
+        portrait ? 86 : 98,
         this.t(firstPlayableMessageIds.ui.pauseTitle, 'Paused'),
         {
           align: 'center',
           color: panelColor,
-          fixedWidth: 500,
+          fixedWidth: contentWidth,
           fontFamily: headingFont,
-          fontSize: '32px',
+          fontSize: portrait ? '44px' : '32px',
           fontStyle: 'bold',
         },
       ).setOrigin(0.5),
-      this.add.text(238, 140, menuRows.join('\n'), {
+      this.add.text(contentX, menuY, menuRows.join('\n'), {
         color: overlayTextColor,
-        fixedWidth: 484,
+        fixedWidth: contentWidth,
         fontFamily: bodyFont,
-        fontSize: '17px',
+        fontSize: portrait ? '25px' : '17px',
         fontStyle: 'bold',
-        lineSpacing: 8,
+        lineSpacing: portrait ? 10 : 8,
       }),
       this.settingsText,
     ]);
@@ -2283,10 +2401,14 @@ export class BootScene extends Phaser.Scene {
     title: string,
     body: string,
   ): Phaser.GameObjects.Container {
+    const portrait = this.isPortraitUiLayout();
     const bodyFont = this.uiFont('body');
     const headingFont = this.uiFont('heading');
     const overlayTextColor = this.uiColor('overlayText', 'panel', '#354148');
     const panelColor = this.uiColor('panel', 'promptText', '#1d2732');
+    const panelWidth = portrait ? 860 : 620;
+    const panelHeight = portrait ? 228 : 180;
+    const textWidth = portrait ? 760 : 560;
     const overlay = this.add
       .container(480, 270)
       .setScrollFactor(0)
@@ -2300,27 +2422,27 @@ export class BootScene extends Phaser.Scene {
         this.uiHexColor('overlayBackdrop', 'panel', '#111820'),
         0.72,
       ),
-      this.createPanelBackground(620, 180, 'overlayPanel', 'panel', 0.96).setPosition(-310, -90),
-      this.createPixelDivider(-268, -14, 536, 'accent', 0.44),
+      this.createPanelBackground(panelWidth, panelHeight, 'overlayPanel', 'panel', 0.96).setPosition(-panelWidth / 2, -panelHeight / 2),
+      this.createPixelDivider(-textWidth / 2, portrait ? -24 : -14, textWidth, 'accent', 0.44),
       this.add
-        .rectangle(-282, 4, 564, 72, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
+        .rectangle(-textWidth / 2, portrait ? 6 : 4, textWidth, portrait ? 96 : 72, this.uiHexColor('panel', 'promptText', '#1d2732'), 0.06)
         .setOrigin(0)
         .setStrokeStyle(1, this.uiHexColor('accent', 'accent', '#f0cf72'), 0.2),
-      this.add.text(0, -44, title, {
+      this.add.text(0, portrait ? -58 : -44, title, {
         align: 'center',
         color: panelColor,
-        fixedWidth: 560,
+        fixedWidth: textWidth,
         fontFamily: headingFont,
-        fontSize: '30px',
+        fontSize: portrait ? '40px' : '30px',
         fontStyle: 'bold',
       }).setOrigin(0.5),
-      this.add.text(0, 20, body, {
+      this.add.text(0, portrait ? 34 : 20, body, {
         align: 'center',
         color: overlayTextColor,
-        fixedWidth: 540,
+        fixedWidth: textWidth - 24,
         fontFamily: bodyFont,
-        fontSize: '18px',
-        wordWrap: { width: 520 },
+        fontSize: portrait ? '26px' : '18px',
+        wordWrap: { width: textWidth - 40 },
       }).setOrigin(0.5),
     ]);
 
@@ -2527,14 +2649,50 @@ export class BootScene extends Phaser.Scene {
     return this.settings.reducedMotion ? 1 : CAMERA_FOLLOW_LERP;
   }
 
+  private dispatchGenericContentEffects(
+    effects: readonly GenericQuestAppliedEffect[],
+  ): void {
+    for (const { effect } of effects) {
+      if (
+        effect.type === 'emit_content_effect' &&
+        effect.contentEffect.type === 'play-cue' &&
+        effect.contentEffect.id
+      ) {
+        this.dispatchAudioEvent(effect.contentEffect.id);
+      }
+    }
+  }
+
   private dispatchAudioEvent(eventId: string): void {
-    const hasAudibleCue = this.audioThemeRuntime
-      .resolveCuesForEvent(eventId)
-      .some((event) => getEffectiveAudioVolume(this.settings, event.bus.kind) > 0);
+    const resolvedEvents = this.audioThemeRuntime.resolveCuesForEvent(eventId);
+    const hasAudibleCue = resolvedEvents.some(
+      (event) => getEffectiveAudioVolume(this.settings, event.bus.kind) > 0,
+    );
+
+    this.recentAudioEvent = this.createDebugAudioEvent(
+      eventId,
+      resolvedEvents,
+      hasAudibleCue,
+    );
 
     if (hasAudibleCue) {
       this.audioThemeRuntime.dispatchEvent(eventId);
     }
+  }
+
+  private createDebugAudioEvent(
+    eventId: string,
+    resolvedEvents: readonly ResolvedAudioEvent[],
+    audible: boolean,
+  ): DebugAudioEvent {
+    return {
+      audible,
+      captions: resolvedEvents
+        .map((event) => event.caption)
+        .filter((caption): caption is string => Boolean(caption)),
+      cueIds: resolvedEvents.map((event) => event.cue.id),
+      eventId,
+    };
   }
 
   private t(
@@ -2703,6 +2861,26 @@ export class BootScene extends Phaser.Scene {
       .join(' ');
 
     return this.t(firstPlayableMessageIds.ui.questStatus(status), fallback);
+  }
+
+  private getPauseMenuRows(): readonly string[] {
+    return [
+      this.t(firstPlayableMessageIds.ui.pauseMenuResume, '{keys}  Resume', {
+        keys: this.formatActionControls('pause'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuQuestLog, '{keys}  Quest log', {
+        keys: this.formatActionControls('questLog'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuInventory, '{keys}  Inventory', {
+        keys: this.formatActionControls('inventory'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuMap, '{keys}  Map', {
+        keys: this.formatActionControls('map'),
+      }),
+      this.t(firstPlayableMessageIds.ui.pauseMenuRestart, '{keys}  Restart', {
+        keys: this.formatActionControls('restart'),
+      }),
+    ];
   }
 
   private getEquipmentCatalogDisplayName(): string {
@@ -3143,31 +3321,43 @@ export class BootScene extends Phaser.Scene {
   }
 
   private maybeUnlockTerraceQuest(): void {
-    const nextState = this.unlockTerraceQuest(this.terraceQuestState);
-
-    if (nextState === this.terraceQuestState) {
+    if (this.questState.status !== 'completed') {
       return;
     }
 
-    this.terraceQuestState = nextState;
+    const update = advanceTerraceQuestWithUpdate(
+      this.terraceQuestState,
+      'unlock',
+    );
+
+    if (update.state === this.terraceQuestState) {
+      return;
+    }
+
+    this.terraceQuestState = update.state;
+    this.dispatchGenericContentEffects(update.appliedEffects);
     this.updateTerraceScoreVisibility();
     this.maybeUnlockQuestBibleRuntime();
   }
 
   private maybeUnlockQuestBibleRuntime(): void {
-    const nextState = this.syncQuestBibleRuntime(this.genericQuestRuntimeState);
+    const update = this.syncQuestBibleRuntime(this.genericQuestRuntimeState);
 
-    if (nextState === this.genericQuestRuntimeState) {
+    if (update.state === this.genericQuestRuntimeState) {
       return;
     }
 
-    this.genericQuestRuntimeState = nextState;
+    this.genericQuestRuntimeState = update.state;
+    this.dispatchGenericContentEffects(update.appliedEffects);
   }
 
   private syncQuestBibleRuntime(
     state: GenericQuestRuntimeState,
-  ): GenericQuestRuntimeState {
-    return unlockQuestBibleRuntime(
+  ): {
+    readonly state: GenericQuestRuntimeState;
+    readonly appliedEffects: readonly GenericQuestAppliedEffect[];
+  } {
+    return unlockQuestBibleRuntimeWithUpdate(
       withQuestBiblePrerequisiteRewards(
         state,
         createQuestBibleSeedRewards(this.questState, this.terraceQuestState),
@@ -3199,27 +3389,36 @@ export class BootScene extends Phaser.Scene {
 
   private useTerraceQuestInteraction(interactable: StreetInteractable): void {
     const previousState = this.terraceQuestState;
+    let appliedEffects: readonly GenericQuestAppliedEffect[] = [];
 
     if (interactable.id === TERRACE_SCORE_ID) {
-      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+      const update = advanceTerraceQuestWithUpdate(this.terraceQuestState, {
         type: 'collect_score',
         itemId: interactable.id,
       });
+      this.terraceQuestState = update.state;
+      appliedEffects = update.appliedEffects;
     } else if (interactable.id === TERRACE_TABLE_TWELVE_STAND_ID) {
-      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+      const update = advanceTerraceQuestWithUpdate(this.terraceQuestState, {
         type: 'route_table',
         itemId: interactable.id,
       });
+      this.terraceQuestState = update.state;
+      appliedEffects = update.appliedEffects;
     } else if (interactable.id === TERRACE_UMBRELLA_COVER_ID) {
-      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+      const update = advanceTerraceQuestWithUpdate(this.terraceQuestState, {
         type: 'open_umbrella',
         itemId: interactable.id,
       });
+      this.terraceQuestState = update.state;
+      appliedEffects = update.appliedEffects;
     } else if (interactable.id === TERRACE_STRIKE_STEWARD_ID) {
-      this.terraceQuestState = advanceTerraceQuest(this.terraceQuestState, {
+      const update = advanceTerraceQuestWithUpdate(this.terraceQuestState, {
         type: 'deliver_score',
         stewardId: interactable.id,
       });
+      this.terraceQuestState = update.state;
+      appliedEffects = update.appliedEffects;
     }
 
     const dialogueId = this.getInteractableDialogueId(interactable);
@@ -3232,6 +3431,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    this.dispatchGenericContentEffects(appliedEffects);
     this.maybeUnlockQuestBibleRuntime();
     this.updateTerraceScoreVisibility();
     this.persistSnapshot();
@@ -3255,10 +3455,11 @@ export class BootScene extends Phaser.Scene {
     }
 
     const previousState = this.genericQuestRuntimeState;
-    this.genericQuestRuntimeState = advanceQuestBibleRuntime(
+    const update = advanceQuestBibleRuntimeWithUpdate(
       this.genericQuestRuntimeState,
       event,
     );
+    this.genericQuestRuntimeState = update.state;
 
     const dialogueId = this.getInteractableDialogueId(interactable);
 
@@ -3270,6 +3471,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
 
+    this.dispatchGenericContentEffects(update.appliedEffects);
     this.persistSnapshot();
     this.updateQuestUi();
     this.completionOverlay.setVisible(this.isAdventureComplete());
@@ -3283,6 +3485,7 @@ export class BootScene extends Phaser.Scene {
     this.dialogueTimer?.remove(false);
 
     if (lines.length === 0) {
+      this.currentDialogueLine = null;
       this.dialoguePanel.setVisible(false);
       return;
     }
@@ -3298,29 +3501,34 @@ export class BootScene extends Phaser.Scene {
     const line = lines[lineIndex];
 
     if (!line) {
+      this.currentDialogueLine = null;
       this.dialoguePanel.setVisible(false);
       return;
     }
 
     this.dispatchAudioEvent(audioEventIds.dialogueOpen);
+    const speaker = this.t(
+      firstPlayableMessageIds.story.dialogueLineSpeaker(dialogueId, lineIndex),
+      line.speaker,
+    );
+    const text = this.t(
+      firstPlayableMessageIds.story.dialogueLineText(dialogueId, lineIndex),
+      line.text,
+    );
+    this.currentDialogueLine = {
+      dialogueId,
+      lineIndex,
+      speaker,
+      text,
+    };
 
     if (!this.settings.subtitles) {
       this.dialoguePanel.setVisible(false);
       return;
     }
 
-    this.dialogueSpeaker.setText(
-      this.t(
-        firstPlayableMessageIds.story.dialogueLineSpeaker(dialogueId, lineIndex),
-        line.speaker,
-      ),
-    );
-    this.dialogueText.setText(
-      this.t(
-        firstPlayableMessageIds.story.dialogueLineText(dialogueId, lineIndex),
-        line.text,
-      ),
-    );
+    this.dialogueSpeaker.setText(speaker);
+    this.dialogueText.setText(text);
     this.dialoguePanel.setVisible(true);
     this.promptText.setVisible(false);
 
@@ -3333,6 +3541,7 @@ export class BootScene extends Phaser.Scene {
         return;
       }
 
+      this.currentDialogueLine = null;
       this.dialoguePanel.setVisible(false);
     });
   }
@@ -4096,6 +4305,8 @@ export class BootScene extends Phaser.Scene {
     };
     const questDebugStates = this.getQuestDebugStates();
 
+    this.publishSceneUiTextState(questDebugStates);
+
     publishDebugState({
       scene: 'boot',
       activePrompt: this.activeInteraction
@@ -4134,6 +4345,7 @@ export class BootScene extends Phaser.Scene {
         subtitles: this.settings.subtitles,
       },
       performance: frameRate ? { frameRate } : undefined,
+      recentAudioEvent: this.recentAudioEvent,
       uiPanel: this.paused ? 'pause' : this.activePanel ?? null,
       zoneExits: this.currentZone.exits.map((exit) => ({
         id: exit.id,
@@ -4148,6 +4360,147 @@ export class BootScene extends Phaser.Scene {
       zoneId: this.currentZone.id,
       zoneKind: this.currentZone.kind,
     });
+  }
+
+  private publishSceneUiTextState(
+    questDebugStates: readonly DebugQuestState[],
+  ): void {
+    const activeQuest = this.getActiveDebugQuestState();
+
+    publishUiTextState({
+      activeObjective: {
+        questId: activeQuest?.questId,
+        status: this.getActiveQuestStatusLabel(),
+        text: this.getActiveQuestObjectiveText(),
+        title: this.getActiveQuestTitle(),
+      },
+      activePanel: this.getActiveUiTextPanel(),
+      activePrompt:
+        this.promptText.visible && this.activeInteraction
+          ? {
+              targetId: this.getActiveInteractionId(this.activeInteraction),
+              text: this.promptText.text,
+            }
+          : null,
+      currentZone: {
+        id: this.currentZone.id,
+        kind: this.currentZone.kind,
+        title: this.getZoneDisplayName(this.currentZone),
+      },
+      dialogue: this.currentDialogueLine
+        ? {
+            dialogueId: this.currentDialogueLine.dialogueId,
+            lineIndex: this.currentDialogueLine.lineIndex,
+            speaker: this.currentDialogueLine.speaker,
+            text: this.currentDialogueLine.text,
+          }
+        : null,
+      inventorySummary: {
+        equipment: this.getEquipmentSummaryText(),
+        items: this.getInventoryMirrorItemTexts(),
+        text: this.getHudInventoryText(),
+      },
+      mapText: {
+        id: 'map',
+        text: this.mapObjectiveText.text,
+        title: this.t(firstPlayableMessageIds.ui.mapTitle, 'Map'),
+      },
+      pauseText: {
+        id: 'pause',
+        text: this.getPauseMirrorText(),
+        title: this.t(firstPlayableMessageIds.ui.pauseTitle, 'Paused'),
+      },
+      questSummaries: questDebugStates.map((quest) => {
+        const status = quest.status ?? 'not_started';
+        const entry = this.getQuestLogEntries().find(
+          (candidate) => candidate.questId === quest.questId,
+        );
+
+        return {
+          completed: quest.completed === true || status === 'completed',
+          objective: quest.objective ?? entry?.objective ?? '',
+          questId: quest.questId,
+          status,
+          statusLabel: this.getGenericQuestStatusLabel(status),
+          title: entry?.title ?? quest.questId,
+        };
+      }),
+      recentAudioCaption: this.recentAudioEvent
+        ? {
+            caption: this.recentAudioEvent.captions[0],
+            eventId: this.recentAudioEvent.eventId,
+            text: this.recentAudioEvent.captions.join(' '),
+          }
+        : undefined,
+      settingsText: this.settingsText.text,
+    });
+  }
+
+  private getActiveUiTextPanel(): {
+    readonly id: UiTextPanelId;
+    readonly text: string;
+    readonly title: string;
+  } {
+    if (this.paused) {
+      return {
+        id: 'pause',
+        text: this.getPauseMirrorText(),
+        title: this.t(firstPlayableMessageIds.ui.pauseTitle, 'Paused'),
+      };
+    }
+
+    if (this.activePanel === 'questLog') {
+      return {
+        id: 'questLog',
+        text: [
+          this.questLogSummaryText.text,
+          ...this.questLogEntryTexts.map((entry) => entry.text),
+          this.questLogFooterText.text,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+        title: this.t(firstPlayableMessageIds.ui.panelQuestLog, 'Quest'),
+      };
+    }
+
+    if (this.activePanel === 'inventory') {
+      return {
+        id: 'inventory',
+        text: [
+          ...this.inventoryItemTexts.map((entry) => entry.text),
+          this.equipmentText.text,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+        title: this.t(firstPlayableMessageIds.ui.panelInventory, 'Bag'),
+      };
+    }
+
+    if (this.activePanel === 'map') {
+      return {
+        id: 'map',
+        text: this.mapObjectiveText.text,
+        title: this.t(firstPlayableMessageIds.ui.mapTitle, 'Map'),
+      };
+    }
+
+    return {
+      id: 'none',
+      text: '',
+      title: '',
+    };
+  }
+
+  private getInventoryMirrorItemTexts(): readonly string[] {
+    return this.inventoryItemTexts
+      .map((entry) => entry.text)
+      .filter((text) => text.length > 0);
+  }
+
+  private getPauseMirrorText(): string {
+    return [this.getPauseMenuRows().join('\n'), this.settingsText.text]
+      .filter(Boolean)
+      .join('\n\n');
   }
 
   private getPlayerVisualDebugState(): {
@@ -4326,6 +4679,30 @@ export class BootScene extends Phaser.Scene {
     if (zone.id === firstPlayableContent.startZoneId) {
       this.dispatchAudioEvent(audioEventIds.zoneEnterRueDesMiettes);
     }
+
+    const event = getQuestBibleZoneEnterEvent(
+      this.genericQuestRuntimeState,
+      zone.id,
+    );
+
+    if (!event) {
+      return;
+    }
+
+    const update = advanceQuestBibleRuntimeWithUpdate(
+      this.genericQuestRuntimeState,
+      event,
+    );
+
+    if (update.state === this.genericQuestRuntimeState) {
+      return;
+    }
+
+    this.genericQuestRuntimeState = update.state;
+    this.dispatchGenericContentEffects(update.appliedEffects);
+    this.persistSnapshot();
+    this.updateQuestUi();
+    this.completionOverlay?.setVisible(this.isAdventureComplete());
   }
 
   private restartFirstPlayable(): void {

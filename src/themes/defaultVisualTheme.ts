@@ -17,12 +17,6 @@ import craftpixUndeadBones6Url from '../../assets/processed/props/craftpix-undea
 import craftpixGlassblowerLightAnimationSheetUrl from '../../assets/processed/vfx/craftpix-glassblower-light-animation-sheet.png';
 import uiAtlasMetadataUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.json?url';
 import uiAtlasImageUrl from '../../assets/atlases/paris_paper_cutout/ui-atlas.png';
-import cyberpunkIcon01Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png';
-import cyberpunkIcon08Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png';
-import cyberpunkIcon33Url from '../../assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png';
-import mineralIcon01Url from '../../assets/processed/ui/craftpix-mineral-icon-01-32x32.png';
-import mineralIcon10Url from '../../assets/processed/ui/craftpix-mineral-icon-10-32x32.png';
-import undeadLootIcon07Url from '../../assets/processed/ui/craftpix-undead-loot-icon-07-32x32.png';
 import tinyHeroJumpDustSheetUrl from '../../assets/processed/vfx/craftpix-tiny-hero-jump-dust-sheet.png';
 import tinyHeroWalkDustSheetUrl from '../../assets/processed/vfx/craftpix-tiny-hero-walk-dust-sheet.png';
 
@@ -285,7 +279,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'ui/craftpix-cyberpunk-icon-01-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: cyberpunkIcon01Url,
       },
       size: {
         width: 32,
@@ -299,7 +292,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'ui/craftpix-cyberpunk-icon-08-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: cyberpunkIcon08Url,
       },
       size: {
         width: 32,
@@ -313,7 +305,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'ui/craftpix-cyberpunk-icon-33-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: cyberpunkIcon33Url,
       },
       size: {
         width: 32,
@@ -327,7 +318,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'ui/craftpix-undead-loot-icon-07-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: undeadLootIcon07Url,
       },
       size: {
         width: 32,
@@ -341,7 +331,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'ui/craftpix-mineral-icon-01-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: mineralIcon01Url,
       },
       size: {
         width: 32,
@@ -355,7 +344,6 @@ export const defaultVisualThemeManifest = {
       source: {
         path: 'ui/craftpix-mineral-icon-10-32x32.png',
         mimeType: 'image/png',
-        runtimeUrl: mineralIcon10Url,
       },
       size: {
         width: 32,

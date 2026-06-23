@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { defaultAudioThemeManifest } from '../../src/audio/defaultAudioTheme';
+import {
+  audioEventIds,
+  defaultAudioThemeManifest,
+} from '../../src/audio/defaultAudioTheme';
 import {
   firstPlayablePack,
   type ContentPackData,
 } from '../../src/content/firstPlayableContent';
 import {
   collectAudioThemeAssetPaths,
+  collectContentPackPlayCueEventIds,
   collectVisualThemeAssetPaths,
   validateContentBundle,
 } from '../../src/runtime/contentValidation';
@@ -70,6 +74,29 @@ describe('content bundle validation', () => {
         "Visual theme 'paris_paper_cutout' missing asset 'assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png'.",
         "Audio theme 'paris_cafe_noop_audio' missing asset 'audio/paris-cafe-noop/sfx/chalk-pickup.ogg'.",
       ]),
+    );
+  });
+
+  it('reports authored play-cue ids missing from supporting audio themes', () => {
+    const audioThemeMissingQuestCue = {
+      ...defaultAudioThemeManifest,
+      eventMappings: defaultAudioThemeManifest.eventMappings.filter(
+        (mapping) => mapping.eventId !== audioEventIds.boisBassHeardFromParkGate,
+      ),
+    };
+
+    expect(collectContentPackPlayCueEventIds(firstPlayablePack)).toContain(
+      audioEventIds.boisBassHeardFromParkGate,
+    );
+    expect(
+      validateContentBundle({
+        contentPacks: [firstPlayablePack],
+        visualThemes: [defaultVisualThemeManifest],
+        audioThemes: [audioThemeMissingQuestCue],
+        availableAssetPaths: availableDefaultAssetPaths(),
+      }).errors,
+    ).toContain(
+      "Audio theme 'paris_cafe_noop_audio' supporting content pack 'first_playable' is missing event mapping for authored play-cue 'cue_bois_bass_heard_from_park_gate'.",
     );
   });
 });

@@ -14,6 +14,33 @@ export const audioEventIds = {
   crumbCourierAccepted: 'quest.crumb_courier.accepted',
   chalkTagCollected: 'quest.crumb_courier.chalk_tag_collected',
   crumbCourierCompleted: 'quest.crumb_courier.completed',
+  terraceRouteUnlocked: 'cue_terrace_route_unlocked',
+  fanfareScorePickup: 'cue_fanfare_score_pickup',
+  tableTwelveRouted: 'cue_table_twelve_routed',
+  umbrellaCoverOpened: 'cue_umbrella_cover_opened',
+  terraceSupportRouteOpen: 'cue_terrace_support_route_open',
+  boisBassHeardFromParkGate: 'cue_bois_bass_heard_from_park_gate',
+  boisSpeakerFindsFlour: 'cue_bois_speaker_finds_flour',
+  boisBassCrumbMapRevealed: 'cue_bois_bass_crumb_map_revealed',
+  catacombesGrateBassPulse: 'cue_catacombes_grate_bass_pulse',
+  catacombesEchoAnswered: 'cue_catacombes_echo_answered',
+  catacombesPermitFragmentFound: 'cue_catacombes_permit_fragment_found',
+  maraisGalleryUnlocked: 'cue_marais_gallery_unlocked',
+  maraisPlinthPose: 'cue_marais_plinth_pose',
+  maraisRiverLineRevealed: 'cue_marais_river_line_revealed',
+  quaisFanfareUnlocked: 'cue_quais_fanfare_unlocked',
+  quaisScorePageCrate: 'cue_quais_score_page_crate',
+  quaisScorePagesGathered: 'cue_quais_score_pages_gathered',
+  quaisPublicFanfareSignal: 'cue_quais_public_fanfare_signal',
+  stalingradTicketCourtUnlocked: 'cue_stalingrad_ticket_court_unlocked',
+  truthIsStampedClue: 'cue_truth_is_stamped_clue',
+  stalingradStampMatched: 'cue_stalingrad_stamp_matched',
+  ratpCheckpointUnlocked: 'cue_ratp_checkpoint_unlocked',
+  validatorPecked: 'cue_validator_pecked',
+  republiqueStrikeUnlocked: 'cue_republique_strike_unlocked',
+  republiqueRouteTagsOnCart: 'cue_republique_route_tags_on_cart',
+  republiqueCrowdParts: 'cue_republique_crowd_parts',
+  republiqueCivicRouteOpen: 'cue_republique_civic_route_open',
 } as const;
 
 export const defaultAudioThemeManifest = {
@@ -204,6 +231,114 @@ export const defaultAudioThemeManifest = {
     },
     {
       eventId: audioEventIds.crumbCourierCompleted,
+      cueId: 'stinger_quest_complete',
+    },
+    {
+      eventId: audioEventIds.terraceRouteUnlocked,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.fanfareScorePickup,
+      cueId: 'sfx_chalk_pickup',
+    },
+    {
+      eventId: audioEventIds.tableTwelveRouted,
+      cueId: 'sfx_interaction_peck',
+    },
+    {
+      eventId: audioEventIds.umbrellaCoverOpened,
+      cueId: 'stinger_quest_progress',
+    },
+    {
+      eventId: audioEventIds.terraceSupportRouteOpen,
+      cueId: 'stinger_quest_complete',
+    },
+    {
+      eventId: audioEventIds.boisBassHeardFromParkGate,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.boisSpeakerFindsFlour,
+      cueId: 'stinger_quest_progress',
+    },
+    {
+      eventId: audioEventIds.boisBassCrumbMapRevealed,
+      cueId: 'stinger_quest_complete',
+    },
+    {
+      eventId: audioEventIds.catacombesGrateBassPulse,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.catacombesEchoAnswered,
+      cueId: 'stinger_quest_progress',
+    },
+    {
+      eventId: audioEventIds.catacombesPermitFragmentFound,
+      cueId: 'stinger_quest_complete',
+    },
+    {
+      eventId: audioEventIds.maraisGalleryUnlocked,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.maraisPlinthPose,
+      cueId: 'sfx_interaction_peck',
+    },
+    {
+      eventId: audioEventIds.maraisRiverLineRevealed,
+      cueId: 'stinger_quest_complete',
+    },
+    {
+      eventId: audioEventIds.quaisFanfareUnlocked,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.quaisScorePageCrate,
+      cueId: 'sfx_chalk_pickup',
+    },
+    {
+      eventId: audioEventIds.quaisScorePagesGathered,
+      cueId: 'stinger_quest_progress',
+    },
+    {
+      eventId: audioEventIds.quaisPublicFanfareSignal,
+      cueId: 'stinger_quest_complete',
+    },
+    {
+      eventId: audioEventIds.stalingradTicketCourtUnlocked,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.truthIsStampedClue,
+      cueId: 'sfx_chalk_pickup',
+    },
+    {
+      eventId: audioEventIds.stalingradStampMatched,
+      cueId: 'stinger_quest_progress',
+    },
+    {
+      eventId: audioEventIds.ratpCheckpointUnlocked,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.validatorPecked,
+      cueId: 'sfx_interaction_peck',
+    },
+    {
+      eventId: audioEventIds.republiqueStrikeUnlocked,
+      cueId: 'stinger_quest_accept',
+    },
+    {
+      eventId: audioEventIds.republiqueRouteTagsOnCart,
+      cueId: 'sfx_chalk_pickup',
+    },
+    {
+      eventId: audioEventIds.republiqueCrowdParts,
+      cueId: 'stinger_quest_progress',
+    },
+    {
+      eventId: audioEventIds.republiqueCivicRouteOpen,
       cueId: 'stinger_quest_complete',
     },
   ],
