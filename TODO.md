@@ -251,9 +251,9 @@ and performance checks.
   dependency or deterministic local packer. ADR `0013` accepts a dependency-free
   deterministic local packer and a top-level manifest `atlases[]` traceability
   contract. P6.9.2/P6.9.3 now generate and validate packed atlas PNG/JSON
-  outputs for the current `paris_paper_cutout` groups; runtime still loads
-  selected PNGs directly through Vite/Phaser until P6.9.4 switches one small
-  group to atlas loading with fallbacks.
+  outputs for the current `paris_paper_cutout` groups. P6.9.4 switches the
+  small commercial-ready `ui` group to `this.load.atlas` while keeping direct
+  PNG fallback metadata and debug/e2e visibility.
   - [x] P6.9.1 Decide the atlas packer approach. ADR `0013` chooses a
     deterministic local packer over a new dependency, avoiding lockfile churn and
     dependency lifecycle risk while locking the generated atlas JSON and manifest
@@ -268,7 +268,7 @@ and performance checks.
     manifest entry, atlas dimensions are predictable, JSON is stable across
     repeated runs, missing files fail with clear errors, and project-only assets
     remain identifiable for commercial-release review.
-  - [ ] P6.9.4 Switch one small runtime group to atlas loading after P6.9.2 and
+  - [x] P6.9.4 Switch one small runtime group to atlas loading after P6.9.2 and
     P6.9.3 are complete. Prefer `ui` or `vfx` as the first group, keep direct-PNG
     fallbacks, update tests/debug state, and rerun e2e plus performance budgets
     before expanding to more groups.

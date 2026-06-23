@@ -300,7 +300,8 @@ Phaser TexturePacker JSON Hash metadata file per atlas group under
 `assets/atlases/paris_paper_cutout/`. Frames are unrotated, untrimmed, and
 separated by transparent RGBA padding. The generated PNG writer uses stored
 zlib blocks instead of platform-dependent compression so atlas image hashes stay
-byte-stable across Node and zlib versions.
+byte-stable across Node and zlib versions; pages with 256 or fewer RGBA colors
+are emitted as indexed PNGs to keep runtime atlas payloads small.
 
 Generated atlas frame keys must remain stable:
 
@@ -321,9 +322,10 @@ Validate committed atlas outputs with
 `node scripts/assets/validate_assets.js --scope=project --require-atlases` or
 `npm run assets:validate:atlases`. Validation checks atlas file hashes,
 member-to-frame traceability, source PNG divisibility, page bounds, and the
-project-only commercial replacement list. Runtime loading remains direct-PNG
-until P6.9.4 deliberately switches one small group, expected to be `ui` or
-`vfx`, to `this.load.atlas` with fallbacks.
+project-only commercial replacement list. P6.9.4 switches the default visual
+theme's commercial-ready `ui` group to `this.load.atlas`; sprite entries keep
+their direct PNG runtime URLs as fallback metadata, and e2e debug state exposes
+both `visualAtlases[]` and per-asset atlas load sources.
 
 ## License Validation Gate
 

@@ -35,7 +35,9 @@ timestamps, no machine-local paths, unrotated and untrimmed frames, stable frame
 keys, and transparent padding from the top-level `atlas-groups.json` `padding`
 value. PNG output uses stored zlib blocks rather than platform-dependent
 compression so committed image hashes remain stable across Node and zlib
-versions.
+versions. Atlas pages with 256 or fewer RGBA colors are emitted as indexed PNGs
+to keep the runtime payload small without relying on non-deterministic
+compression.
 
 Frame keys are stable:
 
@@ -49,11 +51,11 @@ project-only member IDs, source members, and stable frame keys.
 
 ## Runtime Status
 
-P6.9.2/P6.9.3 only generate and validate atlas outputs. Runtime still loads the
-selected PNG files directly through Vite/Phaser. P6.9.4 remains open and should
-switch one small group, preferably `ui` or `vfx`, to `this.load.atlas` with
-direct-PNG fallbacks, updated debug/test visibility, e2e coverage, and
-performance budget validation.
+P6.9.4 switches the default visual theme's `ui` group to Phaser atlas loading
+through `this.load.atlas`. The six UI sprite entries keep their direct PNG
+runtime URLs as fallback metadata, and debug/e2e state exposes the atlas load
+source so later groups can be migrated deliberately. Other atlas groups remain
+generated and validated outputs until a later runtime PR wires them.
 
 ## Safety Notes
 

@@ -12,6 +12,7 @@ export interface VisualThemeManifest {
   readonly version: string;
   readonly displayName: string;
   readonly assetRoot: string;
+  readonly atlases?: readonly VisualThemeAtlasManifest[];
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
@@ -60,6 +61,17 @@ export interface VisualThemeUiSkinManifest {
   readonly shadowOffset: VisualThemeVector2;
 }
 
+export interface VisualThemeAtlasManifest {
+  readonly id: string;
+  readonly groupId: string;
+  readonly source: {
+    readonly imagePath: string;
+    readonly metadataPath: string;
+    readonly imageRuntimeUrl?: string;
+    readonly metadataRuntimeUrl?: string;
+  };
+}
+
 export interface PixelArtDirectionManifest {
   readonly pixelGrid: {
     readonly virtualPixelSize: number;
@@ -106,6 +118,10 @@ export interface PixelArtZoneDetailTokens {
 
 export interface VisualSpriteManifest {
   readonly id: string;
+  readonly atlas?: {
+    readonly atlasId: string;
+    readonly frameKey: string;
+  };
   readonly source: {
     readonly path: string;
     readonly mimeType?: string;
@@ -147,6 +163,7 @@ export interface VisualTheme {
   readonly version: string;
   readonly displayName: string;
   readonly assetRoot: string;
+  readonly atlases: readonly VisualThemeAtlasManifest[];
   readonly supportedContentPackIds: readonly string[];
   readonly palette: Readonly<Record<string, string>>;
   readonly uiSkin: VisualThemeUiSkinManifest;
@@ -321,6 +338,32 @@ export function validateVisualThemeManifest(
     manifest.uiSkin.shadowOffset.y,
   );
 
+  const atlasIds = new Set<string>();
+  for (const atlas of manifest.atlases ?? []) {
+    if (!resourceIdPattern.test(atlas.id)) {
+      errors.push(`Visual atlas id '${atlas.id}' is not a valid resource id.`);
+    }
+
+    if (atlasIds.has(atlas.id)) {
+      errors.push(`Duplicate visual atlas id '${atlas.id}'.`);
+    }
+    atlasIds.add(atlas.id);
+
+    if (!resourceIdPattern.test(atlas.groupId)) {
+      errors.push(
+        `Visual atlas '${atlas.id}' group id '${atlas.groupId}' is not a valid resource id.`,
+      );
+    }
+
+    if (!assetPathPattern.test(atlas.source.imagePath)) {
+      errors.push(`Visual atlas '${atlas.id}' has an unsafe image path.`);
+    }
+
+    if (!assetPathPattern.test(atlas.source.metadataPath)) {
+      errors.push(`Visual atlas '${atlas.id}' has an unsafe metadata path.`);
+    }
+  }
+
   validatePositiveNumber(
     errors,
     'pixelArt.pixelGrid.virtualPixelSize',
@@ -429,6 +472,20 @@ export function validateVisualThemeManifest(
 
     if (!assetPathPattern.test(sprite.source.path)) {
       errors.push(`Visual sprite '${sprite.id}' has an unsafe source path.`);
+    }
+
+    if (sprite.atlas) {
+      if (!atlasIds.has(sprite.atlas.atlasId)) {
+        errors.push(
+          `Visual sprite '${sprite.id}' references missing atlas '${sprite.atlas.atlasId}'.`,
+        );
+      }
+
+      if (!resourceIdPattern.test(sprite.atlas.frameKey)) {
+        errors.push(
+          `Visual sprite '${sprite.id}' has invalid atlas frame key '${sprite.atlas.frameKey}'.`,
+        );
+      }
     }
 
     if (sprite.size.width <= 0 || sprite.size.height <= 0) {
@@ -554,6 +611,7 @@ export function loadVisualTheme(manifest: VisualThemeManifest): VisualTheme {
     version: manifest.version,
     displayName: manifest.displayName,
     assetRoot: manifest.assetRoot,
+    atlases: manifest.atlases ?? [],
     supportedContentPackIds: manifest.supportedContentPackIds,
     palette: manifest.palette,
     uiSkin: manifest.uiSkin,

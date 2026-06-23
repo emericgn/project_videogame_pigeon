@@ -29,10 +29,15 @@ the runtime wiring:
 - `playerVisual.approvedForCommercialUse`: `true`
 - `visualAssets[]`: selected visual-theme assets registered by Phaser, with
   `assetId`, `sourcePath`, `loaded`, `textureKey`,
-  `approvedForProjectUse`, and `approvedForCommercialUse`
+  `approvedForProjectUse`, `approvedForCommercialUse`, and optional atlas
+  fields: `loadSource`, `atlasId`, `atlasFrameKey`, `atlasImagePath`, and
+  `atlasMetadataPath`
+- `visualAtlases[]`: selected visual-theme atlases registered by Phaser, with
+  `atlasId`, `groupId`, `imagePath`, `metadataPath`, `loaded`, and `textureKey`
 - `worldVisuals[]`: data-driven decorative world overlays that were actually
-  created for the current zone or interactables; gameplay collision and quest
-  progression still come from content data, not these overlays
+  created for the current zone or interactables, including optional atlas
+  `loadSource`, `atlasId`, and `atlasFrameKey` fields; gameplay collision and
+  quest progression still come from content data, not these overlays
 
 The P4 smoke coverage loads the first playable scene, starts Crumb Courier with
 keyboard input, verifies the local save after quest progress, reloads from that
