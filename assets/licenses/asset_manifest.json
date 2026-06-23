@@ -3838,5 +3838,539 @@
       "source_type": "external",
       "source_url": "https://craftpix.net/freebies/"
     }
+  ],
+  "atlases": [
+    {
+      "id": "paris_paper_cutout-player-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "player",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/player-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/player-atlas.json",
+      "image_sha256": "123bf3772808ad7fb391a0b75bc28ba8c20fa7bdb18b29fb4ad515c28a7fe1ba",
+      "metadata_sha256": "7d93cc4a3e0a852fac00c238b5c08ef3ad7d61679dd429ade2f176d882ad3012",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": true,
+      "project_use_only_asset_ids": [],
+      "members": [
+        {
+          "asset_id": "player-idle-32x48",
+          "file": "assets/processed/characters/player-idle-32x48.png",
+          "frame_keys": [
+            "player-idle-32x48"
+          ]
+        },
+        {
+          "asset_id": "player-run-32x48-sheet",
+          "file": "assets/processed/characters/player-run-32x48-sheet.png",
+          "frame_keys": [
+            "player-run-32x48-sheet/frame-0000",
+            "player-run-32x48-sheet/frame-0001",
+            "player-run-32x48-sheet/frame-0002",
+            "player-run-32x48-sheet/frame-0003",
+            "player-run-32x48-sheet/frame-0004",
+            "player-run-32x48-sheet/frame-0005"
+          ]
+        },
+        {
+          "asset_id": "player-attack-sword-64x64-sheet",
+          "file": "assets/processed/characters/player-attack-sword-64x64-sheet.png",
+          "frame_keys": [
+            "player-attack-sword-64x64-sheet/frame-0000",
+            "player-attack-sword-64x64-sheet/frame-0001",
+            "player-attack-sword-64x64-sheet/frame-0002",
+            "player-attack-sword-64x64-sheet/frame-0003"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_paper_cutout-forest-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "forest",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/forest-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/forest-atlas.json",
+      "image_sha256": "4715db4977e80ff14b9905abd3fc68fa86a44ff98f1930bcd16ae1acf478c711",
+      "metadata_sha256": "9f31db07c1045d34aea0b5d32d6c49245cf66f1582114fc0ae2953bf7d24b824",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": false,
+      "project_use_only_asset_ids": [
+        "bois-de-vincennes-forest-leaves-32x32-sheet",
+        "bois-de-vincennes-forest-rocks-124x124-sheet",
+        "bois-de-vincennes-forest-tileset-32x32",
+        "bois-de-vincennes-forest-tree-1",
+        "bois-de-vincennes-forest-tree-2",
+        "bois-de-vincennes-forest-tree-3"
+      ],
+      "members": [
+        {
+          "asset_id": "bois-de-vincennes-forest-tileset-32x32",
+          "file": "assets/processed/tilesets/bois-de-vincennes-forest-tileset-32x32.png",
+          "frame_keys": [
+            "bois-de-vincennes-forest-tileset-32x32/frame-0000",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0001",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0002",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0003",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0004",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0005",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0006",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0007",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0008",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0009",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0010",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0011",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0012",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0013",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0014",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0015",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0016",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0017",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0018",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0019",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0020",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0021",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0022",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0023",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0024",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0025",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0026",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0027",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0028",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0029",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0030",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0031",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0032",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0033",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0034",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0035",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0036",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0037",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0038",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0039",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0040",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0041",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0042",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0043",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0044",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0045",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0046",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0047",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0048",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0049",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0050",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0051",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0052",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0053",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0054",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0055",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0056",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0057",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0058",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0059",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0060",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0061",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0062",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0063",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0064",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0065",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0066",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0067",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0068",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0069",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0070",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0071",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0072",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0073",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0074",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0075",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0076",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0077",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0078",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0079",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0080",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0081",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0082",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0083",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0084",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0085",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0086",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0087",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0088",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0089",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0090",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0091",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0092",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0093",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0094",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0095",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0096",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0097",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0098",
+            "bois-de-vincennes-forest-tileset-32x32/frame-0099"
+          ]
+        },
+        {
+          "asset_id": "bois-de-vincennes-forest-rocks-124x124-sheet",
+          "file": "assets/processed/props/bois-de-vincennes-forest-rocks-124x124-sheet.png",
+          "frame_keys": [
+            "bois-de-vincennes-forest-rocks-124x124-sheet/frame-0000"
+          ]
+        },
+        {
+          "asset_id": "bois-de-vincennes-forest-leaves-32x32-sheet",
+          "file": "assets/processed/props/bois-de-vincennes-forest-leaves-32x32-sheet.png",
+          "frame_keys": [
+            "bois-de-vincennes-forest-leaves-32x32-sheet/frame-0000",
+            "bois-de-vincennes-forest-leaves-32x32-sheet/frame-0001",
+            "bois-de-vincennes-forest-leaves-32x32-sheet/frame-0002",
+            "bois-de-vincennes-forest-leaves-32x32-sheet/frame-0003"
+          ]
+        },
+        {
+          "asset_id": "bois-de-vincennes-forest-tree-1",
+          "file": "assets/processed/props/bois-de-vincennes-forest-tree-1.png",
+          "frame_keys": [
+            "bois-de-vincennes-forest-tree-1"
+          ]
+        },
+        {
+          "asset_id": "bois-de-vincennes-forest-tree-2",
+          "file": "assets/processed/props/bois-de-vincennes-forest-tree-2.png",
+          "frame_keys": [
+            "bois-de-vincennes-forest-tree-2"
+          ]
+        },
+        {
+          "asset_id": "bois-de-vincennes-forest-tree-3",
+          "file": "assets/processed/props/bois-de-vincennes-forest-tree-3.png",
+          "frame_keys": [
+            "bois-de-vincennes-forest-tree-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_paper_cutout-catacombes-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "catacombes",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/catacombes-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/catacombes-atlas.json",
+      "image_sha256": "81442e32dcc0d157a96926ebe5324366197526271035c90056defea111c2b068",
+      "metadata_sha256": "abf41fca0468f424ddda9eb556e722893562f78719dca8e03c95146a5f476dac",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": false,
+      "project_use_only_asset_ids": [
+        "catacombes-cave-decorations-32x32-sheet",
+        "catacombes-cave-minerals-32x32-sheet",
+        "catacombes-cave-tileset-32x32"
+      ],
+      "members": [
+        {
+          "asset_id": "catacombes-cave-tileset-32x32",
+          "file": "assets/processed/tilesets/catacombes-cave-tileset-32x32.png",
+          "frame_keys": [
+            "catacombes-cave-tileset-32x32/frame-0000",
+            "catacombes-cave-tileset-32x32/frame-0001",
+            "catacombes-cave-tileset-32x32/frame-0002",
+            "catacombes-cave-tileset-32x32/frame-0003",
+            "catacombes-cave-tileset-32x32/frame-0004",
+            "catacombes-cave-tileset-32x32/frame-0005",
+            "catacombes-cave-tileset-32x32/frame-0006",
+            "catacombes-cave-tileset-32x32/frame-0007",
+            "catacombes-cave-tileset-32x32/frame-0008",
+            "catacombes-cave-tileset-32x32/frame-0009",
+            "catacombes-cave-tileset-32x32/frame-0010",
+            "catacombes-cave-tileset-32x32/frame-0011",
+            "catacombes-cave-tileset-32x32/frame-0012",
+            "catacombes-cave-tileset-32x32/frame-0013",
+            "catacombes-cave-tileset-32x32/frame-0014",
+            "catacombes-cave-tileset-32x32/frame-0015",
+            "catacombes-cave-tileset-32x32/frame-0016",
+            "catacombes-cave-tileset-32x32/frame-0017",
+            "catacombes-cave-tileset-32x32/frame-0018",
+            "catacombes-cave-tileset-32x32/frame-0019",
+            "catacombes-cave-tileset-32x32/frame-0020",
+            "catacombes-cave-tileset-32x32/frame-0021",
+            "catacombes-cave-tileset-32x32/frame-0022",
+            "catacombes-cave-tileset-32x32/frame-0023",
+            "catacombes-cave-tileset-32x32/frame-0024",
+            "catacombes-cave-tileset-32x32/frame-0025",
+            "catacombes-cave-tileset-32x32/frame-0026",
+            "catacombes-cave-tileset-32x32/frame-0027",
+            "catacombes-cave-tileset-32x32/frame-0028",
+            "catacombes-cave-tileset-32x32/frame-0029",
+            "catacombes-cave-tileset-32x32/frame-0030",
+            "catacombes-cave-tileset-32x32/frame-0031",
+            "catacombes-cave-tileset-32x32/frame-0032",
+            "catacombes-cave-tileset-32x32/frame-0033",
+            "catacombes-cave-tileset-32x32/frame-0034",
+            "catacombes-cave-tileset-32x32/frame-0035",
+            "catacombes-cave-tileset-32x32/frame-0036",
+            "catacombes-cave-tileset-32x32/frame-0037",
+            "catacombes-cave-tileset-32x32/frame-0038",
+            "catacombes-cave-tileset-32x32/frame-0039",
+            "catacombes-cave-tileset-32x32/frame-0040",
+            "catacombes-cave-tileset-32x32/frame-0041",
+            "catacombes-cave-tileset-32x32/frame-0042",
+            "catacombes-cave-tileset-32x32/frame-0043",
+            "catacombes-cave-tileset-32x32/frame-0044",
+            "catacombes-cave-tileset-32x32/frame-0045",
+            "catacombes-cave-tileset-32x32/frame-0046",
+            "catacombes-cave-tileset-32x32/frame-0047",
+            "catacombes-cave-tileset-32x32/frame-0048",
+            "catacombes-cave-tileset-32x32/frame-0049",
+            "catacombes-cave-tileset-32x32/frame-0050",
+            "catacombes-cave-tileset-32x32/frame-0051",
+            "catacombes-cave-tileset-32x32/frame-0052",
+            "catacombes-cave-tileset-32x32/frame-0053",
+            "catacombes-cave-tileset-32x32/frame-0054",
+            "catacombes-cave-tileset-32x32/frame-0055",
+            "catacombes-cave-tileset-32x32/frame-0056",
+            "catacombes-cave-tileset-32x32/frame-0057",
+            "catacombes-cave-tileset-32x32/frame-0058",
+            "catacombes-cave-tileset-32x32/frame-0059",
+            "catacombes-cave-tileset-32x32/frame-0060",
+            "catacombes-cave-tileset-32x32/frame-0061",
+            "catacombes-cave-tileset-32x32/frame-0062",
+            "catacombes-cave-tileset-32x32/frame-0063",
+            "catacombes-cave-tileset-32x32/frame-0064",
+            "catacombes-cave-tileset-32x32/frame-0065",
+            "catacombes-cave-tileset-32x32/frame-0066",
+            "catacombes-cave-tileset-32x32/frame-0067",
+            "catacombes-cave-tileset-32x32/frame-0068",
+            "catacombes-cave-tileset-32x32/frame-0069",
+            "catacombes-cave-tileset-32x32/frame-0070",
+            "catacombes-cave-tileset-32x32/frame-0071",
+            "catacombes-cave-tileset-32x32/frame-0072",
+            "catacombes-cave-tileset-32x32/frame-0073",
+            "catacombes-cave-tileset-32x32/frame-0074",
+            "catacombes-cave-tileset-32x32/frame-0075",
+            "catacombes-cave-tileset-32x32/frame-0076",
+            "catacombes-cave-tileset-32x32/frame-0077",
+            "catacombes-cave-tileset-32x32/frame-0078",
+            "catacombes-cave-tileset-32x32/frame-0079",
+            "catacombes-cave-tileset-32x32/frame-0080",
+            "catacombes-cave-tileset-32x32/frame-0081",
+            "catacombes-cave-tileset-32x32/frame-0082",
+            "catacombes-cave-tileset-32x32/frame-0083",
+            "catacombes-cave-tileset-32x32/frame-0084",
+            "catacombes-cave-tileset-32x32/frame-0085",
+            "catacombes-cave-tileset-32x32/frame-0086",
+            "catacombes-cave-tileset-32x32/frame-0087",
+            "catacombes-cave-tileset-32x32/frame-0088",
+            "catacombes-cave-tileset-32x32/frame-0089",
+            "catacombes-cave-tileset-32x32/frame-0090",
+            "catacombes-cave-tileset-32x32/frame-0091",
+            "catacombes-cave-tileset-32x32/frame-0092",
+            "catacombes-cave-tileset-32x32/frame-0093",
+            "catacombes-cave-tileset-32x32/frame-0094",
+            "catacombes-cave-tileset-32x32/frame-0095",
+            "catacombes-cave-tileset-32x32/frame-0096",
+            "catacombes-cave-tileset-32x32/frame-0097",
+            "catacombes-cave-tileset-32x32/frame-0098",
+            "catacombes-cave-tileset-32x32/frame-0099",
+            "catacombes-cave-tileset-32x32/frame-0100",
+            "catacombes-cave-tileset-32x32/frame-0101",
+            "catacombes-cave-tileset-32x32/frame-0102",
+            "catacombes-cave-tileset-32x32/frame-0103"
+          ]
+        },
+        {
+          "asset_id": "catacombes-cave-decorations-32x32-sheet",
+          "file": "assets/processed/props/catacombes-cave-decorations-32x32-sheet.png",
+          "frame_keys": [
+            "catacombes-cave-decorations-32x32-sheet/frame-0000",
+            "catacombes-cave-decorations-32x32-sheet/frame-0001",
+            "catacombes-cave-decorations-32x32-sheet/frame-0002",
+            "catacombes-cave-decorations-32x32-sheet/frame-0003",
+            "catacombes-cave-decorations-32x32-sheet/frame-0004",
+            "catacombes-cave-decorations-32x32-sheet/frame-0005",
+            "catacombes-cave-decorations-32x32-sheet/frame-0006",
+            "catacombes-cave-decorations-32x32-sheet/frame-0007",
+            "catacombes-cave-decorations-32x32-sheet/frame-0008",
+            "catacombes-cave-decorations-32x32-sheet/frame-0009",
+            "catacombes-cave-decorations-32x32-sheet/frame-0010",
+            "catacombes-cave-decorations-32x32-sheet/frame-0011",
+            "catacombes-cave-decorations-32x32-sheet/frame-0012",
+            "catacombes-cave-decorations-32x32-sheet/frame-0013",
+            "catacombes-cave-decorations-32x32-sheet/frame-0014",
+            "catacombes-cave-decorations-32x32-sheet/frame-0015",
+            "catacombes-cave-decorations-32x32-sheet/frame-0016",
+            "catacombes-cave-decorations-32x32-sheet/frame-0017",
+            "catacombes-cave-decorations-32x32-sheet/frame-0018",
+            "catacombes-cave-decorations-32x32-sheet/frame-0019",
+            "catacombes-cave-decorations-32x32-sheet/frame-0020",
+            "catacombes-cave-decorations-32x32-sheet/frame-0021",
+            "catacombes-cave-decorations-32x32-sheet/frame-0022",
+            "catacombes-cave-decorations-32x32-sheet/frame-0023",
+            "catacombes-cave-decorations-32x32-sheet/frame-0024",
+            "catacombes-cave-decorations-32x32-sheet/frame-0025",
+            "catacombes-cave-decorations-32x32-sheet/frame-0026",
+            "catacombes-cave-decorations-32x32-sheet/frame-0027",
+            "catacombes-cave-decorations-32x32-sheet/frame-0028",
+            "catacombes-cave-decorations-32x32-sheet/frame-0029",
+            "catacombes-cave-decorations-32x32-sheet/frame-0030",
+            "catacombes-cave-decorations-32x32-sheet/frame-0031",
+            "catacombes-cave-decorations-32x32-sheet/frame-0032",
+            "catacombes-cave-decorations-32x32-sheet/frame-0033",
+            "catacombes-cave-decorations-32x32-sheet/frame-0034",
+            "catacombes-cave-decorations-32x32-sheet/frame-0035",
+            "catacombes-cave-decorations-32x32-sheet/frame-0036",
+            "catacombes-cave-decorations-32x32-sheet/frame-0037",
+            "catacombes-cave-decorations-32x32-sheet/frame-0038",
+            "catacombes-cave-decorations-32x32-sheet/frame-0039"
+          ]
+        },
+        {
+          "asset_id": "catacombes-cave-minerals-32x32-sheet",
+          "file": "assets/processed/props/catacombes-cave-minerals-32x32-sheet.png",
+          "frame_keys": [
+            "catacombes-cave-minerals-32x32-sheet/frame-0000",
+            "catacombes-cave-minerals-32x32-sheet/frame-0001",
+            "catacombes-cave-minerals-32x32-sheet/frame-0002",
+            "catacombes-cave-minerals-32x32-sheet/frame-0003",
+            "catacombes-cave-minerals-32x32-sheet/frame-0004",
+            "catacombes-cave-minerals-32x32-sheet/frame-0005",
+            "catacombes-cave-minerals-32x32-sheet/frame-0006",
+            "catacombes-cave-minerals-32x32-sheet/frame-0007",
+            "catacombes-cave-minerals-32x32-sheet/frame-0008",
+            "catacombes-cave-minerals-32x32-sheet/frame-0009",
+            "catacombes-cave-minerals-32x32-sheet/frame-0010",
+            "catacombes-cave-minerals-32x32-sheet/frame-0011",
+            "catacombes-cave-minerals-32x32-sheet/frame-0012",
+            "catacombes-cave-minerals-32x32-sheet/frame-0013",
+            "catacombes-cave-minerals-32x32-sheet/frame-0014",
+            "catacombes-cave-minerals-32x32-sheet/frame-0015"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_paper_cutout-metro-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "metro",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/metro-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/metro-atlas.json",
+      "image_sha256": "4089cbc29245c95970aebbd9eae5e371af96ee60e1657c2496bc05ed7b713efb",
+      "metadata_sha256": "99f152f560b3d06ad06a539dcfa8524b4ba5ba90f3933227fddbd6099662491f",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": false,
+      "project_use_only_asset_ids": [
+        "interior-isometric-floor-atlas-96x96",
+        "interior-isometric-walls-atlas-704x520"
+      ],
+      "members": [
+        {
+          "asset_id": "interior-isometric-floor-atlas-96x96",
+          "file": "assets/processed/tilesets/interior-isometric-floor-atlas-96x96.png",
+          "frame_keys": [
+            "interior-isometric-floor-atlas-96x96"
+          ]
+        },
+        {
+          "asset_id": "interior-isometric-walls-atlas-704x520",
+          "file": "assets/processed/tilesets/interior-isometric-walls-atlas-704x520.png",
+          "frame_keys": [
+            "interior-isometric-walls-atlas-704x520"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_paper_cutout-ui-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "ui",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/ui-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/ui-atlas.json",
+      "image_sha256": "b18b08c2bbf6b89e2efb031b8cb244f7ace2062c601dd13e29a0e4779567be84",
+      "metadata_sha256": "5009ccecf759ef8538389811a198977fbe4bc4d7e9b33dc6271e92b2d5bd7917",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": true,
+      "project_use_only_asset_ids": [],
+      "members": [
+        {
+          "asset_id": "craftpix-cyberpunk-icon-01-32x32",
+          "file": "assets/processed/ui/craftpix-cyberpunk-icon-01-32x32.png",
+          "frame_keys": [
+            "craftpix-cyberpunk-icon-01-32x32"
+          ]
+        },
+        {
+          "asset_id": "craftpix-cyberpunk-icon-08-32x32",
+          "file": "assets/processed/ui/craftpix-cyberpunk-icon-08-32x32.png",
+          "frame_keys": [
+            "craftpix-cyberpunk-icon-08-32x32"
+          ]
+        },
+        {
+          "asset_id": "craftpix-cyberpunk-icon-33-32x32",
+          "file": "assets/processed/ui/craftpix-cyberpunk-icon-33-32x32.png",
+          "frame_keys": [
+            "craftpix-cyberpunk-icon-33-32x32"
+          ]
+        },
+        {
+          "asset_id": "craftpix-undead-loot-icon-07-32x32",
+          "file": "assets/processed/ui/craftpix-undead-loot-icon-07-32x32.png",
+          "frame_keys": [
+            "craftpix-undead-loot-icon-07-32x32"
+          ]
+        },
+        {
+          "asset_id": "craftpix-mineral-icon-01-32x32",
+          "file": "assets/processed/ui/craftpix-mineral-icon-01-32x32.png",
+          "frame_keys": [
+            "craftpix-mineral-icon-01-32x32"
+          ]
+        },
+        {
+          "asset_id": "craftpix-mineral-icon-10-32x32",
+          "file": "assets/processed/ui/craftpix-mineral-icon-10-32x32.png",
+          "frame_keys": [
+            "craftpix-mineral-icon-10-32x32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_paper_cutout-vfx-atlas",
+      "theme_id": "paris_paper_cutout",
+      "group_id": "vfx",
+      "scope": "project",
+      "image": "assets/atlases/paris_paper_cutout/vfx-atlas.png",
+      "metadata": "assets/atlases/paris_paper_cutout/vfx-atlas.json",
+      "image_sha256": "4028174818044481d0c65885a0eb5717111f8893473ce90c35218829804b3d3a",
+      "metadata_sha256": "a0d054d5bcb4ab7fa1b3bb7a07432506c6a88d78b9273037c44c64fcb950afa0",
+      "approved_for_project_use": true,
+      "approved_for_commercial_use": true,
+      "project_use_only_asset_ids": [],
+      "members": [
+        {
+          "asset_id": "craftpix-tiny-hero-walk-dust-sheet",
+          "file": "assets/processed/vfx/craftpix-tiny-hero-walk-dust-sheet.png",
+          "frame_keys": [
+            "craftpix-tiny-hero-walk-dust-sheet/frame-0000",
+            "craftpix-tiny-hero-walk-dust-sheet/frame-0001",
+            "craftpix-tiny-hero-walk-dust-sheet/frame-0002",
+            "craftpix-tiny-hero-walk-dust-sheet/frame-0003",
+            "craftpix-tiny-hero-walk-dust-sheet/frame-0004",
+            "craftpix-tiny-hero-walk-dust-sheet/frame-0005"
+          ]
+        },
+        {
+          "asset_id": "craftpix-tiny-hero-jump-dust-sheet",
+          "file": "assets/processed/vfx/craftpix-tiny-hero-jump-dust-sheet.png",
+          "frame_keys": [
+            "craftpix-tiny-hero-jump-dust-sheet/frame-0000",
+            "craftpix-tiny-hero-jump-dust-sheet/frame-0001",
+            "craftpix-tiny-hero-jump-dust-sheet/frame-0002"
+          ]
+        }
+      ]
+    }
   ]
 }

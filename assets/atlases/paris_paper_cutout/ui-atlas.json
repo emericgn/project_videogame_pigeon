@@ -1,0 +1,136 @@
+{
+  "frames": {
+    "craftpix-cyberpunk-icon-01-32x32": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-cyberpunk-icon-08-32x32": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-cyberpunk-icon-33-32x32": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-undead-loot-icon-07-32x32": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-mineral-icon-01-32x32": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-mineral-icon-10-32x32": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    }
+  },
+  "meta": {
+    "app": "paris-pigeon-adventure deterministic atlas packer",
+    "format": "RGBA8888",
+    "group": "ui",
+    "image": "ui-atlas.png",
+    "scale": "1",
+    "size": {
+      "h": 70,
+      "w": 104
+    },
+    "theme": "paris_paper_cutout"
+  }
+}

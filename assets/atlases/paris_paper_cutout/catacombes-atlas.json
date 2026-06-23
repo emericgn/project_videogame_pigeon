@@ -1,0 +1,3216 @@
+{
+  "frames": {
+    "catacombes-cave-tileset-32x32/frame-0000": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0001": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0002": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0003": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0004": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0005": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0006": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0007": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0008": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0009": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0010": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0011": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0012": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0013": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0014": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0015": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0016": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0017": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0018": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0019": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0020": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0021": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0022": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0023": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0024": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0025": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0026": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0027": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0028": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0029": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0030": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0031": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0032": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0033": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0034": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0035": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0036": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0037": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0038": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0039": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0040": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0041": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0042": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0043": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0044": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0045": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0046": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0047": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0048": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0049": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0050": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0051": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0052": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0053": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0054": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0055": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0056": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0057": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0058": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0059": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0060": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0061": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0062": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0063": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0064": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0065": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0066": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0067": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0068": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0069": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0070": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0071": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0072": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0073": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0074": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 138
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0075": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0076": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0077": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0078": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0079": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0080": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0081": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0082": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0083": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0084": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0085": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0086": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0087": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0088": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0089": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 172
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0090": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0091": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0092": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0093": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0094": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0095": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0096": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0097": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0098": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0099": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0100": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0101": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0102": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-tileset-32x32/frame-0103": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0000": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 206
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0001": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0002": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0003": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0004": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0005": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0006": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0007": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0008": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0009": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0010": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0011": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0012": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0013": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0014": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0015": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 240
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0016": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0017": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0018": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0019": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0020": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0021": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0022": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0023": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0024": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0025": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0026": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0027": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0028": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0029": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0030": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0031": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0032": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0033": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0034": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0035": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0036": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0037": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0038": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-decorations-32x32-sheet/frame-0039": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0000": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0001": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 342,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0002": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 376,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0003": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 410,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0004": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 444,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0005": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 478,
+        "y": 308
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0006": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0007": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0008": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0009": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 104,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0010": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 138,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0011": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 172,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0012": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 206,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0013": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 240,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0014": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 274,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "catacombes-cave-minerals-32x32-sheet/frame-0015": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 308,
+        "y": 342
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    }
+  },
+  "meta": {
+    "app": "paris-pigeon-adventure deterministic atlas packer",
+    "format": "RGBA8888",
+    "group": "catacombes",
+    "image": "catacombes-atlas.png",
+    "scale": "1",
+    "size": {
+      "h": 376,
+      "w": 512
+    },
+    "theme": "paris_paper_cutout"
+  }
+}
