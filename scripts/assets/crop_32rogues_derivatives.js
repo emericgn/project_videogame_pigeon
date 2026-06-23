@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 /* global console, process */
-import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import {
     existsSync,
@@ -9,11 +8,12 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { dirname } from 'node:path';
-import { deflateSync, inflateSync } from 'node:zlib';
+import {
+    copyRgbaRect,
+    readPngRgba,
+    writeRgbaPng,
+} from './png_rgba.js';
 
-const PNG_SIGNATURE = Buffer.from([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-]);
 const MANIFEST_PATH = 'assets/licenses/asset_manifest.json';
 
 const CROPS = [
@@ -305,8 +305,6 @@ const CROPS = [
     },
 ];
 
-const CRC_TABLE = buildCrcTable();
-
 function main() {
     const args = process.argv.slice(2);
 
@@ -472,224 +470,7 @@ function cropRgba(source, crop) {
         throw new Error(`Crop rectangle is outside source sheet: ${crop.file}`);
     }
 
-    const cropped = Buffer.alloc(width * height * 4);
-
-    for (let row = 0; row < height; row += 1) {
-        const sourceStart = ((y + row) * source.width + x) * 4;
-        const targetStart = row * width * 4;
-        source.rgba.copy(cropped, targetStart, sourceStart, sourceStart + width * 4);
-    }
-
-    return cropped;
-}
-
-function readPngRgba(file) {
-    const data = readFileSync(file);
-
-    if (!data.subarray(0, 8).equals(PNG_SIGNATURE)) {
-        throw new Error(`Not a PNG file: ${file}`);
-    }
-
-    const chunks = readPngChunks(data);
-    const ihdr = chunks.find((chunk) => chunk.type === 'IHDR')?.data;
-    if (!ihdr) {
-        throw new Error(`PNG is missing IHDR: ${file}`);
-    }
-
-    const width = ihdr.readUInt32BE(0);
-    const height = ihdr.readUInt32BE(4);
-    const bitDepth = ihdr[8];
-    const colorType = ihdr[9];
-    const interlace = ihdr[12];
-
-    if (bitDepth !== 8 || interlace !== 0) {
-        throw new Error(`Unsupported PNG format for ${file}: bit depth ${bitDepth}, interlace ${interlace}`);
-    }
-
-    const idat = Buffer.concat(
-        chunks.filter((chunk) => chunk.type === 'IDAT').map((chunk) => chunk.data),
-    );
-    const raw = inflateSync(idat);
-
-    if (colorType === 3) {
-        return readIndexedPng({ chunks, file, height, raw, width });
-    }
-
-    if (colorType === 6) {
-        return {
-            height,
-            rgba: unfilterScanlines({ bytesPerPixel: 4, height, raw, scanlineBytes: width * 4, width }),
-            width,
-        };
-    }
-
-    throw new Error(`Unsupported PNG color type for ${file}: ${colorType}`);
-}
-
-function readIndexedPng({ chunks, file, height, raw, width }) {
-    const palette = chunks.find((chunk) => chunk.type === 'PLTE')?.data;
-    if (!palette) {
-        throw new Error(`Indexed PNG is missing PLTE: ${file}`);
-    }
-
-    const transparency = chunks.find((chunk) => chunk.type === 'tRNS')?.data ?? Buffer.alloc(0);
-    const indexed = unfilterScanlines({ bytesPerPixel: 1, height, raw, scanlineBytes: width, width });
-    const rgba = Buffer.alloc(width * height * 4);
-
-    for (let index = 0; index < indexed.length; index += 1) {
-        const paletteIndex = indexed[index];
-        const paletteOffset = paletteIndex * 3;
-        const rgbaOffset = index * 4;
-
-        rgba[rgbaOffset] = palette[paletteOffset];
-        rgba[rgbaOffset + 1] = palette[paletteOffset + 1];
-        rgba[rgbaOffset + 2] = palette[paletteOffset + 2];
-        rgba[rgbaOffset + 3] = transparency[paletteIndex] ?? 255;
-    }
-
-    return { height, rgba, width };
-}
-
-function unfilterScanlines({ bytesPerPixel, height, raw, scanlineBytes }) {
-    const output = Buffer.alloc(scanlineBytes * height);
-    let inputOffset = 0;
-
-    for (let y = 0; y < height; y += 1) {
-        const filterType = raw[inputOffset];
-        inputOffset += 1;
-        const rowStart = y * scanlineBytes;
-        const previousRowStart = rowStart - scanlineBytes;
-
-        for (let x = 0; x < scanlineBytes; x += 1) {
-            const rawValue = raw[inputOffset + x];
-            const left = x >= bytesPerPixel ? output[rowStart + x - bytesPerPixel] : 0;
-            const up = y > 0 ? output[previousRowStart + x] : 0;
-            const upLeft = y > 0 && x >= bytesPerPixel
-                ? output[previousRowStart + x - bytesPerPixel]
-                : 0;
-
-            output[rowStart + x] = unfilterByte(filterType, rawValue, left, up, upLeft);
-        }
-
-        inputOffset += scanlineBytes;
-    }
-
-    return output;
-}
-
-function unfilterByte(filterType, value, left, up, upLeft) {
-    switch (filterType) {
-        case 0:
-            return value;
-        case 1:
-            return (value + left) & 0xff;
-        case 2:
-            return (value + up) & 0xff;
-        case 3:
-            return (value + Math.floor((left + up) / 2)) & 0xff;
-        case 4:
-            return (value + paethPredictor(left, up, upLeft)) & 0xff;
-        default:
-            throw new Error(`Unsupported PNG filter type: ${filterType}`);
-    }
-}
-
-function paethPredictor(left, up, upLeft) {
-    const estimate = left + up - upLeft;
-    const leftDistance = Math.abs(estimate - left);
-    const upDistance = Math.abs(estimate - up);
-    const upLeftDistance = Math.abs(estimate - upLeft);
-
-    if (leftDistance <= upDistance && leftDistance <= upLeftDistance) {
-        return left;
-    }
-
-    if (upDistance <= upLeftDistance) {
-        return up;
-    }
-
-    return upLeft;
-}
-
-function writeRgbaPng(width, height, rgba) {
-    const raw = Buffer.alloc(height * (1 + width * 4));
-
-    for (let y = 0; y < height; y += 1) {
-        const rawStart = y * (1 + width * 4);
-        const rgbaStart = y * width * 4;
-        raw[rawStart] = 0;
-        rgba.copy(raw, rawStart + 1, rgbaStart, rgbaStart + width * 4);
-    }
-
-    return Buffer.concat([
-        PNG_SIGNATURE,
-        pngChunk('IHDR', createIhdr(width, height)),
-        pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-        pngChunk('IEND', Buffer.alloc(0)),
-    ]);
-}
-
-function createIhdr(width, height) {
-    const ihdr = Buffer.alloc(13);
-    ihdr.writeUInt32BE(width, 0);
-    ihdr.writeUInt32BE(height, 4);
-    ihdr[8] = 8;
-    ihdr[9] = 6;
-    ihdr[10] = 0;
-    ihdr[11] = 0;
-    ihdr[12] = 0;
-    return ihdr;
-}
-
-function readPngChunks(data) {
-    const chunks = [];
-    let offset = 8;
-
-    while (offset < data.length) {
-        const length = data.readUInt32BE(offset);
-        const type = data.toString('ascii', offset + 4, offset + 8);
-        const chunkData = data.subarray(offset + 8, offset + 8 + length);
-        chunks.push({ data: chunkData, type });
-        offset += 12 + length;
-    }
-
-    return chunks;
-}
-
-function pngChunk(type, data) {
-    const length = Buffer.alloc(4);
-    const typeBuffer = Buffer.from(type, 'ascii');
-    const crc = Buffer.alloc(4);
-    length.writeUInt32BE(data.length, 0);
-    crc.writeUInt32BE(crc32(Buffer.concat([typeBuffer, data])), 0);
-
-    return Buffer.concat([length, typeBuffer, data, crc]);
-}
-
-function crc32(buffer) {
-    let crc = 0xffffffff;
-
-    for (const byte of buffer) {
-        crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
-    }
-
-    return (crc ^ 0xffffffff) >>> 0;
-}
-
-function buildCrcTable() {
-    const table = new Uint32Array(256);
-
-    for (let n = 0; n < 256; n += 1) {
-        let value = n;
-
-        for (let k = 0; k < 8; k += 1) {
-            value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
-        }
-
-        table[n] = value >>> 0;
-    }
-
-    return table;
+    return copyRgbaRect(source, { height, width, x, y });
 }
 
 function assetIdFromFile(file) {

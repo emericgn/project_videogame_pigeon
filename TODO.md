@@ -250,20 +250,21 @@ and performance checks.
 - [ ] P6.9 Implement real packed atlas generation after choosing a reviewed
   dependency or deterministic local packer. ADR `0013` accepts a dependency-free
   deterministic local packer and a top-level manifest `atlases[]` traceability
-  contract. Until P6.9.2/P6.9.3 land, atlas groups remain metadata-only,
-  `scripts/assets/build_asset_atlas.js` is still a placeholder/report generator,
-  and runtime loads selected PNGs directly through Vite/Phaser.
+  contract. P6.9.2/P6.9.3 now generate and validate packed atlas PNG/JSON
+  outputs for the current `paris_paper_cutout` groups; runtime still loads
+  selected PNGs directly through Vite/Phaser until P6.9.4 switches one small
+  group to atlas loading with fallbacks.
   - [x] P6.9.1 Decide the atlas packer approach. ADR `0013` chooses a
     deterministic local packer over a new dependency, avoiding lockfile churn and
     dependency lifecycle risk while locking the generated atlas JSON and manifest
     traceability contract.
-  - [ ] P6.9.2 Implement atlas generation from
+  - [x] P6.9.2 Implement atlas generation from
     `assets/atlases/paris_paper_cutout/atlas-groups.json`. Replace or extend the
     placeholder atlas script so it writes deterministic packed PNG and JSON
     outputs to `assets/atlases`, never overwrites source assets, preserves stable
     frame keys, and keeps atlas inputs restricted to `approved_for_project_use`
     assets.
-  - [ ] P6.9.3 Add atlas validation. Verify every packed frame maps back to a
+  - [x] P6.9.3 Add atlas validation. Verify every packed frame maps back to a
     manifest entry, atlas dimensions are predictable, JSON is stable across
     repeated runs, missing files fail with clear errors, and project-only assets
     remain identifiable for commercial-release review.

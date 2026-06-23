@@ -1,0 +1,196 @@
+{
+  "frames": {
+    "craftpix-tiny-hero-walk-dust-sheet/frame-0000": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-walk-dust-sheet/frame-0001": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-walk-dust-sheet/frame-0002": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 2
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-walk-dust-sheet/frame-0003": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-walk-dust-sheet/frame-0004": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-walk-dust-sheet/frame-0005": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-jump-dust-sheet/frame-0000": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 2,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-jump-dust-sheet/frame-0001": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 36,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    },
+    "craftpix-tiny-hero-jump-dust-sheet/frame-0002": {
+      "frame": {
+        "h": 32,
+        "w": 32,
+        "x": 70,
+        "y": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "h": 32,
+        "w": 32,
+        "x": 0,
+        "y": 0
+      },
+      "sourceSize": {
+        "h": 32,
+        "w": 32
+      }
+    }
+  },
+  "meta": {
+    "app": "paris-pigeon-adventure deterministic atlas packer",
+    "format": "RGBA8888",
+    "group": "vfx",
+    "image": "vfx-atlas.png",
+    "scale": "1",
+    "size": {
+      "h": 104,
+      "w": 104
+    },
+    "theme": "paris_paper_cutout"
+  }
+}
