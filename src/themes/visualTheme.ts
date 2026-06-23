@@ -156,7 +156,7 @@ export interface VisualWorldSpriteManifest {
   readonly id: string;
   readonly assetId: string;
   readonly target: {
-    readonly kind: 'zone' | 'interactable';
+    readonly kind: 'zone' | 'interactable' | 'ambientActor';
     readonly id: string;
   };
   readonly position: VisualThemeVector2;

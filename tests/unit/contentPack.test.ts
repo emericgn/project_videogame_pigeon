@@ -40,6 +40,9 @@ describe('first playable content pack', () => {
       'nature',
     ]);
     expect(firstPlayableContent.zones.length).toBeGreaterThan(4);
+    expect(firstPlayableContent.ambientActors).toEqual(
+      firstPlayablePack.ambientActors,
+    );
   });
 
   it('validates the committed first playable pack', () => {
@@ -47,6 +50,136 @@ describe('first playable content pack', () => {
       ok: true,
       errors: [],
     });
+  });
+
+  it('accepts optional ambient actors as non-interactive pack data', () => {
+    const packWithAmbientActors = {
+      ...firstPlayablePack,
+      ambientActors: [
+        {
+          id: 'ambient_rooftop_pigeon',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: 502,
+            y: 214,
+          },
+          animationId: 'peck',
+          depthY: 218,
+        },
+      ],
+    } satisfies ContentPackData;
+
+    expect(validateContentPack(packWithAmbientActors)).toEqual({
+      ok: true,
+      errors: [],
+    });
+    expect(loadFirstPlayableContent(packWithAmbientActors).ambientActors).toEqual(
+      packWithAmbientActors.ambientActors,
+    );
+  });
+
+  it('reports malformed ambient actor definitions', () => {
+    const cityZone = firstPlayablePack.zones[0];
+    const malformed = {
+      ...firstPlayablePack,
+      ambientActors: [
+        {
+          id: 'bad actor id',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: 80,
+            y: 80,
+          },
+          animationId: 'idle',
+        },
+        {
+          id: 'ambient_duplicate',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: 120,
+            y: 120,
+          },
+          animationId: 'walk',
+        },
+        {
+          id: 'ambient_duplicate',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: 140,
+            y: 140,
+          },
+          animationId: 'flutter',
+        },
+        {
+          id: 'npc_cafe_owner',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: 160,
+            y: 160,
+          },
+          animationId: 'idle',
+        },
+        {
+          id: 'ambient_missing_zone',
+          zoneId: 'missing_zone',
+          position: {
+            x: 180,
+            y: 180,
+          },
+          animationId: 'peck',
+        },
+        {
+          id: 'ambient_nonfinite_position',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: Number.POSITIVE_INFINITY,
+            y: 200,
+          },
+          animationId: 'idle',
+        },
+        {
+          id: 'ambient_out_of_zone',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: cityZone.size.width + 1,
+            y: 220,
+          },
+          animationId: 'idle',
+        },
+        {
+          id: 'ambient_bad_depth',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: 240,
+            y: 240,
+          },
+          animationId: 'walk',
+          depthY: Number.NaN,
+        },
+        {
+          id: 'ambient_bad_animation',
+          zoneId: FIRST_PLAYABLE_ZONE_ID,
+          position: {
+            x: 260,
+            y: 260,
+          },
+          animationId: 'tap_dance' as never,
+        },
+      ],
+    } satisfies ContentPackData;
+
+    expect(validateContentPack(malformed).errors).toEqual(
+      expect.arrayContaining([
+        "Ambient actor id 'bad actor id' must use lower snake case.",
+        "Duplicate ambient actor id 'ambient_duplicate'.",
+        "Ambient actor 'npc_cafe_owner' conflicts with an interactable id.",
+        "Ambient actor 'ambient_missing_zone' references missing zone 'missing_zone'.",
+        "Ambient actor 'ambient_nonfinite_position' must have a finite position.",
+        "Ambient actor 'ambient_out_of_zone' position (1601, 220) must be inside zone 'rue_des_miettes'.",
+        "Ambient actor 'ambient_bad_depth' must have a finite depthY.",
+        "Ambient actor 'ambient_bad_animation' uses unknown animation 'tap_dance'.",
+      ]),
+    );
   });
 
   it('loads the expanded Crumb Courier story arc metadata', () => {

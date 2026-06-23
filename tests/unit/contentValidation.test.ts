@@ -14,6 +14,7 @@ import {
   validateContentBundle,
 } from '../../src/runtime/contentValidation';
 import { defaultVisualThemeManifest } from '../../src/themes/defaultVisualTheme';
+import type { VisualThemeManifest } from '../../src/themes/visualTheme';
 
 describe('content bundle validation', () => {
   it('accepts the committed first playable bundle when declared assets exist', () => {
@@ -48,6 +49,71 @@ describe('content bundle validation', () => {
       }).errors,
     ).toContain(
       "Content pack 'first_playable': Start zone 'missing_zone' does not exist.",
+    );
+  });
+
+  it('reports malformed ambient actors with pack context', () => {
+    const malformedPack = {
+      ...firstPlayablePack,
+      ambientActors: [
+        {
+          id: 'ambient_missing_zone',
+          zoneId: 'missing_zone',
+          position: {
+            x: 120,
+            y: 120,
+          },
+          animationId: 'idle',
+        },
+      ],
+    } satisfies ContentPackData;
+
+    expect(
+      validateContentBundle({
+        contentPacks: [malformedPack],
+        visualThemes: [defaultVisualThemeManifest],
+        audioThemes: [defaultAudioThemeManifest],
+        availableAssetPaths: availableDefaultAssetPaths(),
+      }).errors,
+    ).toContain(
+      "Content pack 'first_playable': Ambient actor 'ambient_missing_zone' references missing zone 'missing_zone'.",
+    );
+  });
+
+  it('reports visual theme ambient actor targets missing from content packs', () => {
+    const malformedTheme = {
+      ...defaultVisualThemeManifest,
+      worldSprites: [
+        ...(defaultVisualThemeManifest.worldSprites ?? []),
+        {
+          id: 'ambient-missing-actor-visual',
+          assetId: 'craftpix-tiny-hero-walk-dust-sheet',
+          target: {
+            kind: 'ambientActor',
+            id: 'ambient_missing_actor',
+          },
+          position: {
+            x: 0,
+            y: 0,
+          },
+          animation: {
+            frames: [0, 1],
+            frameRate: 4,
+            reducedMotionFrame: 0,
+          },
+        },
+      ],
+    } satisfies VisualThemeManifest;
+
+    expect(
+      validateContentBundle({
+        contentPacks: [firstPlayablePack],
+        visualThemes: [malformedTheme],
+        audioThemes: [defaultAudioThemeManifest],
+        availableAssetPaths: availableDefaultAssetPaths(),
+      }).errors,
+    ).toContain(
+      "Visual theme 'paris_paper_cutout' world sprite 'ambient-missing-actor-visual' targets missing ambient actor 'ambient_missing_actor'.",
     );
   });
 

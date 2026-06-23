@@ -6,6 +6,7 @@ export default defineConfig({
     port: 5173,
   },
   build: {
+    assetsInlineLimit: 22 * 1024,
     sourcemap: true,
   },
 });

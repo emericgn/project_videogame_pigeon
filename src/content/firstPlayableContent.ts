@@ -6,6 +6,7 @@ import {
   loadFirstPlayableContent,
   resolveZoneExit,
   validateContentPack,
+  type AmbientActorDefinition,
   type ContentPackZoneExit,
   type ContentPackData,
   type CrumbCourierQuestDefinition,
@@ -27,6 +28,7 @@ import { firstPlayablePack } from './packs/firstPlayablePack';
 
 export type {
   ContentPackData,
+  AmbientActorDefinition,
   ContentPackZoneExit,
   CrumbCourierQuestDefinition,
   DialogueLine,

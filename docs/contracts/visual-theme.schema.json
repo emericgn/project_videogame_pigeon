@@ -622,7 +622,7 @@
       "required": ["kind", "id"],
       "properties": {
         "kind": {
-          "enum": ["zone", "interactable"]
+          "enum": ["zone", "interactable", "ambientActor"]
         },
         "id": {
           "$ref": "common.schema.json#/$defs/resourceId"

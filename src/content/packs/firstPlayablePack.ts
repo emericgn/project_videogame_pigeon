@@ -1009,6 +1009,29 @@ export const firstPlayablePack = {
     },
     ...questBibleSlices.flatMap((slice) => slice.interactables),
   ],
+  ambientActors: [
+    {
+      id: 'ambient_crumb_cafe_cat',
+      zoneId: FIRST_PLAYABLE_ZONE_ID,
+      position: {
+        x: 334,
+        y: 510,
+      },
+      animationId: 'walk',
+      depthY: 510,
+    },
+    {
+      id: 'ambient_terrace_table_dog',
+      zoneId: FIRST_PLAYABLE_ZONE_ID,
+      position: {
+        x: 1086,
+        y: 648,
+      },
+      animationId: 'walk',
+      depthY: 648,
+    },
+    ...questBibleSlices.flatMap((slice) => slice.ambientActors ?? []),
+  ],
   quests: [
     {
       id: CRUMB_COURIER_QUEST_ID,

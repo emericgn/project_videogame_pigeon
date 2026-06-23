@@ -58,9 +58,27 @@ const expectedCraftPixBatch2RuntimeAssetIds = [
 ] as const;
 const heldCraftPixBatch2RuntimeAssetIds = [
   'craftpix-hunt-boar-walk-32x32-sheet',
-  'craftpix-street-cat-1-walk-48x48-sheet',
   'craftpix-mine-lantern-32x32',
   'craftpix-topdown-bush-simple-2-32x32',
+] as const;
+const expectedAmbientActorRuntimeAssetIds = [
+  'craftpix-hunt-hare-walk-32x32-sheet',
+  'craftpix-hunt-black-grouse-flight-32x32-sheet',
+  'craftpix-street-rat-walk-32x32-sheet',
+  'craftpix-street-cat-1-walk-48x48-sheet',
+  'craftpix-street-dog-1-walk-48x48-sheet',
+  'craftpix-stalingrad-station-regular-1-idle-128x128-sheet',
+] as const;
+const expectedAmbientActorTargetIds = [
+  'ambient_crumb_cafe_cat',
+  'ambient_terrace_table_dog',
+  'ambient_bois_night_hare',
+  'ambient_catacombes_tunnel_rat',
+  'ambient_marais_terrasse_cat',
+  'ambient_quais_grouse_auditor',
+  'ambient_stalingrad_station_regular',
+  'ambient_ratp_checkpoint_rat',
+  'ambient_republique_route_dog',
 ] as const;
 interface AssetManifestEntry {
   readonly approved_for_project_use?: boolean;
@@ -396,6 +414,41 @@ describe('visual theme manifests', () => {
       expect(sprites.has(assetId)).toBe(false);
       expect(worldSpriteAssetIds.has(assetId)).toBe(false);
     }
+  });
+
+  it('wires approved animated ambient actors as non-interactive theme targets', () => {
+    const theme = loadVisualTheme(defaultVisualThemeManifest);
+    const sprites = new Map(theme.sprites.map((sprite) => [sprite.id, sprite]));
+    const ambientWorldSprites = theme.worldSprites.filter(
+      (sprite) => sprite.target.kind === 'ambientActor',
+    );
+
+    for (const assetId of expectedAmbientActorRuntimeAssetIds) {
+      expect(sprites.get(assetId)?.atlas).toBeUndefined();
+      expect(sprites.get(assetId)?.source.runtimeUrl).toBeDefined();
+      expect(sprites.get(assetId)?.frameSize).toBeDefined();
+      expect(sprites.get(assetId)?.approval).toEqual({
+        approvedForCommercialUse: false,
+        approvedForProjectUse: true,
+      });
+    }
+
+    expect(ambientWorldSprites.map((sprite) => sprite.target.id)).toEqual(
+      expectedAmbientActorTargetIds,
+    );
+
+    for (const sprite of ambientWorldSprites) {
+      expect(sprite.animation?.frames.length).toBeGreaterThan(1);
+      expect(sprite.animation?.frameRate).toBeGreaterThan(0);
+      expect(sprite.animation?.reducedMotionFrame).toBeDefined();
+    }
+
+    expect(
+      ambientWorldSprites.find(
+        (sprite) =>
+          sprite.target.id === 'ambient_stalingrad_station_regular',
+      )?.assetId,
+    ).toBe('craftpix-stalingrad-station-regular-1-idle-128x128-sheet');
   });
 
   it('validates the committed default visual theme manifest', () => {

@@ -79,7 +79,7 @@ export interface DebugWorldVisual {
   id: string;
   assetId: string;
   targetId: string;
-  targetKind: 'zone' | 'interactable';
+  targetKind: 'zone' | 'interactable' | 'ambientActor';
   sourcePath: string;
   textureKey: string;
   atlasFrameKey?: string;

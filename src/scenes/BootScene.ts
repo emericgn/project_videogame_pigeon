@@ -71,6 +71,7 @@ import {
   getFirstPlayableSpawn,
   getFirstPlayableZone,
   resolveZoneExit,
+  type AmbientActorDefinition,
   type ContentPackZoneExit,
   type DialogueLine,
   type FirstPlayableZone,
@@ -472,6 +473,7 @@ export class BootScene extends Phaser.Scene {
     this.createGroundPixelPattern(zone, groundColor);
     this.createParallaxDepthCues(zone);
     this.createVisualThemeZoneSprites(zone);
+    this.createVisualThemeAmbientActorSprites(zone);
 
     zone.decorativeRects.forEach((rect) => {
       this.addWorldRect(rect, false);
@@ -1242,6 +1244,30 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
+  private createVisualThemeAmbientActorSprites(zone: FirstPlayableZone): void {
+    for (const actor of this.getZoneAmbientActors(zone)) {
+      for (const placement of this.visualTheme.worldSprites) {
+        if (
+          placement.target.kind !== 'ambientActor' ||
+          placement.target.id !== actor.id
+        ) {
+          continue;
+        }
+
+        const sprite = this.addVisualThemeWorldSprite({
+          depthY: actor.depthY ?? actor.position.y,
+          placement,
+          targetX: actor.position.x + placement.position.x,
+          targetY: actor.position.y + placement.position.y,
+        });
+
+        if (sprite) {
+          this.addWorldObject(sprite);
+        }
+      }
+    }
+  }
+
   private decorateInteractableWithVisualThemeSprite(
     interactable: StreetInteractable,
     container: Phaser.GameObjects.Container,
@@ -1268,11 +1294,13 @@ export class BootScene extends Phaser.Scene {
   }
 
   private addVisualThemeWorldSprite({
+    depthY,
     parent,
     placement,
     targetX,
     targetY,
   }: {
+    depthY?: number;
     parent?: Phaser.GameObjects.Container;
     placement: VisualWorldSpriteManifest;
     targetX: number;
@@ -1305,7 +1333,7 @@ export class BootScene extends Phaser.Scene {
       .setAlpha(placement.alpha ?? 1);
 
     if (!parent) {
-      sprite.setDepth(targetY + (placement.depthOffset ?? 0));
+      sprite.setDepth((depthY ?? targetY) + (placement.depthOffset ?? 0));
     }
 
     const debugVisual: DebugWorldVisual = {
@@ -4749,6 +4777,14 @@ export class BootScene extends Phaser.Scene {
   ): readonly StreetInteractable[] {
     return firstPlayableContent.interactables.filter(
       (interactable) => interactable.zoneId === zone.id,
+    );
+  }
+
+  private getZoneAmbientActors(
+    zone: FirstPlayableZone,
+  ): readonly AmbientActorDefinition[] {
+    return firstPlayableContent.ambientActors.filter(
+      (actor) => actor.zoneId === zone.id,
     );
   }
 

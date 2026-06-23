@@ -541,14 +541,16 @@ current startup budget:
 
 The batch also imports held candidates for future work: no-shadow rocks and
 bush variants, cave rocks/crystals, forest mushrooms, green-zone props, small
-cloud and large backdrop candidates, mine/loot/paint icons, top-down animal
-sheets, and side-view street animal flavor sheets. These remain out of runtime
-until a future crop, actor, parallax, UI, or quest-object pass selects exact
-uses. Zombie/soldier/raider combat sheets, side-view road gameplay surfaces,
-and body-horror/horror-heavy pieces are rejected or held out for this pass. A
-later dedicated Stalingrad import selected only idle/walk CraftPix
+cloud and large backdrop candidates, mine/loot/paint icons, and extra animal
+sheets. P8.7 selected a small animal subset for non-interactive ambient actors:
+hare, grouse, cat, dog, and rat sheets. Remaining animal variants stay out of
+runtime until a future crop, actor, parallax, UI, or quest-object pass selects
+exact uses. Zombie/soldier/raider combat sheets, side-view road gameplay
+surfaces, and body-horror/horror-heavy pieces are rejected or held out for this
+pass. A later dedicated Stalingrad import selected only idle/walk CraftPix
 station-regular sheets from the previously held homelessness-themed archive;
-combat, hurt/dead, special, jump, and run states remain excluded.
+P8.7 wires one idle station-regular sheet as Stalingrad ambience while combat,
+hurt/dead, special, jump, and run states remain excluded.
 
 Validation notes: runtime-wired batch2 assets are project-approved only, not
 commercial-approved, and loaded as direct PNG runtime sprites. Browser debug/e2e

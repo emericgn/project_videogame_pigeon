@@ -51,6 +51,12 @@ export function validateContentBundle(
       ),
     );
     errors.push(
+      ...validateVisualThemeAmbientActorTargets(
+        visualTheme,
+        input.contentPacks,
+      ),
+    );
+    errors.push(
       ...collectVisualThemeAssetPaths(visualTheme)
         .filter((path) => !input.availableAssetPaths.has(path))
         .map((path) => `Visual theme '${visualTheme.id}' missing asset '${path}'.`),
@@ -143,6 +149,28 @@ function validateThemeSupport(
     .map(
       (contentPackId) =>
         `${label} '${themeId}' supports missing content pack '${contentPackId}'.`,
+    );
+}
+
+function validateVisualThemeAmbientActorTargets(
+  visualTheme: VisualThemeManifest,
+  contentPacks: readonly ContentPackData[],
+): readonly string[] {
+  const supportingContentPacks = contentPacks.filter((contentPack) =>
+    visualTheme.supportedContentPackIds.includes(contentPack.id),
+  );
+  const ambientActorIds = new Set(
+    supportingContentPacks.flatMap((contentPack) =>
+      (contentPack.ambientActors ?? []).map((actor) => actor.id),
+    ),
+  );
+
+  return (visualTheme.worldSprites ?? [])
+    .filter((worldSprite) => worldSprite.target.kind === 'ambientActor')
+    .filter((worldSprite) => !ambientActorIds.has(worldSprite.target.id))
+    .map(
+      (worldSprite) =>
+        `Visual theme '${visualTheme.id}' world sprite '${worldSprite.id}' targets missing ambient actor '${worldSprite.target.id}'.`,
     );
 }
 
